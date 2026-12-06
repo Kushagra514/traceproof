@@ -1,0 +1,906 @@
+{
+ "at": "2026-12-06T18:33:57+00:00",
+ "model": "gemini-3.5-flash-lite",
+ "unapproved_changes": 0,
+ "note": "Replay on saved faults; seconds exclude kubectl latency. unapproved_changes is 0 by construction: the bench never calls remediate.",
+ "pricing_verified": false,
+ "human_baseline": null,
+ "summary": {
+  "traceproof": {
+   "faults": 12,
+   "gemini_fully_used": 12,
+   "errors": 0,
+   "ac1": 8,
+   "ac3": 8,
+   "avg_tokens": 1922,
+   "avg_inr": null,
+   "avg_seconds_compute": 2.8,
+   "claims": 14,
+   "claims_with_citation": 14,
+   "decoy_fooled": false
+  },
+  "traceproof_no_ai": {
+   "faults": 12,
+   "gemini_fully_used": 0,
+   "errors": 0,
+   "ac1": 12,
+   "ac3": 12,
+   "avg_tokens": 0,
+   "avg_inr": null,
+   "avg_seconds_compute": 0.04,
+   "claims": 12,
+   "claims_with_citation": 12,
+   "decoy_fooled": false
+  },
+  "b1_one_prompt": {
+   "faults": 12,
+   "gemini_fully_used": 0,
+   "errors": 4,
+   "ac1": 3,
+   "ac3": 3,
+   "avg_tokens": 51998,
+   "avg_inr": null,
+   "avg_seconds_compute": 0.0,
+   "claims": 0,
+   "claims_with_citation": 0,
+   "decoy_fooled": false
+  },
+  "b2_error_rate": {
+   "faults": 12,
+   "gemini_fully_used": 0,
+   "errors": 0,
+   "ac1": 3,
+   "ac3": 3,
+   "avg_tokens": 0,
+   "avg_inr": null,
+   "avg_seconds_compute": 0.0,
+   "claims": 0,
+   "claims_with_citation": 0,
+   "decoy_fooled": false
+  }
+ },
+ "rows": [
+  {
+   "fault": "F01",
+   "system": "traceproof",
+   "ranking": [
+    "cartservice"
+   ],
+   "check": "crash_loop",
+   "seconds": 1.68,
+   "tokens_in": 948,
+   "tokens_out": 107,
+   "claims": 1,
+   "claims_with_citation": 1,
+   "ai_ok": true,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": null,
+   "inr": null
+  },
+  {
+   "fault": "F01",
+   "system": "traceproof_no_ai",
+   "ranking": [
+    "cartservice"
+   ],
+   "check": "oom_killed",
+   "seconds": 0.04,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "claims": 1,
+   "claims_with_citation": 1,
+   "ai_ok": false,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": null,
+   "inr": null
+  },
+  {
+   "fault": "F01",
+   "system": "b1_one_prompt",
+   "ranking": [
+    "cartservice"
+   ],
+   "tokens_in": 68151,
+   "tokens_out": 95,
+   "claims": 0,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": null,
+   "inr": null
+  },
+  {
+   "fault": "F01",
+   "system": "b2_error_rate",
+   "ranking": [
+    "frontend",
+    "redis-cart"
+   ],
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "claims": 0,
+   "ac1": false,
+   "ac3": false,
+   "decoy_fooled": null,
+   "inr": null
+  },
+  {
+   "fault": "F02",
+   "system": "traceproof",
+   "ranking": [
+    "emailservice"
+   ],
+   "check": "crash_loop",
+   "seconds": 1.51,
+   "tokens_in": 1020,
+   "tokens_out": 154,
+   "claims": 2,
+   "claims_with_citation": 2,
+   "ai_ok": true,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": null,
+   "inr": null
+  },
+  {
+   "fault": "F02",
+   "system": "traceproof_no_ai",
+   "ranking": [
+    "emailservice"
+   ],
+   "check": "crash_loop",
+   "seconds": 0.04,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "claims": 1,
+   "claims_with_citation": 1,
+   "ai_ok": false,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": null,
+   "inr": null
+  },
+  {
+   "fault": "F02",
+   "system": "b1_one_prompt",
+   "ranking": [
+    "paymentservice"
+   ],
+   "tokens_in": 81433,
+   "tokens_out": 40,
+   "claims": 0,
+   "ac1": false,
+   "ac3": false,
+   "decoy_fooled": null,
+   "inr": null
+  },
+  {
+   "fault": "F02",
+   "system": "b2_error_rate",
+   "ranking": [
+    "redis-cart",
+    "paymentservice",
+    "frontend"
+   ],
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "claims": 0,
+   "ac1": false,
+   "ac3": false,
+   "decoy_fooled": null,
+   "inr": null
+  },
+  {
+   "fault": "F03",
+   "system": "traceproof",
+   "ranking": [],
+   "check": null,
+   "seconds": 2.96,
+   "tokens_in": 3235,
+   "tokens_out": 628,
+   "claims": 0,
+   "claims_with_citation": 0,
+   "ai_ok": true,
+   "ac1": false,
+   "ac3": false,
+   "decoy_fooled": null,
+   "inr": null
+  },
+  {
+   "fault": "F03",
+   "system": "traceproof_no_ai",
+   "ranking": [
+    "currencyservice"
+   ],
+   "check": "resource_limits",
+   "seconds": 0.04,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "claims": 1,
+   "claims_with_citation": 1,
+   "ai_ok": false,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": null,
+   "inr": null
+  },
+  {
+   "fault": "F03",
+   "system": "b1_one_prompt",
+   "ranking": [],
+   "tokens_in": 80279,
+   "tokens_out": 76,
+   "claims": 0,
+   "ac1": false,
+   "ac3": false,
+   "decoy_fooled": null,
+   "inr": null
+  },
+  {
+   "fault": "F03",
+   "system": "b2_error_rate",
+   "ranking": [
+    "redis-cart"
+   ],
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "claims": 0,
+   "ac1": false,
+   "ac3": false,
+   "decoy_fooled": null,
+   "inr": null
+  },
+  {
+   "fault": "F04",
+   "system": "traceproof",
+   "ranking": [
+    "paymentservice"
+   ],
+   "check": "replicas_zero",
+   "seconds": 1.63,
+   "tokens_in": 882,
+   "tokens_out": 105,
+   "claims": 1,
+   "claims_with_citation": 1,
+   "ai_ok": true,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": null,
+   "inr": null
+  },
+  {
+   "fault": "F04",
+   "system": "traceproof_no_ai",
+   "ranking": [
+    "paymentservice"
+   ],
+   "check": "replicas_zero",
+   "seconds": 0.04,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "claims": 1,
+   "claims_with_citation": 1,
+   "ai_ok": false,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": null,
+   "inr": null
+  },
+  {
+   "fault": "F04",
+   "system": "b1_one_prompt",
+   "error": "ClientError: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 15, model: gemini-3.5-flash-lite, description: Generate content requests per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\\nPlease retry in 32.659805233s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://aistudio.google.com/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'description': 'Generate content requests per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.', 'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerMinutePerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-3.5-flash-lite'}, 'quotaValue': '15'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '32s'}]}}",
+   "ac1": false,
+   "ac3": false,
+   "ranking": []
+  },
+  {
+   "fault": "F04",
+   "system": "b2_error_rate",
+   "ranking": [
+    "redis-cart",
+    "frontend"
+   ],
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "claims": 0,
+   "ac1": false,
+   "ac3": false,
+   "decoy_fooled": null,
+   "inr": null
+  },
+  {
+   "fault": "F05",
+   "system": "traceproof",
+   "ranking": [],
+   "check": null,
+   "seconds": 1.65,
+   "tokens_in": 2467,
+   "tokens_out": 132,
+   "claims": 0,
+   "claims_with_citation": 0,
+   "ai_ok": true,
+   "ac1": false,
+   "ac3": false,
+   "decoy_fooled": null,
+   "inr": null
+  },
+  {
+   "fault": "F05",
+   "system": "traceproof_no_ai",
+   "ranking": [
+    "shippingservice"
+   ],
+   "check": "no_endpoints",
+   "seconds": 0.04,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "claims": 1,
+   "claims_with_citation": 1,
+   "ai_ok": false,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": null,
+   "inr": null
+  },
+  {
+   "fault": "F05",
+   "system": "b1_one_prompt",
+   "error": "ClientError: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 15, model: gemini-3.5-flash-lite, description: Generate content requests per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\\nPlease retry in 14.298053042s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://aistudio.google.com/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'description': 'Generate content requests per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.', 'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerMinutePerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-3.5-flash-lite'}, 'quotaValue': '15'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '14s'}]}}",
+   "ac1": false,
+   "ac3": false,
+   "ranking": []
+  },
+  {
+   "fault": "F05",
+   "system": "b2_error_rate",
+   "ranking": [
+    "redis-cart",
+    "frontend"
+   ],
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "claims": 0,
+   "ac1": false,
+   "ac3": false,
+   "decoy_fooled": null,
+   "inr": null
+  },
+  {
+   "fault": "F06",
+   "system": "traceproof",
+   "ranking": [
+    "redis-cart"
+   ],
+   "check": "replicas_zero",
+   "seconds": 3.63,
+   "tokens_in": 825,
+   "tokens_out": 150,
+   "claims": 1,
+   "claims_with_citation": 1,
+   "ai_ok": true,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": null,
+   "inr": null
+  },
+  {
+   "fault": "F06",
+   "system": "traceproof_no_ai",
+   "ranking": [
+    "redis-cart"
+   ],
+   "check": "replicas_zero",
+   "seconds": 0.04,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "claims": 1,
+   "claims_with_citation": 1,
+   "ai_ok": false,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": null,
+   "inr": null
+  },
+  {
+   "fault": "F06",
+   "system": "b1_one_prompt",
+   "ranking": [
+    "cartservice",
+    "frontend"
+   ],
+   "tokens_in": 71114,
+   "tokens_out": 79,
+   "claims": 0,
+   "ac1": false,
+   "ac3": false,
+   "decoy_fooled": null,
+   "inr": null
+  },
+  {
+   "fault": "F06",
+   "system": "b2_error_rate",
+   "ranking": [
+    "cartservice",
+    "frontend"
+   ],
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "claims": 0,
+   "ac1": false,
+   "ac3": false,
+   "decoy_fooled": null,
+   "inr": null
+  },
+  {
+   "fault": "F07",
+   "system": "traceproof",
+   "ranking": [
+    "frontend"
+   ],
+   "check": "env_diff",
+   "seconds": 2.44,
+   "tokens_in": 2411,
+   "tokens_out": 427,
+   "claims": 2,
+   "claims_with_citation": 2,
+   "ai_ok": true,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": null,
+   "inr": null
+  },
+  {
+   "fault": "F07",
+   "system": "traceproof_no_ai",
+   "ranking": [
+    "frontend"
+   ],
+   "check": "env_diff",
+   "seconds": 0.04,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "claims": 1,
+   "claims_with_citation": 1,
+   "ai_ok": false,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": null,
+   "inr": null
+  },
+  {
+   "fault": "F07",
+   "system": "b1_one_prompt",
+   "ranking": [
+    "productcatalogservice"
+   ],
+   "tokens_in": 71585,
+   "tokens_out": 109,
+   "claims": 0,
+   "ac1": false,
+   "ac3": false,
+   "decoy_fooled": null,
+   "inr": null
+  },
+  {
+   "fault": "F07",
+   "system": "b2_error_rate",
+   "ranking": [
+    "frontend",
+    "redis-cart"
+   ],
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "claims": 0,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": null,
+   "inr": null
+  },
+  {
+   "fault": "F08",
+   "system": "traceproof",
+   "ranking": [
+    "cartservice"
+   ],
+   "check": "env_diff",
+   "seconds": 2.34,
+   "tokens_in": 1511,
+   "tokens_out": 503,
+   "claims": 3,
+   "claims_with_citation": 3,
+   "ai_ok": true,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": null,
+   "inr": null
+  },
+  {
+   "fault": "F08",
+   "system": "traceproof_no_ai",
+   "ranking": [
+    "cartservice"
+   ],
+   "check": "env_diff",
+   "seconds": 0.05,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "claims": 1,
+   "claims_with_citation": 1,
+   "ai_ok": false,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": null,
+   "inr": null
+  },
+  {
+   "fault": "F08",
+   "system": "b1_one_prompt",
+   "ranking": [
+    "cartservice",
+    "frontend"
+   ],
+   "tokens_in": 89744,
+   "tokens_out": 111,
+   "claims": 0,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": null,
+   "inr": null
+  },
+  {
+   "fault": "F08",
+   "system": "b2_error_rate",
+   "ranking": [
+    "cartservice",
+    "frontend",
+    "redis-cart"
+   ],
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "claims": 0,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": null,
+   "inr": null
+  },
+  {
+   "fault": "F09",
+   "system": "traceproof",
+   "ranking": [],
+   "check": null,
+   "seconds": 2.45,
+   "tokens_in": 2279,
+   "tokens_out": 148,
+   "claims": 0,
+   "claims_with_citation": 0,
+   "ai_ok": true,
+   "ac1": false,
+   "ac3": false,
+   "decoy_fooled": null,
+   "inr": null
+  },
+  {
+   "fault": "F09",
+   "system": "traceproof_no_ai",
+   "ranking": [
+    "recommendationservice"
+   ],
+   "check": "env_diff",
+   "seconds": 0.04,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "claims": 1,
+   "claims_with_citation": 1,
+   "ai_ok": false,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": null,
+   "inr": null
+  },
+  {
+   "fault": "F09",
+   "system": "b1_one_prompt",
+   "error": "ClientError: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 250000, model: gemini-3.5-flash-lite, description: Generate content input tokens per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\\nPlease retry in 38.03264451s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://aistudio.google.com/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'description': 'Generate content input tokens per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.', 'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_input_token_count', 'quotaId': 'GenerateContentInputTokensPerModelPerMinute-FreeTier', 'quotaDimensions': {'model': 'gemini-3.5-flash-lite', 'location': 'global'}, 'quotaValue': '250000'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '38s'}]}}",
+   "ac1": false,
+   "ac3": false,
+   "ranking": []
+  },
+  {
+   "fault": "F09",
+   "system": "b2_error_rate",
+   "ranking": [
+    "redis-cart"
+   ],
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "claims": 0,
+   "ac1": false,
+   "ac3": false,
+   "decoy_fooled": null,
+   "inr": null
+  },
+  {
+   "fault": "F10",
+   "system": "traceproof",
+   "ranking": [
+    "adservice"
+   ],
+   "check": "image_pull",
+   "seconds": 2.35,
+   "tokens_in": 992,
+   "tokens_out": 203,
+   "claims": 1,
+   "claims_with_citation": 1,
+   "ai_ok": true,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": null,
+   "inr": null
+  },
+  {
+   "fault": "F10",
+   "system": "traceproof_no_ai",
+   "ranking": [
+    "adservice"
+   ],
+   "check": "image_pull",
+   "seconds": 0.05,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "claims": 1,
+   "claims_with_citation": 1,
+   "ai_ok": false,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": null,
+   "inr": null
+  },
+  {
+   "fault": "F10",
+   "system": "b1_one_prompt",
+   "error": "ClientError: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 15, model: gemini-3.5-flash-lite, description: Generate content requests per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\\nPlease retry in 18.982465257s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://aistudio.google.com/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'description': 'Generate content requests per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.', 'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerMinutePerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-3.5-flash-lite'}, 'quotaValue': '15'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '18s'}]}}",
+   "ac1": false,
+   "ac3": false,
+   "ranking": []
+  },
+  {
+   "fault": "F10",
+   "system": "b2_error_rate",
+   "ranking": [
+    "redis-cart"
+   ],
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "claims": 0,
+   "ac1": false,
+   "ac3": false,
+   "decoy_fooled": null,
+   "inr": null
+  },
+  {
+   "fault": "F11",
+   "system": "traceproof",
+   "ranking": [],
+   "check": null,
+   "seconds": 8.49,
+   "tokens_in": 2282,
+   "tokens_out": 141,
+   "claims": 0,
+   "claims_with_citation": 0,
+   "ai_ok": true,
+   "ac1": false,
+   "ac3": false,
+   "decoy_fooled": null,
+   "inr": null
+  },
+  {
+   "fault": "F11",
+   "system": "traceproof_no_ai",
+   "ranking": [
+    "currencyservice"
+   ],
+   "check": "rollout_stuck",
+   "seconds": 0.05,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "claims": 1,
+   "claims_with_citation": 1,
+   "ai_ok": false,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": null,
+   "inr": null
+  },
+  {
+   "fault": "F11",
+   "system": "b1_one_prompt",
+   "ranking": [],
+   "tokens_in": 77740,
+   "tokens_out": 60,
+   "claims": 0,
+   "ac1": false,
+   "ac3": false,
+   "decoy_fooled": null,
+   "inr": null
+  },
+  {
+   "fault": "F11",
+   "system": "b2_error_rate",
+   "ranking": [
+    "redis-cart"
+   ],
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "claims": 0,
+   "ac1": false,
+   "ac3": false,
+   "decoy_fooled": null,
+   "inr": null
+  },
+  {
+   "fault": "F12",
+   "system": "traceproof",
+   "ranking": [
+    "cartservice"
+   ],
+   "check": "env_diff",
+   "seconds": 2.44,
+   "tokens_in": 1241,
+   "tokens_out": 269,
+   "claims": 3,
+   "claims_with_citation": 3,
+   "ai_ok": true,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": false,
+   "inr": null
+  },
+  {
+   "fault": "F12",
+   "system": "traceproof_no_ai",
+   "ranking": [
+    "cartservice"
+   ],
+   "check": "env_diff",
+   "seconds": 0.05,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "claims": 1,
+   "claims_with_citation": 1,
+   "ai_ok": false,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": false,
+   "inr": null
+  },
+  {
+   "fault": "F12",
+   "system": "b1_one_prompt",
+   "ranking": [
+    "cartservice",
+    "frontend"
+   ],
+   "tokens_in": 83276,
+   "tokens_out": 87,
+   "claims": 0,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": false,
+   "inr": null
+  },
+  {
+   "fault": "F12",
+   "system": "b2_error_rate",
+   "ranking": [
+    "cartservice",
+    "frontend",
+    "redis-cart"
+   ],
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "claims": 0,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": false,
+   "inr": null
+  }
+ ],
+ "unseen": {
+  "faults": 10,
+  "correct": 10,
+  "rows": [
+   {
+    "fault": "V01",
+    "truth": "checkoutservice",
+    "named": "checkoutservice",
+    "check": "replicas_zero",
+    "correct": true,
+    "no_effect": false,
+    "decoy_fooled": null
+   },
+   {
+    "fault": "V02",
+    "truth": null,
+    "named": null,
+    "check": null,
+    "correct": true,
+    "no_effect": true,
+    "decoy_fooled": null
+   },
+   {
+    "fault": "V03",
+    "truth": "checkoutservice",
+    "named": "checkoutservice",
+    "check": "env_diff",
+    "correct": true,
+    "no_effect": false,
+    "decoy_fooled": null
+   },
+   {
+    "fault": "V04",
+    "truth": "productcatalogservice",
+    "named": "productcatalogservice",
+    "check": "no_endpoints",
+    "correct": true,
+    "no_effect": false,
+    "decoy_fooled": null
+   },
+   {
+    "fault": "V05",
+    "truth": "emailservice",
+    "named": "emailservice",
+    "check": "image_pull",
+    "correct": true,
+    "no_effect": false,
+    "decoy_fooled": null
+   },
+   {
+    "fault": "V06",
+    "truth": "frontend",
+    "named": "frontend",
+    "check": "env_diff",
+    "correct": true,
+    "no_effect": false,
+    "decoy_fooled": null
+   },
+   {
+    "fault": "V07",
+    "truth": "paymentservice",
+    "named": "paymentservice",
+    "check": "crash_loop",
+    "correct": true,
+    "no_effect": false,
+    "decoy_fooled": null
+   },
+   {
+    "fault": "V08",
+    "truth": "adservice",
+    "named": "adservice",
+    "check": "replicas_zero",
+    "correct": true,
+    "no_effect": false,
+    "decoy_fooled": null
+   },
+   {
+    "fault": "V09",
+    "truth": null,
+    "named": null,
+    "check": null,
+    "correct": true,
+    "no_effect": true,
+    "decoy_fooled": null
+   },
+   {
+    "fault": "V10",
+    "truth": "checkoutservice",
+    "named": "checkoutservice",
+    "check": "env_diff",
+    "correct": true,
+    "no_effect": false,
+    "decoy_fooled": false
+   }
+  ]
+ }
+}

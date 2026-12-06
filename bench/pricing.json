@@ -1,1 +1,9 @@
-{"verified": false, "note": "Set verified=true and the two INR prices per million tokens from the Gemini pricing page for GEMINI_MODEL before showing any rupee number.", "inr_per_million_in": 0, "inr_per_million_out": 0}
+{
+  "source": "https://aistudio.google.com/docs/pricing (read 2026-12-07)",
+  "usd_per_million_tokens": {
+    "gemini-3.5-flash-lite": {"in": 0.30, "out": 2.50},
+    "gemini-3.6-flash": {"in": 0.75, "out": 3.75, "note": "introductory price through 2026-12-31; 1.50 / 7.50 from 2027-01-01"}
+  },
+  "note": "gemini-3.5-flash is not on the price page (its quota errors name gemini-3.6-flash), so no cost is shown for it until a listed model id is pinned. Free-tier use costs nothing; these are paid-tier prices.",
+  "inr_per_usd": null
+}

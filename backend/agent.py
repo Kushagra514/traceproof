@@ -129,8 +129,24 @@ def investigate(src, use_ai: bool = True):
             results[hid] = r
             yield {"type": "hypothesis", "id": hid, "ts": _ts(), "text": f"{r.service}: {r.check}", "rank": h_n, "service": r.service, "check": r.check}
             yield {"type": "check_result", "hypothesis": hid, "ts": _ts(), "label": r.label, "summary": r.summary, "evidence": r.evidence}
+    # Safety net: if none of Gemini's hypotheses was confirmed, sweep every service with every check in code.
+    safety_net = False
+    if not any(r.label == CONFIRMED and r.check != "change_before_errors" for r in results.values()):
+        d = diagnose(src)
+        if d["confirmed"]:
+            safety_net = True
+            yield {"type": "stage", "ts": _ts(), "name": "safety_net", "text": "None of the AI's hypotheses was confirmed; running every check on every service in code"}
+            top = d["confirmed"][:3]
+            decoys = [CHECKS["change_before_errors"](src, c["service"], ctx) for c in n["changes"] if c["service"] != top[0].service]
+            for r in top + decoys:
+                h_n += 1
+                hid = f"h{h_n}"
+                hyps[hid] = {"service": r.service, "check": r.check}
+                results[hid] = r
+                yield {"type": "hypothesis", "id": hid, "ts": _ts(), "text": f"{r.service}: {r.check} (found by the code sweep)", "rank": h_n, "service": r.service, "check": r.check}
+                yield {"type": "check_result", "hypothesis": hid, "ts": _ts(), "label": r.label, "summary": r.summary, "evidence": r.evidence}
     # Cause = highest-priority confirmed result; code, not Gemini, decides.
-    conf = [(hid, r) for hid, r in results.items() if r.label == CONFIRMED and r.check != "change_before_errors"]
+    conf =[(hid, r) for hid, r in results.items() if r.label == CONFIRMED and r.check != "change_before_errors"]
     conf.sort(key=lambda hr: PRIORITY.index(hr[1].check) if hr[1].check in PRIORITY else 99)
     cause_id = conf[0][0] if conf else None
     cause_svc = conf[0][1].service if conf else None
@@ -160,4 +176,4 @@ def investigate(src, use_ai: bool = True):
             r = results[cause_id]
             claims = [{"text": r.summary, "evidence": [e["id"] for e in r.evidence]}]
     yield {"type": "verdict", "ts": _ts(), "cause": cause_id, "service": cause_svc, "summary": summary, "claims": claims}
-    yield {"type": "usage", "ts": _ts(), "calls": ncalls, "tokens_in": tin, "tokens_out": tout, "ai_ok": ai_ok}
+    yield {"type": "usage", "ts": _ts(), "calls": ncalls, "tokens_in": tin, "tokens_out": tout, "ai_ok": ai_ok, "safety_net": safety_net}

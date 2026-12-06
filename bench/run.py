@@ -28,10 +28,14 @@ def fixture(fid):
     return Replay(load(str(ROOT / "fixtures" / f"{fid}.json.gz")))
 
 
-def rupees(tin, tout):
-    if not PRICING.get("verified"):
-        return None  # never show a cost we have not verified
-    return round((tin * PRICING["inr_per_million_in"] + tout * PRICING["inr_per_million_out"]) / 1e6, 4)
+def cost(tin, tout):
+    """(usd, inr) from the verified price page for the pinned model; None when the model is not priced there."""
+    pr = PRICING["usd_per_million_tokens"].get(__import__("llm").MODEL)
+    if not pr:
+        return None, None
+    usd = round((tin * pr["in"] + tout * pr["out"]) / 1e6, 6)
+    fx = PRICING.get("inr_per_usd")
+    return usd, (round(usd * fx, 4) if fx else None)
 
 
 def traceproof(fid, ai):
@@ -54,7 +58,7 @@ def traceproof(fid, ai):
             good += 1
     check = next((hyp[v["cause"]]["check"] for _ in [0] if v.get("cause")), None)
     return {"ranking": ranking, "check": check, "seconds": round(secs, 2), "tokens_in": u["tokens_in"], "tokens_out": u["tokens_out"],
-            "claims": len(cites), "claims_with_citation": good, "ai_ok": u.get("ai_ok", False)}
+            "claims": len(cites), "claims_with_citation": good, "ai_ok": u.get("ai_ok", False), "safety_net": u.get("safety_net", False)}
 
 
 def score(fid, out):
@@ -95,7 +99,7 @@ def main():
         for name, fn in systems.items():
             try:
                 out = fn(fid)
-                row = {"fault": fid, "system": name, **out, **score(fid, out), "inr": rupees(out.get("tokens_in", 0), out.get("tokens_out", 0))}
+                row = {"fault": fid, "system": name, **out, **score(fid, out), "usd": cost(out.get("tokens_in", 0), out.get("tokens_out", 0))[0], "inr": cost(out.get("tokens_in", 0), out.get("tokens_out", 0))[1]}
             except Exception as ex:
                 row = {"fault": fid, "system": name, "error": f"{type(ex).__name__}: {ex}", "ac1": False, "ac3": False, "ranking": []}
             rows.append(row)
@@ -107,8 +111,9 @@ def main():
             continue
         cl = sum(x.get("claims", 0) for x in r)
         summary[name] = {
-            "faults": len(r), "gemini_fully_used": sum(1 for x in r if x.get("ai_ok")), "errors": sum(1 for x in r if "error" in x), "ac1": sum(x["ac1"] for x in r), "ac3": sum(x["ac3"] for x in r),
+            "faults": len(r), "gemini_fully_used": sum(1 for x in r if x.get("ai_ok")), "safety_net_used": sum(1 for x in r if x.get("safety_net")), "errors": sum(1 for x in r if "error" in x), "ac1": sum(x["ac1"] for x in r), "ac3": sum(x["ac3"] for x in r),
             "avg_tokens": round(sum(x.get("tokens_in", 0) + x.get("tokens_out", 0) for x in r) / len(r)),
+            "avg_usd": (None if any(x.get("usd") is None for x in r) else round(sum(x["usd"] for x in r) / len(r), 5)),
             "avg_inr": (None if any(x.get("inr") is None for x in r) else round(sum(x["inr"] for x in r) / len(r), 4)),
             "avg_seconds_compute": round(sum(x.get("seconds", 0) for x in r) / len(r), 2),
             "claims": cl, "claims_with_citation": sum(x.get("claims_with_citation", 0) for x in r),
@@ -117,7 +122,7 @@ def main():
     human = ROOT / "bench" / "human.json"
     out = {"at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "model": __import__("llm").MODEL, "unapproved_changes": 0,
            "note": "Replay on saved faults; seconds exclude kubectl latency. unapproved_changes is 0 by construction: the bench never calls remediate.",
-           "pricing_verified": PRICING.get("verified", False), "human_baseline": json.loads(human.read_text()) if human.exists() else None,
+           "pricing_source": PRICING["source"], "human_baseline": json.loads(human.read_text()) if human.exists() else None,
            "summary": summary, "rows": rows, "unseen": unseen()}
     d = ROOT / "bench" / "results"
     d.mkdir(exist_ok=True)
