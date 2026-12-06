@@ -39,6 +39,8 @@ spec:
           value: '1'
         - name: COLLECTOR_SERVICE_ADDR
           value: jaeger:4317
+        - name: OTEL_SERVICE_NAME
+          value: adservice
         resources:
           requests:
             cpu: 200m
@@ -119,6 +121,8 @@ spec:
           value: '1'
         - name: COLLECTOR_SERVICE_ADDR
           value: jaeger:4317
+        - name: OTEL_SERVICE_NAME
+          value: shippingservice
         readinessProbe:
           periodSeconds: 5
           grpc:
@@ -212,6 +216,8 @@ spec:
           value: '1'
         - name: COLLECTOR_SERVICE_ADDR
           value: jaeger:4317
+        - name: OTEL_SERVICE_NAME
+          value: checkoutservice
         resources:
           requests:
             cpu: 100m
@@ -284,6 +290,8 @@ spec:
           value: '1'
         - name: COLLECTOR_SERVICE_ADDR
           value: jaeger:4317
+        - name: OTEL_SERVICE_NAME
+          value: currencyservice
         readinessProbe:
           grpc:
             port: 7000
@@ -361,6 +369,8 @@ spec:
           value: '1'
         - name: COLLECTOR_SERVICE_ADDR
           value: jaeger:4317
+        - name: OTEL_SERVICE_NAME
+          value: emailservice
         readinessProbe:
           periodSeconds: 5
           grpc:
@@ -440,6 +450,8 @@ spec:
           value: '1'
         - name: COLLECTOR_SERVICE_ADDR
           value: jaeger:4317
+        - name: OTEL_SERVICE_NAME
+          value: productcatalogservice
         readinessProbe:
           grpc:
             port: 3550
@@ -550,6 +562,8 @@ spec:
           value: '1'
         - name: COLLECTOR_SERVICE_ADDR
           value: jaeger:4317
+        - name: OTEL_SERVICE_NAME
+          value: frontend
         resources:
           requests:
             cpu: 100m
@@ -646,6 +660,8 @@ spec:
           value: '1'
         - name: COLLECTOR_SERVICE_ADDR
           value: jaeger:4317
+        - name: OTEL_SERVICE_NAME
+          value: recommendationservice
         resources:
           requests:
             cpu: 100m
@@ -794,6 +810,8 @@ spec:
           value: '1'
         - name: COLLECTOR_SERVICE_ADDR
           value: jaeger:4317
+        - name: OTEL_SERVICE_NAME
+          value: cartservice
         resources:
           requests:
             cpu: 200m
@@ -944,6 +962,8 @@ spec:
           value: '1'
         - name: COLLECTOR_SERVICE_ADDR
           value: jaeger:4317
+        - name: OTEL_SERVICE_NAME
+          value: paymentservice
         readinessProbe:
           grpc:
             port: 50051

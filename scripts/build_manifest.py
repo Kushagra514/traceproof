@@ -1,7 +1,7 @@
 """Generate cluster/online-boutique.yaml from the vendored upstream manifest.
 
 Changes made (nothing else):
-  - ENABLE_TRACING=1 and COLLECTOR_SERVICE_ADDR=jaeger:4317 on app services, so all start at revision 1
+  - ENABLE_TRACING=1, COLLECTOR_SERVICE_ADDR=jaeger:4317 and OTEL_SERVICE_NAME=<service> on app services, so all start at revision 1
     (a fault injected later is then a clean revision 2).
   - loadgenerator USERS=5 to keep RAM low.
 Run with the project venv:  .venv/bin/python scripts/build_manifest.py
@@ -26,6 +26,8 @@ for d in docs:
         env += [
             {"name": "ENABLE_TRACING", "value": "1"},
             {"name": "COLLECTOR_SERVICE_ADDR", "value": "jaeger:4317"},
+            # Without this, spans show up as "unknown_service" and the service map is useless.
+            {"name": "OTEL_SERVICE_NAME", "value": name},
         ]
     if name == "loadgenerator":
         for e in env:

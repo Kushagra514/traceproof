@@ -31,7 +31,9 @@ shadcn/ui is added with its own command when the app is scaffolded (it copies co
 ## Things the plan said that turned out wrong
 - **`react-vis-timeline` does not work with React 19** (its React support stops at 16). We use `vis-timeline` directly with a small wrapper component (about 40 lines).
 - **Online Boutique images are Intel/amd64 only** (checked with `docker buildx imagetools inspect`). Bharath has an M3 Pro (Apple silicon), so they run only through emulation: slower, and not tested yet. Fallback: Kushagra runs the cluster; Bharath builds the UI from saved replays.
-- **Online Boutique has tracing switched off in its manifest.** `scripts/build_manifest.py` adds the settings. Which services really send spans is still unchecked.
+- **Online Boutique has tracing switched off in its manifest.** `scripts/build_manifest.py` adds `ENABLE_TRACING`, `COLLECTOR_SERVICE_ADDR` and `OTEL_SERVICE_NAME` (without the last one every span is called `unknown_service`).
+- **Only 7 of 11 services send traces** (checked 2026-12-06 on kind, Linux): frontend, checkoutservice, productcatalogservice, recommendationservice, emailservice, currencyservice, paymentservice. **cartservice, shippingservice and adservice send none**, and redis-cart is not traced. Calls seen: frontend to checkout, productcatalog, recommendation; checkout to email, productcatalog; recommendation to productcatalog. For F1, F5, F6, F8, F10 (cart, shipping, redis, ad) the evidence must come from logs, events and the change history, not traces.
+- **Jaeger 2 query API is `/api/v3/...`** (for example `/api/v3/services`). The old `/api/services` returns 404.
 - **The Gemini model id is not pinned here.** Choose one current Flash model on Day 1 and put it in `.env`.
 
 ## What we actually write
