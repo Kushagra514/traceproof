@@ -9,3 +9,5 @@ runs/
 reader-token*
 faults/sealed/
 .DS_Store
+!fixtures/runs/
+!fixtures/runs/*.jsonl
