@@ -22,6 +22,7 @@ Common: every event has `type` and `ts` (UTC `HH:MM:SS`). Extra unknown fields m
 | `proof_of_fix` | after Approve: did the errors stop? | `proven` (bool), `service`, `text` |
 | `reveal` | judge mode: what was secretly injected | `fault`, `expected`, `named`, `match` |
 | `grouping` | many signals, one cause | `signals`, `services`, `cause`, `symptom_services`, `unrelated_services`, `items[{service,kind,text,role}]` |
+| `marks` | incident clock | `changed_at`, `first_error` (ISO UTC), `service` |
 | `usage` | Gemini cost so far | `calls`, `tokens_in`, `tokens_out` |
 
 Values:
@@ -42,3 +43,5 @@ Rules the UI can rely on:
 - `POST /verify {"cmd","excerpt","highlight"}` -> re-runs one evidence command (read-only) and returns `status`: `still_true` | `not_found` | `blocked` | `not_runnable` | `error`.
 - `POST /probe {"on": bool}`, `GET /auto/stream`: the synthetic shop probe; the stream sends `{type:"probe",...}` every 2 s and `{type:"auto_run", run_id}` when the probe starts an investigation by itself (start the API with `AUTO_PROBE=1` to have it on from the start).
 - `POST /guard` also accepts a YAML manifest in `command` (anything starting with `apiVersion`, `kind:`, `---` or `#`).
+- `GET /changes/stream`: live change watcher (read-only, every ~3 s). Each message is a `change` with `kind`, `diff`, `risk` (`danger`|`warning`|`ok`, from Guard), `guard` (why) and `evidence`. Set `CHANGE_WATCH=0` to switch it off.
+- `GET /topology/stream`: the live service map every ~5 s, shown whenever no investigation is open.

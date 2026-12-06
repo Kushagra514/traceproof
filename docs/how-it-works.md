@@ -32,3 +32,6 @@
 7. **Many signals, one cause**: every error signal is sorted into cause, symptoms (services that call the cause) and unrelated.
 8. **Guard on YAML and pull requests**: `python -m guard -f file.yaml`, and `.github/workflows/guard.yml` checks every changed file in `deploy/` against a saved snapshot of the cluster. Guard judges only what changes (an old unused value is not flagged).
 9. **GKE**: `cluster/gke/setup-gke.sh` runs the same shop on Google Kubernetes Engine (needs your Google Cloud project; costs money; not run yet).
+10. **Live change watcher**: every ~3 s it reads Deployments and Services (read-only) and judges each change with Guard the moment it appears. In a live test it flagged the redis-cartt typo **3 s** after it was typed, about 20 s before the first customer error.
+11. **Incident clock**: for live incidents, the stages bad change, flagged, customers hit, detected, cause found, fixed and proven, each with its time. Live test: flagged +3 s, customers hit +21 s, detected by the probe +32 s, proven fixed +81 s.
+12. **Live map**: when no investigation is open, the map shows the shop's health right now (updates every ~5 s).

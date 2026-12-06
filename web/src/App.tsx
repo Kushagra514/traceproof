@@ -11,6 +11,9 @@ import Guard from './components/Guard'
 import JudgePanel from './components/JudgePanel'
 import ProbeChip from './components/ProbeChip'
 import Grouping from './components/Grouping'
+import ChangeFeed from './components/ChangeFeed'
+import IncidentClock from './components/IncidentClock'
+import { useChanges, useLiveTopology } from './live'
 
 export default function App() {
   const run = useRun()
@@ -23,6 +26,12 @@ export default function App() {
   const [tab, setTab] = useState<'room' | 'guard' | 'score' | 'post'>('room')
   useEffect(() => { fetch(`${API}/fixtures`).then(r => r.json()).then(n => n.length && mode === 'fixture' && setNames(n)).catch(() => {}) }, [mode])
   useEffect(() => { if (run.status !== 'running' || !run.t0) return; const i = setInterval(() => setClock(Date.now() - run.t0!), 200); return () => clearInterval(i) }, [run.status, run.t0])
+  const live = useLiveTopology()
+  const changes = useChanges()
+  const showLive = run.status === 'idle' && !!live
+  const mapNodes = showLive ? live!.nodes : v.nodes
+  const mapEdges = showLive ? live!.edges : v.edges
+  const startedAt = run.t0 ? new Date(run.t0).toISOString().slice(11, 19) : null
   const cause = v.hyps.find(h => h.id === v.verdict?.cause)
   const { attach } = run
   const onAutoRun = useCallback((id: string) => { setTab('room'); setMode('live'); setName('live'); attach(id) }, [attach])
@@ -51,7 +60,15 @@ export default function App() {
       {tab === 'guard' ? <main className="min-h-0 overflow-y-auto"><Guard /></main> : tab === 'score' ? <main className="min-h-0 overflow-y-auto"><Scoreboard /></main> : tab === 'post' ? <main className="min-h-0 overflow-y-auto"><Postmortem runId={run.runId} ready={!!v.verdict} /></main> :
       <main className="grid min-h-0 grid-cols-[1.25fr_1fr] gap-4">
         <section className="grid min-h-0 grid-rows-[1fr_230px] gap-3">
-          <div className="min-h-0 overflow-hidden rounded-2xl border border-line bg-panel"><ServiceMap nodes={v.nodes} edges={v.edges} /></div>
+          <div className="relative min-h-0 overflow-hidden rounded-2xl border border-line bg-panel">
+            <ServiceMap nodes={mapNodes} edges={mapEdges} />
+            <div className="absolute left-3 top-3 flex items-center gap-2">
+              {showLive
+                ? <span className="mono flex items-center gap-1.5 rounded-md border border-ok/50 bg-bg/80 px-2 py-0.5 text-[11px] text-ok"><span className="h-2 w-2 animate-pulse rounded-full bg-ok" />LIVE · {live?.ts}</span>
+                : <span className="mono rounded-md border border-info/50 bg-bg/80 px-2 py-0.5 text-[11px] text-info">INVESTIGATION VIEW</span>}
+              {!showLive && run.status !== 'running' && <button onClick={run.clear} className="rounded-md border border-line bg-bg/80 px-2 py-0.5 text-[11px] text-mute hover:text-ink">back to live map</button>}
+            </div>
+          </div>
           <Timeline changes={v.changes} k8s={v.k8s} alerts={v.alerts} />
         </section>
         <section className="min-h-0 space-y-3 overflow-y-auto pr-1">
@@ -59,6 +76,8 @@ export default function App() {
           {v.reveal && <div className={`rounded-xl border-2 px-4 py-3 text-sm ${v.reveal.match ? 'border-ok bg-ok/10' : 'border-bad bg-bad/10'}`}><b>{v.reveal.match ? '✔ REVEAL: correct.' : '✖ REVEAL: missed.'}</b> The injected fault was <span className="mono">{v.reveal.fault}</span> on <b>{v.reveal.expected}</b>; TraceProof named <b>{v.reveal.named ?? 'nothing'}</b>.</div>}
           {v.proof && <div className={`rounded-xl border-2 px-4 py-3 text-sm ${v.proof.proven ? 'border-ok bg-ok/10 text-ok' : 'border-warn bg-warn/10 text-warn'}`}><b>{v.proof.proven ? '✔ PROVEN BY THE FIX' : '⚠ NOT PROVEN'}</b> · {v.proof.text}</div>}
           {v.alerts[0] && <div className="rounded-xl border border-bad/50 bg-bad/10 px-4 py-2 text-sm"><b className="text-bad">ALERT</b> · {v.alerts[0].title} <span className="mono text-mute">({v.alerts[0].service})</span></div>}
+          <ChangeFeed changes={changes} />
+          <IncidentClock v={v} changes={changes} startedAt={startedAt} live={mode === 'live'} />
           <Grouping g={v.grouping} />
           <Verdict verdict={v.verdict} cause={cause} fix={v.fix} decision={v.decision} onDecide={run.approve} />
           <div className="text-[11px] font-bold tracking-widest text-mute">HYPOTHESES · Gemini proposes, code decides</div>

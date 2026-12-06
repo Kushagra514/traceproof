@@ -28,6 +28,7 @@ import yaml
 
 import guard as guard_mod
 import verify as verify_mod
+from collect.changes import Watcher
 from probe import PROBE_URL, Probe
 import postmortem
 import remediate
@@ -239,6 +240,27 @@ async def auto_stream():
                 seen += 1
             yield {"data": json.dumps({"type": "probe", "enabled": PROBE.enabled, "url": PROBE_URL, "fails": PROBE.fails, **PROBE.last})}
             await asyncio.sleep(2)
+
+    return EventSourceResponse(gen())
+
+
+# ---- Live change watcher: every change, judged by Guard the moment it appears -------------------------
+WATCHER = Watcher(Kube(kubeconfig=READER), guard_mod.guard,
+                  on_change=lambda ev: remediate.audit("change_seen", service=ev["service"], what=ev["what"], risk=ev["risk"]) if ev["risk"] != "ok" else None)
+if os.environ.get("CHANGE_WATCH", "1") == "1":
+    WATCHER.start()
+
+
+@app.get("/changes/stream")
+async def changes_stream():
+    """The last 20 changes, then each new one as it is seen (every ~3 s)."""
+    async def gen():
+        seen = max(0, len(WATCHER.events) - 20)
+        while True:
+            while seen < len(WATCHER.events):
+                yield {"data": json.dumps(WATCHER.events[seen])}
+                seen += 1
+            await asyncio.sleep(1)
 
     return EventSourceResponse(gen())
 

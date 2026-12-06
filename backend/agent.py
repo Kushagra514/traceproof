@@ -178,4 +178,8 @@ def investigate(src, use_ai: bool = True, probe_failures: int = 0):
             claims = [{"text": r.summary, "evidence": [e["id"] for e in r.evidence]}]
     yield {"type": "verdict", "ts": _ts(), "cause": cause_id, "service": cause_svc, "summary": summary, "claims": claims}
     yield {**group(n, cause_svc, probe_failures), "ts": _ts()}
+    # Incident clock marks: when the cause changed, and when customers first saw errors (UTC, ISO).
+    first = n["first_error"]
+    cause_changes = [c["at"] for c in n["changes"] if c["service"] == cause_svc and (first is None or c["at"] <= first)]
+    yield {"type": "marks", "ts": _ts(), "changed_at": max(cause_changes) if cause_changes else None, "first_error": first, "service": cause_svc}
     yield {"type": "usage", "ts": _ts(), "calls": ncalls, "tokens_in": tin, "tokens_out": tout, "ai_ok": ai_ok, "safety_net": safety_net}

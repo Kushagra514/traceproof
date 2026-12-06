@@ -43,5 +43,6 @@ export function useRun() {
   }, [runId, events.length])
 
   useEffect(() => () => es.current?.close(), [])
-  return { events, status, start, attach, approve, t0, tCause, runId }
+  const clear = useCallback(() => { es.current?.close(); setEvents([]); setStatus('idle'); setRunId(null); setTCause(null); setT0(null) }, [])
+  return { events, status, start, attach, approve, clear, t0, tCause, runId }
 }

@@ -13,7 +13,7 @@ Before you start (5 min earlier):
 Incident Room tab, mode "Live cluster", nothing running. Open the shop in another tab: it works.
 
 ## Minute 2-5: break it live
-1. In a terminal: `./faults/F08.sh` ("someone mistyped one setting on the cart service").
+1. Point at the **LIVE** map (all green) and the **LIVE CHANGES** feed. In a terminal: `./faults/F08.sh` ("someone mistyped one setting on the cart service"). Within about 3 seconds the feed shows **RISKY** with the reason: "we caught the bad change before any customer saw an error."
 2. Reload the shop: error 500. "Every pod still says Running. Kubernetes thinks it is fine."
 3. Do not click anything: the **shop probe** chip turns red and the investigation **starts by itself** (about 40 s). Say: "No alert rule, no button: it noticed like a customer would." (Fallback: click **Investigate**, Live cluster.) Point at: the map (cart turns red, frontend amber), the hypotheses appearing, CONFIRMED on the env change, the cause card with the before/after diff (`redis-cart` to `redis-cartt`), the copy button on each proof command. Click **verify now** on the revision-2 line: it re-runs the command live and shows the typo is still there. Point at the **signals card**: "N error signals from M services, 1 root cause; the frontend only suffers because it calls the cart."
 4. Point at the **ruled out** hypotheses: "Redis is fine. The payment restart is later than the first error, so it cannot be the cause." (Run `./faults/F12.sh` 2 minutes after F08 beforehand to show the decoy.)
@@ -24,7 +24,7 @@ Incident Room tab, mode "Live cluster", nothing running. Open the shop in anothe
 - **Judge mode:** click **Surprise me** and let a judge watch. After about a minute the screen investigates, then a REVEAL card says what was injected and whether we were right. Start the **stopwatch** first if a teammate races it with kubectl.
 
 ## Minute 5-6: the safe fix
-Show the proposed fix and its dry-run output. "Nothing has changed yet." Click **Approve & apply**. The map turns green and a green banner says **PROVEN BY THE FIX**: the errors stopped, so the cause is proven, not just correlated. Show `audit.log`.
+Show the proposed fix and its dry-run output. "Nothing has changed yet." Click **Approve & apply**. The map turns green and a green banner says **PROVEN BY THE FIX**: the errors stopped, so the cause is proven, not just correlated. Show `audit.log`. Point at the **INCIDENT CLOCK**: flagged, customers hit, detected, cause found, fixed, proven, each with its time.
 
 ## Minute 6-7: the proof it works
 Scoreboard tab: "12 faults. Checks alone name the right service 12/12; a simple error-rate rule gets 3/12; one Gemini prompt over raw logs gets X/12." (Only read numbers that are on screen.) Say what Gemini adds: it chooses what to check and writes the summary; it cannot set a label.
