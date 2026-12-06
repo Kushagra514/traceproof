@@ -219,7 +219,7 @@ td code{font-size:13px}
 <li><b>Hypothesis board.</b> Cards stream in as Gemini proposes them; each turns Confirmed, Ruled out or Not checked when its check returns. Ruled-out cards stay, struck through, like Datadog's tree.</li>
 <li><b>Evidence drawer.</b> Click any card to see the exact command, the raw output with the matching line highlighted, and a Re-run button.</li>
 <li><b>Change diff</b> (react-diff-viewer-continued). The revision diff with the typo in red. This is the "aha" frame of the demo.</li>
-<li><b>Swimlane timeline</b> (react-vis-timeline). Changes, Kubernetes events and the error-rate histogram on one time axis. The decoy sits visibly after the errors began.</li>
+<li><b>Swimlane timeline</b> (vis-timeline). Changes, Kubernetes events and the error-rate histogram on one time axis. The decoy sits visibly after the errors began.</li>
 <li><b>Approval gate.</b> Server-side dry run, then Approve or Block. A separate write credential is used only here, and every action goes to an audit log.</li>
 <li><b>Inject fault menu</b> (demo mode). The judge picks a fault, or a sealed one, live. This builds more trust than any slide.</li>
 </ol>
@@ -285,7 +285,7 @@ td code{font-size:13px}
 <tr><td>Baseline B4</td><td><a href="https://github.com/robusta-dev/holmesgpt">HolmesGPT</a> on Gemini</td><td><code>holmes ask "why is checkout failing?" --model=gemini/&lt;model&gt;</code> with <code>GEMINI_API_KEY</code> set; score it like the others (verify)</td><td>A credible comparison against a CNCF tool on the same model</td></tr>
 <tr><td>UI kit</td><td>Vite React-TS template + <a href="https://ui.shadcn.com">shadcn/ui</a> + Tailwind</td><td>Copy Card, Badge, Sheet (evidence drawer), Tabs, Button, Sonner toasts</td><td>Styling every component by hand</td></tr>
 <tr><td>Service map</td><td><a href="https://github.com/xyflow/xyflow">@xyflow/react</a> + <code>@dagrejs/dagre</code></td><td>Start from React Flow's <a href="https://reactflow.dev/examples/edges/animating-edges">animating edges</a> example (<code>animateMotion</code>) and its dagre layout example; add custom nodes with health colours</td><td>Graph layout, panning, edge animation</td></tr>
-<tr><td>Timeline</td><td><a href="https://www.npmjs.com/package/react-vis-timeline">react-vis-timeline</a></td><td>Groups = lanes (Changes, Events, Errors); items = markers; a custom time line for "first error"</td><td>A zoomable swimlane timeline</td></tr>
+<tr><td>Timeline</td><td><a href="https://github.com/visjs/vis-timeline">vis-timeline</a> + vis-data</td><td>Use it directly with a ~40-line React wrapper (<code>react-vis-timeline</code> only supports React 16 and breaks on React 19). Groups = lanes (Changes, Events, Errors); items = markers; a custom time line for "first error"</td><td>A zoomable swimlane timeline</td></tr>
 <tr><td>Diff view</td><td><a href="https://github.com/Kirbo/react-diff-viewer-continued">react-diff-viewer-continued</a></td><td>Pass the two pod-template YAMLs; it highlights <code>redis-cartt</code></td><td>The "aha" frame, for free</td></tr>
 <tr><td>Charts</td><td>Recharts</td><td>Error sparkline per service; scoreboard time and token bars. Heatmap is a CSS grid</td><td>Axis and tooltip code</td></tr>
 <tr><td>Motion</td><td><code>motion</code> (framer-motion)</td><td>Cards sliding in, label flip from pending to Confirmed</td><td>Hand-written animations</td></tr>
@@ -349,7 +349,7 @@ td code{font-size:13px}
 <b>Checks (the part that decides "Confirmed") and the UI shell</b>
 <div class="lanes">
 <div class="lane" style="--c:var(--red)"><b>Kushagra</b><ul><li><code>narrow.py</code>: error rate per service, first-error time, deepest failing span, changes in [first error − 10 min, now]</li><li><code>checks/</code>: one function per fault row</li><li>pytest: every check against every fixture</li><li><code>redact.py</code></li></ul></div>
-<div class="lane" style="--c:var(--blue)"><b>Bharath</b><ul><li>Vite + shadcn/ui app; dark theme</li><li>Service map from React Flow's dagre and animating-edges examples</li><li>Hypothesis feed replaying <code>F08.jsonl</code></li><li>Timeline (react-vis-timeline), diff view, evidence drawer (Sheet)</li></ul></div>
+<div class="lane" style="--c:var(--blue)"><b>Bharath</b><ul><li>Vite + shadcn/ui app; dark theme</li><li>Service map from React Flow's dagre and animating-edges examples</li><li>Hypothesis feed replaying <code>F08.jsonl</code></li><li>Timeline (vis-timeline + small wrapper), diff view, evidence drawer (Sheet)</li></ul></div>
 </div>
 <div class="done"><b>Done when:</b> with no Gemini at all, the right check says <code>confirmed</code> on at least 10 of 12 fixtures, and the UI replays F8 end to end from the JSONL. The checks are your floor; Gemini only has to choose well among checks that already work.</div>
 </div></div>
@@ -718,7 +718,7 @@ Assist. After each answer, tell me what was weak and score it 1-5.</pre></div>
 <thead><tr><th>Risk</th><th>Early sign</th><th>Response</th></tr></thead>
 <tbody>
 <tr><td>Two developers is tight</td><td>Bharath's UI not replaying F8 by 21:00</td><td>Cut the timeline and animated edges first; Kushagra takes the scoreboard page in Phase 5</td></tr>
-<tr><td>Laptop runs out of RAM</td><td><code>docker stats</code> over 80% in Phase 0</td><td>Drop loadgenerator users, or move to a small GKE cluster on credits</td></tr>
+<tr><td>Laptop runs out of RAM</td><td><code>docker stats</code> over 80% in Phase 0</td><td>Drop loadgenerator users, or move to a small GKE cluster on credits</td></tr><tr><td>Bharath's M3 Pro Mac can't run the shop well</td><td>Pods stuck, "exec format error", or slow: Online Boutique's images are Intel-only, so Docker emulates them on Apple chips</td><td>Try it once in Phase 0 (Docker Desktop: turn on "Use Rosetta", give it 8 GB). If it fails or is slow, Kushagra runs the cluster and Bharath builds the UI from saved <code>F08.jsonl</code> replays and fixtures, which the plan already supports. Or use a small GKE cluster on credits</td></tr>
 <tr><td>Services don't send spans</td><td>Jaeger lists fewer than 8 services</td><td>Narrow from frontend logs plus events; build edges from the static topology</td></tr>
 <tr><td>Gemini 429s or slow replies</td><td>Over 10 s per call</td><td>Cache, backoff, a smaller brief, a second key; replay mode during the meet</td></tr>
 <tr><td>A check is flaky</td><td>Different label on reruns of the same fixture</td><td>Fix the rule against the saved fixture, not the live cluster</td></tr>
@@ -736,7 +736,7 @@ Assist. After each answer, tell me what was weak and score it 1-5.</pre></div>
 <li><a href="https://docs.k8sgpt.ai/reference/cli/">k8sgpt CLI</a> · <a href="https://github.com/GoogleCloudPlatform/kubectl-ai">kubectl-ai</a> · <a href="https://github.com/kagent-dev/kagent">kagent</a></li>
 <li><a href="https://www.microsoft.com/en-us/research/blog/aiopslab-building-ai-agents-for-autonomous-clouds/">AIOpsLab</a> · <a href="https://arxiv.org/abs/2605.07161">SREGym</a> · <a href="https://github.com/itbench-hub/ITBench">ITBench</a> · <a href="https://arxiv.org/abs/2412.17015">RCAEval</a> · <a href="https://microsoft.github.io/OpenRCA">OpenRCA</a></li>
 <li><a href="https://docs.cloud.google.com/cloud-assist/investigations">Gemini Cloud Assist investigations</a> · <a href="https://docs.datadoghq.com/bits_ai/bits_ai_sre/investigate_issues/">Datadog Bits AI SRE</a> · <a href="https://coroot.com/overview">Coroot</a></li>
-<li><a href="https://reactflow.dev/examples/edges/animating-edges">React Flow animating edges</a> · <a href="https://www.npmjs.com/package/react-vis-timeline">react-vis-timeline</a> · <a href="https://github.com/Kirbo/react-diff-viewer-continued">react-diff-viewer-continued</a> · <a href="https://pypi.org/project/sse-starlette/">sse-starlette</a></li>
+<li><a href="https://reactflow.dev/examples/edges/animating-edges">React Flow animating edges</a> · <a href="https://github.com/visjs/vis-timeline">vis-timeline</a> · <a href="https://github.com/Kirbo/react-diff-viewer-continued">react-diff-viewer-continued</a> · <a href="https://pypi.org/project/sse-starlette/">sse-starlette</a></li>
 </ul>
 <ul>
 <li><a href="https://status.openai.com/incidents/ctrsv3lwd797/write-up">OpenAI Dec 2024 write-up</a> · <a href="https://status.cloud.google.com/incidents/ow5i3PPK96RduMcb1SsW">Google Cloud Jun 2025 report</a> · <a href="https://aws.amazon.com/message/101925">AWS Oct 2025 summary</a> · <a href="https://blog.cloudflare.com/18-november-2025-outage/">Cloudflare Nov 2025 postmortem</a></li>

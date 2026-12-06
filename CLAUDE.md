@@ -29,7 +29,7 @@ Before writing anything non-trivial, check this list and use the library instead
 - Logs: `drain3` for template mining.
 - Backend: Python 3.11+, FastAPI, `sse-starlette` (or `fastapi.sse` if the installed FastAPI has it), SQLite, `google-genai`, Pydantic, `pytest`.
 - AI: current Gemini Flash model; pin the exact id in `.env` as `GEMINI_MODEL`. Function calling for checks, Pydantic JSON schema for the final summary. Cache by input hash; exponential backoff on 429; log `usage_metadata` tokens per call.
-- Frontend: Vite React-TS template, Tailwind, shadcn/ui (Card, Badge, Sheet, Tabs, Button, Sonner), `@xyflow/react` + `@dagrejs/dagre` (start from React Flow's dagre layout and "animating edges" examples), `react-vis-timeline` for swimlanes, `react-diff-viewer-continued` for revision diffs, Recharts, `motion`. Dark theme, designed for a 1920×1080 screen share.
+- Frontend: Vite React-TS template, Tailwind, shadcn/ui (Card, Badge, Sheet, Tabs, Button, Sonner), `@xyflow/react` + `@dagrejs/dagre` (start from React Flow's dagre layout and "animating edges" examples), `vis-timeline` + `vis-data` (own small wrapper; `react-vis-timeline` does not support React 19) for swimlanes, `react-diff-viewer-continued` for revision diffs, Recharts, `motion`. Dark theme, designed for a 1920×1080 screen share.
 - Baseline B4 (optional): HolmesGPT with `--model=gemini/<model>` and `GEMINI_API_KEY`.
 - Postmortem: headings from Google's SRE book example postmortem.
 - Not now: kagent, Google ADK, Prometheus/Grafana, Chaos Mesh (Round 3).

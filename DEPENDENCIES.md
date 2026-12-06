@@ -30,7 +30,7 @@ shadcn/ui is added with its own command when the app is scaffolded (it copies co
 
 ## Things the plan said that turned out wrong
 - **`react-vis-timeline` does not work with React 19** (its React support stops at 16). We use `vis-timeline` directly with a small wrapper component (about 40 lines).
-- **Online Boutique images are Intel/amd64 only** (checked with `docker buildx imagetools inspect`). On an Apple-silicon Mac they run only through emulation. Slower, and not tested by us yet.
+- **Online Boutique images are Intel/amd64 only** (checked with `docker buildx imagetools inspect`). Bharath has an M3 Pro (Apple silicon), so they run only through emulation: slower, and not tested yet. Fallback: Kushagra runs the cluster; Bharath builds the UI from saved replays.
 - **Online Boutique has tracing switched off in its manifest.** `scripts/build_manifest.py` adds the settings. Which services really send spans is still unchecked.
 - **The Gemini model id is not pinned here.** Choose one current Flash model on Day 1 and put it in `.env`.
 
