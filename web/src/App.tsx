@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { API, useRun } from './useRun'
 import { reduce } from './types'
 import ServiceMap from './components/ServiceMap'
@@ -9,6 +9,8 @@ import Scoreboard from './components/Scoreboard'
 import Postmortem from './components/Postmortem'
 import Guard from './components/Guard'
 import JudgePanel from './components/JudgePanel'
+import ProbeChip from './components/ProbeChip'
+import Grouping from './components/Grouping'
 
 export default function App() {
   const run = useRun()
@@ -22,6 +24,8 @@ export default function App() {
   useEffect(() => { fetch(`${API}/fixtures`).then(r => r.json()).then(n => n.length && mode === 'fixture' && setNames(n)).catch(() => {}) }, [mode])
   useEffect(() => { if (run.status !== 'running' || !run.t0) return; const i = setInterval(() => setClock(Date.now() - run.t0!), 200); return () => clearInterval(i) }, [run.status, run.t0])
   const cause = v.hyps.find(h => h.id === v.verdict?.cause)
+  const { attach } = run
+  const onAutoRun = useCallback((id: string) => { setTab('room'); setMode('live'); setName('live'); attach(id) }, [attach])
   const secs = ((run.tCause ?? clock) / 1000).toFixed(1)
   const sel = 'rounded-lg border border-line bg-panel px-3 py-1.5 text-sm outline-none'
   return (
@@ -32,6 +36,7 @@ export default function App() {
           {([['room', 'Incident Room'], ['guard', 'Guard'], ['score', 'Scoreboard'], ['post', 'Postmortem']] as const).map(([k, l]) => <button key={k} onClick={() => setTab(k)} className={`rounded-lg px-3 py-1.5 ${tab === k ? 'bg-panel text-ink' : 'text-mute hover:text-ink'}`}>{l}</button>)}
         </nav>
         <div className="flex-1" />
+        <ProbeChip onAutoRun={onAutoRun} />
         <select className={sel} value={mode} onChange={e => { setMode(e.target.value); setName(e.target.value === 'live' ? 'live' : e.target.value === 'replay' ? 'F08' : names[0]) }}>
           <option value="replay">Replay recording</option><option value="fixture">Saved fault</option><option value="live">Live cluster</option>
         </select>
@@ -54,6 +59,7 @@ export default function App() {
           {v.reveal && <div className={`rounded-xl border-2 px-4 py-3 text-sm ${v.reveal.match ? 'border-ok bg-ok/10' : 'border-bad bg-bad/10'}`}><b>{v.reveal.match ? '✔ REVEAL: correct.' : '✖ REVEAL: missed.'}</b> The injected fault was <span className="mono">{v.reveal.fault}</span> on <b>{v.reveal.expected}</b>; TraceProof named <b>{v.reveal.named ?? 'nothing'}</b>.</div>}
           {v.proof && <div className={`rounded-xl border-2 px-4 py-3 text-sm ${v.proof.proven ? 'border-ok bg-ok/10 text-ok' : 'border-warn bg-warn/10 text-warn'}`}><b>{v.proof.proven ? '✔ PROVEN BY THE FIX' : '⚠ NOT PROVEN'}</b> · {v.proof.text}</div>}
           {v.alerts[0] && <div className="rounded-xl border border-bad/50 bg-bad/10 px-4 py-2 text-sm"><b className="text-bad">ALERT</b> · {v.alerts[0].title} <span className="mono text-mute">({v.alerts[0].service})</span></div>}
+          <Grouping g={v.grouping} />
           <Verdict verdict={v.verdict} cause={cause} fix={v.fix} decision={v.decision} onDecide={run.approve} />
           <div className="text-[11px] font-bold tracking-widest text-mute">HYPOTHESES · Gemini proposes, code decides</div>
           <Hypotheses hyps={v.hyps} />

@@ -27,3 +27,8 @@
 2. **Proven by the fix**: after Approve, if the errors stop the cause is labelled PROVEN (cause and effect, not just correlation). If they continue it says NOT PROVEN.
 3. **Judge mode**: "Surprise me" breaks the shop with a random fault nobody announced; after the verdict a REVEAL card says whether TraceProof was right. A stopwatch lets a human race it.
 4. **It refuses to guess**: on shops where nothing is broken (3 cases) it gave 0 false alarms; the Scoreboard shows this.
+5. **Verify now**: every proof line has a button that re-runs its read-only command on the live cluster and says whether the cited fact is still there.
+6. **It starts itself**: a probe loads the shop like a customer every 5 s; two failures in a row start an investigation (cool-down 3 min). Needs `./scripts/port-forwards.sh`.
+7. **Many signals, one cause**: every error signal is sorted into cause, symptoms (services that call the cause) and unrelated.
+8. **Guard on YAML and pull requests**: `python -m guard -f file.yaml`, and `.github/workflows/guard.yml` checks every changed file in `deploy/` against a saved snapshot of the cluster. Guard judges only what changes (an old unused value is not flagged).
+9. **GKE**: `cluster/gke/setup-gke.sh` runs the same shop on Google Kubernetes Engine (needs your Google Cloud project; costs money; not run yet).

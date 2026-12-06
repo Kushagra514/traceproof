@@ -1,0 +1,15 @@
+# A change someone might open a pull request for: one extra letter in the cart's database address.
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: cartservice}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: cartservice}}
+  template:
+    metadata: {labels: {app: cartservice}}
+    spec:
+      containers:
+      - name: server
+        image: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/cartservice:v0.10.7
+        env:
+        - {name: REDIS_ADDR, value: "redis-cartt:6379"}

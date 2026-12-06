@@ -27,6 +27,8 @@ import shlex
 import yaml
 
 import guard as guard_mod
+import verify as verify_mod
+from probe import PROBE_URL, Probe
 import postmortem
 import remediate
 import store
@@ -53,6 +55,7 @@ class Req(BaseModel):
     mode: str = "live"
     name: str = "F08"
     ai: bool = True
+    probe: dict | None = None  # set when the synthetic probe started this run
 
 
 class Decision(BaseModel):
@@ -81,7 +84,12 @@ def _work(run_id: str, req: Req):
         src = Replay(load(str(ROOT / "fixtures" / f"{req.name}.json.gz"))) if req.mode == "fixture" else Kube(kubeconfig=READER)
         r["src"] = src
         cause = None
-        for ev in investigate(src, use_ai=req.ai):
+        pf = 0
+        if req.probe:
+            pf = req.probe.get("fails", 0)
+            _emit(run_id, {"type": "alert", "ts": _hhmmss(), "title": f"Shop page {req.probe.get('path')} returned {req.probe.get('status') or 'no answer'} ({pf} checks in a row). Investigation started by itself.",
+                           "service": "frontend", "err": 1.0, "source": "synthetic probe"})
+        for ev in investigate(src, use_ai=req.ai, probe_failures=pf):
             _emit(run_id, ev)
             if ev["type"] == "verdict" and ev.get("cause") and ev.get("service"):
                 cause = ev
@@ -177,6 +185,64 @@ def _after_fix(run_id: str):
     RUN[run_id]["done"] = True
 
 
+class VerifyReq(BaseModel):
+    cmd: str
+    excerpt: str = ""
+    highlight: str = ""
+
+
+@app.post("/verify")
+def verify_now(req: VerifyReq):
+    """Re-run one evidence command live with the read-only account and check the cited fact is still there."""
+    if len(req.cmd) > 400:
+        raise HTTPException(400, "command too long")
+    res = verify_mod.verify(Kube(kubeconfig=READER), req.cmd, req.excerpt, req.highlight)
+    remediate.audit("verify", cmd=req.cmd, status=res["status"])
+    return res
+
+
+# ---- Synthetic probe: the incident starts itself -------------------------------------------------
+AUTO: dict = {"runs": []}  # run ids started by the probe, newest last
+
+
+def _auto_start(fails: int, last: dict):
+    if any(not r["done"] for r in RUN.values() if r.get("mode") == "live"):
+        return  # one live investigation at a time
+    res = start(Req(mode="live", name="auto", ai=os.environ.get("AUTO_AI", "1") == "1", probe={**last, "fails": fails}))
+    AUTO["runs"].append(res["id"])
+    remediate.audit("auto_investigation", run=res["id"], probe=last)
+
+
+PROBE = Probe(_auto_start)
+if os.environ.get("AUTO_PROBE") == "1":
+    PROBE.start()
+
+
+class ProbeReq(BaseModel):
+    on: bool
+
+
+@app.post("/probe")
+def probe_toggle(req: ProbeReq):
+    PROBE.start() if req.on else PROBE.stop()
+    return {"enabled": PROBE.enabled}
+
+
+@app.get("/auto/stream")
+async def auto_stream():
+    """Every 2 s: the probe's last result; and {run_id} whenever the probe starts an investigation."""
+    async def gen():
+        seen = len(AUTO["runs"])
+        while True:
+            while seen < len(AUTO["runs"]):
+                yield {"data": json.dumps({"type": "auto_run", "run_id": AUTO["runs"][seen]})}
+                seen += 1
+            yield {"data": json.dumps({"type": "probe", "enabled": PROBE.enabled, "url": PROBE_URL, "fails": PROBE.fails, **PROBE.last})}
+            await asyncio.sleep(2)
+
+    return EventSourceResponse(gen())
+
+
 @app.get("/topology/stream")
 async def topo_stream():
     async def gen():
@@ -263,13 +329,21 @@ class GuardReq(BaseModel):
 @app.post("/guard")
 def guard_check(req: GuardReq):
     """Judge a kubectl change BEFORE it is applied. Read-only: it never applies anything."""
-    if len(req.command) > 500:
-        raise HTTPException(400, "command too long")
+    is_yaml = req.command.lstrip().startswith(("apiVersion", "kind:", "---", "#"))
+    if len(req.command) > (50_000 if is_yaml else 500):
+        raise HTTPException(400, "input too long")
+    src = Replay(load(str(ROOT / "fixtures" / "healthy.json.gz"))) if req.mode == "fixture" else Kube(kubeconfig=READER)
+    if is_yaml:  # a manifest, as a pull request would ship it
+        try:
+            res = guard_mod.guard_manifest(src, req.command)
+        except Exception as ex:
+            raise HTTPException(400, f"could not read the YAML: {ex}")
+        remediate.audit("guard", command="(yaml manifest)", verdict=res["verdict"])
+        return res
     try:
         argv = shlex.split(req.command)
     except ValueError:
         raise HTTPException(400, "could not read the command")
-    src = Replay(load(str(ROOT / "fixtures" / "healthy.json.gz"))) if req.mode == "fixture" else Kube(kubeconfig=READER)
     res = guard_mod.guard(src, argv)
     remediate.audit("guard", command=req.command, verdict=res["verdict"])
     return res

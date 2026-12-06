@@ -12,6 +12,7 @@ import llm
 from checks import CHECKS
 from checks.base import CONFIRMED
 from diagnose import PRIORITY, diagnose
+from grouping import group
 from narrow import brief, narrow
 from topology import SERVICES, topology
 
@@ -71,7 +72,7 @@ def validate_claims(claims: list[dict], known_ids: set[str]):
     return ok, dropped
 
 
-def investigate(src, use_ai: bool = True):
+def investigate(src, use_ai: bool = True, probe_failures: int = 0):
     n = narrow(src)
     ctx = {"first_error": n["first_error"]}
     yield {"type": "stage", "ts": _ts(), "name": "collect", "text": f"Read {len(n['services'])} services"}
@@ -176,4 +177,5 @@ def investigate(src, use_ai: bool = True):
             r = results[cause_id]
             claims = [{"text": r.summary, "evidence": [e["id"] for e in r.evidence]}]
     yield {"type": "verdict", "ts": _ts(), "cause": cause_id, "service": cause_svc, "summary": summary, "claims": claims}
+    yield {**group(n, cause_svc, probe_failures), "ts": _ts()}
     yield {"type": "usage", "ts": _ts(), "calls": ncalls, "tokens_in": tin, "tokens_out": tout, "ai_ok": ai_ok, "safety_net": safety_net}

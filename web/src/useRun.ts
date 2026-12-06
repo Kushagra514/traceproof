@@ -12,16 +12,22 @@ export function useRun() {
   const [tCause, setTCause] = useState<number | null>(null)
   const es = useRef<EventSource | null>(null)
 
-  const start = useCallback(async (mode: string, name: string, ai: boolean) => {
+  // Follow a run by id: used for runs we start and for runs the shop probe starts by itself.
+  const attach = useCallback((id: string) => {
     es.current?.close()
     setEvents([]); setTCause(null); setStatus('running'); const t = Date.now(); setT0(t)
-    const { id } = await fetch(`${API}/investigate`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ mode, name, ai }) }).then(r => r.json())
     setRunId(id)
     const s = new EventSource(`${API}/stream/${id}`); es.current = s
     s.onmessage = m => { const e = JSON.parse(m.data); setEvents(p => [...p, e]); if (e.type === 'verdict') setTCause(Date.now() - t) }
     s.addEventListener('end', () => { setStatus('done'); s.close() })
     s.onerror = () => { setStatus('done'); s.close() }
   }, [])
+
+  const start = useCallback(async (mode: string, name: string, ai: boolean) => {
+    setEvents([]); setStatus('running')
+    const { id } = await fetch(`${API}/investigate`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ mode, name, ai }) }).then(r => r.json())
+    attach(id)
+  }, [attach])
 
   const approve = useCallback(async (decision: 'approved' | 'rejected') => {
     if (!runId) return
@@ -37,5 +43,5 @@ export function useRun() {
   }, [runId, events.length])
 
   useEffect(() => () => es.current?.close(), [])
-  return { events, status, start, approve, t0, tCause, runId }
+  return { events, status, start, attach, approve, t0, tCause, runId }
 }

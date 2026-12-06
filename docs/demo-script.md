@@ -2,7 +2,7 @@
 
 Before you start (5 min earlier):
 1. `kubectl get pods` shows everything Running. If not: `./faults/reset.sh`.
-2. API: `cd backend && DEMO_MODE=1 ../.venv/bin/uvicorn app:app --port 8000`
+2. Port forwards: `./scripts/port-forwards.sh` (own terminal). API: `cd backend && AUTO_PROBE=1 DEMO_MODE=1 ../.venv/bin/uvicorn app:app --port 8000`
 3. Web: `cd web && npm run dev`, open http://localhost:5173 on the big screen. Port-forward Jaeger and the frontend if you want to show them.
 4. Open this file's "If something breaks" at the bottom in another tab.
 
@@ -15,11 +15,12 @@ Incident Room tab, mode "Live cluster", nothing running. Open the shop in anothe
 ## Minute 2-5: break it live
 1. In a terminal: `./faults/F08.sh` ("someone mistyped one setting on the cart service").
 2. Reload the shop: error 500. "Every pod still says Running. Kubernetes thinks it is fine."
-3. Click **Investigate** (Live cluster, Gemini on). Point at: the map (cart turns red, frontend amber), the hypotheses appearing, CONFIRMED on the env change, the cause card with the before/after diff (`redis-cart` to `redis-cartt`), the copy button on each proof command.
+3. Do not click anything: the **shop probe** chip turns red and the investigation **starts by itself** (about 40 s). Say: "No alert rule, no button: it noticed like a customer would." (Fallback: click **Investigate**, Live cluster.) Point at: the map (cart turns red, frontend amber), the hypotheses appearing, CONFIRMED on the env change, the cause card with the before/after diff (`redis-cart` to `redis-cartt`), the copy button on each proof command. Click **verify now** on the revision-2 line: it re-runs the command live and shows the typo is still there. Point at the **signals card**: "N error signals from M services, 1 root cause; the frontend only suffers because it calls the cart."
 4. Point at the **ruled out** hypotheses: "Redis is fine. The payment restart is later than the first error, so it cannot be the cause." (Run `./faults/F12.sh` 2 minutes after F08 beforehand to show the decoy.)
 
 ## Optional wow moments (30 s each)
-- **Guard:** in a terminal run `./scripts/gk set env deploy/cartservice REDIS_ADDR=redis-cartt:6379`: BLOCKED, nothing applied. "Same engine, before the incident." (Or the Guard tab.)
+- **Guard on a pull request:** Guard tab, "YAML from a pull request (typo)": BLOCKED. Say: "the same check runs as a GitHub check on every pull request in deploy/."
+- **Guard in a terminal:** run `./scripts/gk set env deploy/cartservice REDIS_ADDR=redis-cartt:6379`: BLOCKED, nothing applied. "Same engine, before the incident." (Or the Guard tab.)
 - **Judge mode:** click **Surprise me** and let a judge watch. After about a minute the screen investigates, then a REVEAL card says what was injected and whether we were right. Start the **stopwatch** first if a teammate races it with kubectl.
 
 ## Minute 5-6: the safe fix

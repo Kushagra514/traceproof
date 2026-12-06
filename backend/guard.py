@@ -118,10 +118,75 @@ def guard(src, argv: list[str]) -> dict:
     return _result("allow", f"No rule for 'kubectl {verb}'; nothing found wrong.")
 
 
-if __name__ == "__main__":
+RANK = {"allow": 0, "warn": 1, "block": 2}
+
+
+def guard_manifest(src, text: str) -> dict:
+    """Judge a YAML manifest (what a pull request or `kubectl apply -f` would ship) object by object."""
+    import yaml
+    findings = []
+    _, live = get_json(src, "get", "deploy", "-o", "json")
+    current_env = {}
+    for it in live.get("items", []):
+        c0 = (it["spec"]["template"]["spec"].get("containers") or [{}])[0]
+        current_env[it["metadata"]["name"]] = {e["name"]: e.get("value") for e in c0.get("env") or []}
+    for d in yaml.safe_load_all(text):
+        if not isinstance(d, dict):
+            continue
+        kind, name = d.get("kind"), (d.get("metadata") or {}).get("name", "?")
+        checks = []
+        if kind == "Deployment":
+            spec = d.get("spec") or {}
+            c = ((spec.get("template") or {}).get("spec") or {}).get("containers") or [{}]
+            # Judge the CHANGE: only values that differ from what runs today (an old, unused value is not new risk).
+            now = current_env.get(name, {})
+            env = [f"{e['name']}={e['value']}" for e in c[0].get("env") or [] if "value" in e and now.get(e["name"]) != e["value"]]
+            if env:
+                checks.append(["set", "env", f"deploy/{name}", *env])
+            if spec.get("replicas") == 0:
+                checks.append(["scale", f"deploy/{name}", "--replicas=0"])
+            lim = (c[0].get("resources") or {}).get("limits") or {}
+            if lim:
+                checks.append(["set", "resources", f"deploy/{name}", "--limits=" + ",".join(f"{k}={v}" for k, v in lim.items())])
+        elif kind == "Service" and (d.get("spec") or {}).get("selector"):
+            checks.append(["patch", "svc", name, "-p", json.dumps({"spec": {"selector": d["spec"]["selector"]}})])
+        for args in checks:
+            r = guard(src, args)
+            findings.append({"object": f"{kind}/{name}", **r})
+    worst = max((f["verdict"] for f in findings), key=lambda v: RANK[v], default="allow")
+    bad = [f for f in findings if f["verdict"] != "allow"]
+    summary = (f"{len(bad)} problem(s) in {len(findings)} check(s): " + "; ".join(f"{f['object']}: {f['summary']}" for f in bad)) if bad else f"All {len(findings)} check(s) passed."
+    return {"verdict": worst, "summary": summary, "findings": findings, "evidence": [e for f in bad for e in f["evidence"]], "reasons": [f["summary"] for f in bad]}
+
+
+def _source(snapshot: str | None):
+    if snapshot:  # CI has no cluster: use a saved snapshot of the cluster's state instead
+        from collect.bundle import Replay, load
+        return Replay(load(snapshot))
     from collect.kube import Kube
-    r = guard(Kube(), sys.argv[1:] if len(sys.argv) > 1 else shlex.split(input("kubectl command: ")))
-    print(r["verdict"].upper(), "-", r["summary"])
-    for e in r["evidence"]:
-        print("  evidence:", e["cmd"], "->", e["excerpt"])
-    sys.exit({"allow": 0, "warn": 0, "block": 2}[r["verdict"]])
+    return Kube()
+
+
+if __name__ == "__main__":
+    import argparse
+    ap = argparse.ArgumentParser(description="TraceProof Guard: judge a change before it is applied.")
+    ap.add_argument("-f", "--file", action="append", help="YAML manifest(s) to check (as a pull request would ship them)")
+    ap.add_argument("--snapshot", help="saved cluster state (fixtures/healthy.json.gz) instead of the live cluster")
+    ap.add_argument("command", nargs=argparse.REMAINDER, help="a kubectl command, e.g. kubectl set env deploy/x A=b")
+    ns = ap.parse_args()
+    src = _source(ns.snapshot)
+    results = []
+    for f in ns.file or []:
+        r = guard_manifest(src, open(f).read())
+        results.append((f, r))
+    if ns.command:
+        results.append(("command", guard(src, ns.command)))
+    if not results:
+        results.append(("command", guard(src, shlex.split(input("kubectl command: ")))))
+    worst = "allow"
+    for what, r in results:
+        print(f"{r['verdict'].upper():6} {what}: {r['summary']}")
+        for e in r["evidence"]:
+            print("       evidence:", e["cmd"], "->", e["excerpt"][:160])
+        worst = max(worst, r["verdict"], key=lambda v: RANK[v])
+    sys.exit(2 if worst == "block" else 0)

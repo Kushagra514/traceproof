@@ -1,0 +1,16 @@
+# A harmless change: more replicas and a log level. Guard should allow it.
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: cartservice}
+spec:
+  replicas: 2
+  selector: {matchLabels: {app: cartservice}}
+  template:
+    metadata: {labels: {app: cartservice}}
+    spec:
+      containers:
+      - name: server
+        image: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/cartservice:v0.10.7
+        env:
+        - {name: REDIS_ADDR, value: "redis-cart:6379"}
+        - {name: LOG_LEVEL, value: "debug"}

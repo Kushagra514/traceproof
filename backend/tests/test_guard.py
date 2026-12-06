@@ -44,3 +44,13 @@ def test_guard_never_runs_a_write(src):
     # Replay answers only from the bundle; an unknown command would return rc 127 and could not mutate anything.
     import shlex
     guard(src, shlex.split("kubectl delete pod x"))
+
+
+def test_manifest_blocks_bad_change_allows_good_and_ignores_unchanged_values(src):
+    bad = open(os.path.join(ROOT, "examples", "guard", "bad-redis-typo.yaml")).read()
+    good = open(os.path.join(ROOT, "examples", "guard", "good-change.yaml")).read()
+    from guard import guard_manifest
+    assert guard_manifest(src, bad)["verdict"] == "block"
+    assert guard_manifest(src, good)["verdict"] == "allow"
+    # The shop's own manifest re-applied unchanged must not be blocked, even though it carries an unused address.
+    assert guard_manifest(src, open(os.path.join(ROOT, "cluster", "online-boutique.yaml")).read())["verdict"] != "block"

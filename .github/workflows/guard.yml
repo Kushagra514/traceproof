@@ -1,0 +1,19 @@
+name: TraceProof Guard
+on:
+  pull_request:
+    paths: ["deploy/**.yaml", "deploy/**.yml"]
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install PyYAML==6.0.2
+      - name: Check changed manifests before they are applied
+        run: |
+          files=$(git diff --name-only origin/${{ github.base_ref }}...HEAD -- 'deploy/*.yaml' 'deploy/*.yml' 'deploy/**/*.yaml' 'deploy/**/*.yml')
+          [ -z "$files" ] && { echo "No manifests changed."; exit 0; }
+          args=""; for f in $files; do [ -f "$f" ] && args="$args -f ../$f"; done
+          cd backend && python -m guard --snapshot ../fixtures/healthy.json.gz $args
