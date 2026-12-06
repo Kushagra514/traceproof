@@ -29,3 +29,14 @@ Read `DEPENDENCIES.md` for what we install versus write, and `CLAUDE.md` for the
 - `main` always works. Make a branch per task (`kushagra/checks`, `bharath/service-map`), open a pull request, the other person looks at it, then merge.
 - Kushagra only edits `backend/`; Bharath only edits `cluster/`, `faults/`, `web/`, `bench/`. If you must touch the other's folder, ask first.
 - Do not open `faults/sealed/` (Kaushik's held-out faults; it is git-ignored).
+
+
+## Run it (after setup)
+```bash
+cd backend && DEMO_MODE=1 ../.venv/bin/uvicorn app:app --port 8000   # API
+cd web && npm run dev                                                 # screen at http://localhost:5173
+cd backend && ../.venv/bin/python -m pytest -q                        # tests (no cluster, no Gemini needed)
+cd backend && ../.venv/bin/python ../bench/run.py                     # benchmark (needs Gemini quota for the AI rows)
+```
+Break the shop: `./faults/F08.sh`. Fix it: `./faults/reset.sh`. Read `docs/how-it-works.md` first and `docs/demo-script.md` before presenting.
+Read-only investigator account: `./cluster/reader-kubeconfig.sh`. Everything you can change only through the Approve button.

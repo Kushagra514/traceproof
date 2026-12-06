@@ -1,0 +1,33 @@
+# Demo script (8 minutes). Practise it three times with a stopwatch.
+
+Before you start (5 min earlier):
+1. `kubectl get pods` shows everything Running. If not: `./faults/reset.sh`.
+2. API: `cd backend && DEMO_MODE=1 ../.venv/bin/uvicorn app:app --port 8000`
+3. Web: `cd web && npm run dev`, open http://localhost:5173 on the big screen. Port-forward Jaeger and the frontend if you want to show them.
+4. Open this file's "If something breaks" at the bottom in another tab.
+
+## Minute 0-1: the problem (no screen needed)
+"When an app on Kubernetes breaks, the on-call engineer sees a red alert and has to dig through logs, traces and changes. We built TraceProof: it says which service broke and shows the proof. Gemini suggests, our code decides, a human approves."
+
+## Minute 1-2: show the healthy shop
+Incident Room tab, mode "Live cluster", nothing running. Open the shop in another tab: it works.
+
+## Minute 2-5: break it live
+1. In a terminal: `./faults/F08.sh` ("someone mistyped one setting on the cart service").
+2. Reload the shop: error 500. "Every pod still says Running. Kubernetes thinks it is fine."
+3. Click **Investigate** (Live cluster, Gemini on). Point at: the map (cart turns red, frontend amber), the hypotheses appearing, CONFIRMED on the env change, the cause card with the before/after diff (`redis-cart` to `redis-cartt`), the copy button on each proof command.
+4. Point at the **ruled out** hypotheses: "Redis is fine. The payment restart is later than the first error, so it cannot be the cause." (Run `./faults/F12.sh` 2 minutes after F08 beforehand to show the decoy.)
+
+## Minute 5-6: the safe fix
+Show the proposed fix and its dry-run output. "Nothing has changed yet." Click **Approve & apply**. The map turns green. Show `audit.log`.
+
+## Minute 6-7: the proof it works
+Scoreboard tab: "12 faults. Checks alone name the right service 12/12; a simple error-rate rule gets 3/12; one Gemini prompt over raw logs gets X/12." (Only read numbers that are on screen.) Say what Gemini adds: it chooses what to check and writes the summary; it cannot set a label.
+
+## Minute 7-8: the postmortem and limits
+Postmortem tab: draft built only from recorded evidence. Limits to say out loud: 12 known faults plus 10 unseen ones; only 7 of 11 services send traces so some evidence comes from logs and change history; cost numbers are tokens only until pricing is verified.
+
+## If something breaks
+- Gemini slow or quota exceeded: untick the Gemini box. The checks still name the cause (say so: "this is our fallback").
+- Cluster broken or Docker down: mode **Replay recording** plays the saved F8 run, or **Saved fault** and pick F01..F12.
+- Total failure: play the backup screen recording (record one before the meet).

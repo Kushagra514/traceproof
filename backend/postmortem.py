@@ -13,7 +13,7 @@ def build(events: list[dict]) -> str:
          "## Summary", v.get("summary", "No cause confirmed."), "", "## Impact"]
     al = g("alert")
     L.append(f"- {al[0]['title']} (service: {al[0]['service']})" if al else "- Not recorded.")
-    L += ["", "## Root cause", f"**{v.get('service', 'not determined')}**", ""]
+    L += ["", "## Root cause", f"**{v.get('service') or hyp.get(v.get('cause'), {}).get('service', 'not determined')}**", ""]
     for c in v.get("claims", []):
         L.append(f"- {c['text']} (evidence: {', '.join(c['evidence'])})")
     L += ["", "## Timeline (UTC)"]

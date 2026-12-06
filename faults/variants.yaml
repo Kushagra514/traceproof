@@ -1,0 +1,11 @@
+# Unseen faults, written AFTER the checks were frozen, to measure generalisation honestly. service = true cause.
+V01: {service: checkoutservice, ok_checks: [replicas_zero]}
+V02: {service: recommendationservice, ok_checks: [oom_killed, crash_loop], no_effect: true}  # pod uses 31Mi of the 32Mi limit: nothing broke
+V03: {service: checkoutservice, ok_checks: [env_diff]}
+V04: {service: productcatalogservice, ok_checks: [no_endpoints]}
+V05: {service: emailservice, ok_checks: [image_pull]}
+V06: {service: frontend, ok_checks: [env_diff]}
+V07: {service: paymentservice, ok_checks: [crash_loop]}
+V08: {service: adservice, ok_checks: [replicas_zero]}
+V09: {service: shippingservice, ok_checks: [resource_limits], no_effect: true}  # pod needs 1m CPU: a 10m limit breaks nothing
+V10: {service: checkoutservice, ok_checks: [env_diff], decoy: emailservice}

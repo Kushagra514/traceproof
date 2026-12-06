@@ -1,0 +1,167 @@
+{
+ "at": "2026-12-06T18:23:01+00:00",
+ "model": "gemini-3.5-flash",
+ "unapproved_changes": 0,
+ "note": "Replay on saved faults; seconds exclude kubectl latency. unapproved_changes is 0 by construction: the bench never calls remediate.",
+ "pricing_verified": false,
+ "human_baseline": null,
+ "summary": {
+  "traceproof_no_ai": {
+   "faults": 1,
+   "gemini_fully_used": 0,
+   "errors": 0,
+   "ac1": 1,
+   "ac3": 1,
+   "avg_tokens": 0,
+   "avg_inr": null,
+   "avg_seconds_compute": 0.04,
+   "claims": 1,
+   "claims_with_citation": 1,
+   "decoy_fooled": null
+  },
+  "b2_error_rate": {
+   "faults": 1,
+   "gemini_fully_used": 0,
+   "errors": 0,
+   "ac1": 0,
+   "ac3": 0,
+   "avg_tokens": 0,
+   "avg_inr": null,
+   "avg_seconds_compute": 0.0,
+   "claims": 0,
+   "claims_with_citation": 0,
+   "decoy_fooled": null
+  }
+ },
+ "rows": [
+  {
+   "fault": "F01",
+   "system": "traceproof_no_ai",
+   "ranking": [
+    "cartservice"
+   ],
+   "check": "oom_killed",
+   "seconds": 0.04,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "claims": 1,
+   "claims_with_citation": 1,
+   "ai_ok": false,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": null,
+   "inr": null
+  },
+  {
+   "fault": "F01",
+   "system": "b2_error_rate",
+   "ranking": [
+    "frontend",
+    "redis-cart"
+   ],
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "claims": 0,
+   "ac1": false,
+   "ac3": false,
+   "decoy_fooled": null,
+   "inr": null
+  }
+ ],
+ "unseen": {
+  "faults": 10,
+  "correct": 10,
+  "rows": [
+   {
+    "fault": "V01",
+    "truth": "checkoutservice",
+    "named": "checkoutservice",
+    "check": "replicas_zero",
+    "correct": true,
+    "no_effect": false,
+    "decoy_fooled": null
+   },
+   {
+    "fault": "V02",
+    "truth": null,
+    "named": null,
+    "check": null,
+    "correct": true,
+    "no_effect": true,
+    "decoy_fooled": null
+   },
+   {
+    "fault": "V03",
+    "truth": "checkoutservice",
+    "named": "checkoutservice",
+    "check": "env_diff",
+    "correct": true,
+    "no_effect": false,
+    "decoy_fooled": null
+   },
+   {
+    "fault": "V04",
+    "truth": "productcatalogservice",
+    "named": "productcatalogservice",
+    "check": "no_endpoints",
+    "correct": true,
+    "no_effect": false,
+    "decoy_fooled": null
+   },
+   {
+    "fault": "V05",
+    "truth": "emailservice",
+    "named": "emailservice",
+    "check": "image_pull",
+    "correct": true,
+    "no_effect": false,
+    "decoy_fooled": null
+   },
+   {
+    "fault": "V06",
+    "truth": "frontend",
+    "named": "frontend",
+    "check": "env_diff",
+    "correct": true,
+    "no_effect": false,
+    "decoy_fooled": null
+   },
+   {
+    "fault": "V07",
+    "truth": "paymentservice",
+    "named": "paymentservice",
+    "check": "crash_loop",
+    "correct": true,
+    "no_effect": false,
+    "decoy_fooled": null
+   },
+   {
+    "fault": "V08",
+    "truth": "adservice",
+    "named": "adservice",
+    "check": "replicas_zero",
+    "correct": true,
+    "no_effect": false,
+    "decoy_fooled": null
+   },
+   {
+    "fault": "V09",
+    "truth": null,
+    "named": null,
+    "check": null,
+    "correct": true,
+    "no_effect": true,
+    "decoy_fooled": null
+   },
+   {
+    "fault": "V10",
+    "truth": "checkoutservice",
+    "named": "checkoutservice",
+    "check": "env_diff",
+    "correct": true,
+    "no_effect": false,
+    "decoy_fooled": false
+   }
+  ]
+ }
+}

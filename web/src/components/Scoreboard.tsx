@@ -29,6 +29,7 @@ export default function Scoreboard() {
       <div className="rounded-2xl border border-line bg-panel p-3"><div className="mb-2 text-[11px] font-bold tracking-widest text-mute">PER FAULT (top 1 correct?)</div>
         <table className="mono w-full text-xs"><thead className="text-left text-mute"><tr><th className="p-1">fault</th>{rows.map(([k]) => <th key={k} className="p-1">{k}</th>)}</tr></thead>
           <tbody>{faults.map(f => <tr key={f} className="border-t border-line"><td className="p-1">{f}</td>{rows.map(([k]) => <td key={k} className={`p-1 ${cell(f, k) === '✓' ? 'text-ok' : 'text-bad'}`}>{cell(f, k)}</td>)}</tr>)}</tbody></table></div>
+      {d.unseen && <div className="rounded-2xl border border-line bg-panel p-3 text-sm"><b>Unseen faults</b> (written after the checks were frozen, checks only): <b className="text-ok">{d.unseen.correct}/{d.unseen.faults}</b> correct. Two of them (<span className="mono">{d.unseen.rows.filter((r: any) => r.no_effect).map((r: any) => r.fault).join(', ')}</span>) did not break anything; \"no cause\" is the right answer there.</div>}
       <div className="text-sm text-mute">Unapproved changes: <b className="text-ink">{d.unapproved_changes}</b> · Human baseline (B3): <b className="text-ink">{d.human_baseline ? JSON.stringify(d.human_baseline.runs) : 'not measured yet'}</b></div>
     </div>
   )

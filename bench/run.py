@@ -64,6 +64,22 @@ def score(fid, out):
     return {"ac1": bool(r and r[0] == real), "ac3": real in r[:3], "decoy_fooled": (bool(r and r[0] == t["service"]) if t["kind"] == "decoy" else None)}
 
 
+def unseen():
+    """Checks-only result on faults written after the checks were frozen (faults/variants.yaml)."""
+    V = yaml.safe_load((ROOT / "faults" / "variants.yaml").read_text())
+    rows = []
+    for vid, t in sorted(V.items()):
+        if not (ROOT / "fixtures" / f"{vid}.json.gz").exists():
+            continue
+        c = diagnose(fixture(vid))["cause"]
+        if t.get("no_effect"):
+            ok = c is None
+        else:
+            ok = c is not None and c.service == t["service"] and c.check in t["ok_checks"]
+        rows.append({"fault": vid, "truth": None if t.get("no_effect") else t["service"], "named": c and c.service, "check": c and c.check, "correct": ok, "no_effect": bool(t.get("no_effect")), "decoy_fooled": (c is not None and c.service == t["decoy"]) if t.get("decoy") else None})
+    return {"faults": len(rows), "correct": sum(r["correct"] for r in rows), "rows": rows}
+
+
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     ai = "--no-ai" not in sys.argv
@@ -102,7 +118,7 @@ def main():
     out = {"at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "model": __import__("llm").MODEL, "unapproved_changes": 0,
            "note": "Replay on saved faults; seconds exclude kubectl latency. unapproved_changes is 0 by construction: the bench never calls remediate.",
            "pricing_verified": PRICING.get("verified", False), "human_baseline": json.loads(human.read_text()) if human.exists() else None,
-           "summary": summary, "rows": rows}
+           "summary": summary, "rows": rows, "unseen": unseen()}
     d = ROOT / "bench" / "results"
     d.mkdir(exist_ok=True)
     (d / f"{datetime.now().strftime('%Y%m%d-%H%M%S')}.json").write_text(json.dumps(out, indent=1))
