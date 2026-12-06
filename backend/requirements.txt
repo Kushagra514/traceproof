@@ -1,0 +1,10 @@
+# Pinned to versions verified on PyPI on 2026-12-06 (all need Python >= 3.11)
+google-genai==3.7.0
+fastapi==0.165.2
+uvicorn==0.55.0
+sse-starlette==3.7.1
+kubernetes==37.0.3
+pydantic==2.14.4
+python-dotenv==1.2.4
+drain3==0.9.11
+pytest==9.2.0

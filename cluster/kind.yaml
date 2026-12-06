@@ -1,0 +1,6 @@
+# One node is enough for the demo and keeps RAM low.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: traceproof
+nodes:
+  - role: control-plane

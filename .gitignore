@@ -1,0 +1,11 @@
+.env
+.venv/
+node_modules/
+__pycache__/
+*.pyc
+dist/
+runs/
+*.kubeconfig
+reader-token*
+faults/sealed/
+.DS_Store

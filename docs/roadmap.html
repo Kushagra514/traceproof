@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TraceProof Build Plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* VOICE work: a build plan two developers follow for 48 hours, plus a research track, then pitch
+   IDEA a metro map: one coloured line per developer meeting at interchange milestones
+   PICTURE the 2-day line map up top; later a full mock of the Incident Room screen to build
+   COLOUR white ground, black ink; red = Kushagra, blue = Bharath, green = joint / Kaushik's research; night #0e1116
+   TYPE Figtree 800 for headings, Figtree for text, JetBrains Mono for commands
+   LAYOUT title + verdict across the top, line map full width beneath; sections as full-width bands; stacks under 600px */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#0b0b0c,#eef0f3);--mut:light-dark(#55585e,#a3a9b3);--rule:light-dark(#e3e4e7,#262b33);--panel:light-dark(#f5f5f6,#161a21);--red:#e6261f;--blue:#0a5cff;--amber:#ffb400;--green:#00a05a;--code:light-dark(#f2f3f5,#151920)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;line-height:1.08;letter-spacing:-.02em;text-wrap:balance;margin:0 0 .5em}
+h1{font-size:clamp(34px,5vw,52px)}
+h2{font-size:clamp(26px,3.2vw,36px)}
+h3{font-size:20px;margin-top:1.4em}
+p{margin:0 0 1em;max-width:72ch}
+a{color:var(--blue)}
+code,pre,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:14px}
+code{background:var(--code);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+pre{background:var(--code);padding:14px 16px;border-radius:8px;overflow-x:auto;line-height:1.5;margin:0}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.band+.band{border-top:1px solid var(--rule)}
+.alt{background:var(--panel)}
+.alt .card{background:var(--bg)}
+.lede{font-size:19px;max-width:66ch}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule);display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px)}
+.nav a{flex:none;color:var(--ink);text-decoration:none;font-weight:600;font-size:14px;padding:8px 12px;border-radius:99px;background:var(--panel)}
+.nav a:hover{background:var(--ink);color:var(--bg)}
+@media(max-width:900px){.nav{position:static}}
+.fig{position:relative;min-height:300px;margin-top:8px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+@media(max-width:640px){#metro{min-height:720px}}
+svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;font-family:Figtree,sans-serif}
+.legend{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:10px;font-size:15px}
+.legend span::before{content:"";display:inline-block;width:22px;height:8px;border-radius:4px;margin-right:8px;vertical-align:middle;background:var(--c)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+@media(max-width:820px){.grid2,.grid3{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border-radius:10px;padding:18px 20px}
+.card h3{margin-top:0}
+.k{font-size:clamp(30px,4vw,44px);font-weight:800;line-height:1;letter-spacing:-.02em}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;white-space:nowrap}
+.t-r{background:color-mix(in srgb,var(--red) 16%,transparent);color:light-dark(#b01812,#ff7a74)}
+.t-b{background:color-mix(in srgb,var(--blue) 16%,transparent);color:light-dark(#0646c4,#7fa9ff)}
+.t-a{background:color-mix(in srgb,var(--amber) 22%,transparent);color:light-dark(#7a5600,#ffd166)}
+.t-g{background:color-mix(in srgb,var(--green) 18%,transparent);color:light-dark(#00703f,#5fdc9d)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;font-weight:800;border-bottom:2px solid var(--ink);padding:8px 10px;vertical-align:bottom}
+td{border-bottom:1px solid var(--rule);padding:9px 10px;vertical-align:top}
+td code{font-size:13px}
+.phase{display:grid;grid-template-columns:150px minmax(0,1fr);gap:22px;padding:22px 0;border-top:1px solid var(--rule)}
+.phase:first-of-type{border-top:0}
+.when{font-weight:800;font-size:15px}
+.when small{display:block;font-weight:400;color:var(--mut)}
+.lanes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:10px 0}
+.lane{border-top:5px solid var(--c);padding-top:8px;font-size:15px}
+.lane b{display:block;margin-bottom:4px}
+.lane ul{margin:0;padding-left:18px}
+.done{background:var(--panel);border-radius:8px;padding:10px 14px;font-size:15px;margin-top:8px}
+@media(max-width:820px){.phase{grid-template-columns:minmax(0,1fr);gap:8px}.lanes{grid-template-columns:minmax(0,1fr)}}
+.route{list-style:none;padding:0;margin:18px 0 0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));position:relative}
+.route::before{content:"";position:absolute;left:7%;right:7%;top:15px;height:8px;border-radius:4px;background:var(--ink)}
+.route li{position:relative;text-align:center;padding:0 6px;font-size:14px}
+.route .dot{width:38px;height:38px;border-radius:50%;background:var(--bg);border:6px solid var(--ink);margin:0 auto 8px;position:relative}
+.route .ai .dot{border-color:var(--red)}
+.route .ck .dot{border-color:var(--green)}
+.route .gate .dot{border-color:var(--amber)}
+.route b{display:block;font-size:15px}
+@media(max-width:820px){.route{grid-template-columns:minmax(0,1fr);gap:14px}.route::before{left:15px;right:auto;top:10px;bottom:10px;width:8px;height:auto}.route li{display:grid;grid-template-columns:38px minmax(0,1fr);gap:14px;text-align:left;align-items:start}.route .dot{margin:0}}
+/* mock of the product screen: fixed dark palette, it is a screenshot of software */
+.mock{background:#0c0f14;color:#e7eaf0;border-radius:12px;overflow:hidden;border:1px solid #232934;font-size:14px;margin-top:14px}
+.mbar{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:10px 14px;border-bottom:1px solid #232934;background:#10141b}
+.mbar .ttl{font-weight:800;font-size:16px}
+.pill{border-radius:99px;padding:3px 10px;font-weight:600;font-size:13px;white-space:nowrap}
+.p-red{background:#3a1212;color:#ff8d87}
+.p-grn{background:#0d2e1f;color:#5fdc9d}
+.p-gry{background:#1c222c;color:#aab3c2}
+.p-amb{background:#3a2c08;color:#ffd166}
+.watch{font-family:"JetBrains Mono",monospace;font-size:14px;color:#aab3c2}
+.watch b{color:#fff;font-size:16px}
+.mbody{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+@media(max-width:760px){.mbody{grid-template-columns:minmax(0,1fr)}}
+.mmap{position:relative;min-height:340px;border-right:1px solid #232934}
+.mmap svg{position:absolute;inset:0;width:100%;height:100%}
+.mmap svg text{stroke:none;font-family:Figtree,sans-serif}
+.flow{stroke-dasharray:6 6;animation:flow 1s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-12}}
+@media(prefers-reduced-motion:reduce){.flow{animation:none}}
+.feed{padding:12px 14px;display:grid;gap:10px;align-content:start}
+.hyp{background:#141922;border:1px solid #232934;border-radius:8px;padding:10px 12px}
+.hyp .h{display:flex;justify-content:space-between;gap:10px;align-items:start;font-weight:600}
+.hyp .cmd{font-family:"JetBrains Mono",monospace;font-size:13px;color:#8fb4ff;margin-top:6px;overflow-wrap:anywhere}
+.hyp .ev{font-size:13px;color:#aab3c2;margin-top:4px}
+.hyp.no .h span:first-child{color:#7d8696;text-decoration:line-through}
+.diff{font-family:"JetBrains Mono",monospace;font-size:13px;background:#0a0d11;border-radius:6px;padding:8px 10px;margin-top:8px;overflow-x:auto;white-space:pre}
+.del{color:#ff8d87}.add{color:#5fdc9d}
+.tl{border-top:1px solid #232934;padding:10px 14px 14px}
+.tlr{display:grid;grid-template-columns:96px minmax(0,1fr);align-items:center;gap:10px;height:30px}
+.tlr>span{color:#aab3c2;font-size:13px}
+.trk{position:relative;height:22px;background:#121720;border-radius:4px}
+.mk{position:absolute;top:3px;width:16px;height:16px;transform:translateX(-50%) rotate(45deg);border-radius:2px}
+.bar{position:absolute;bottom:0;width:2.2%;background:#e6261f;border-radius:2px 2px 0 0}
+.tick{position:absolute;top:-2px;bottom:-2px;width:2px;background:#ffb400}
+.axis{display:flex;justify-content:space-between;margin-left:106px;color:#7d8696;font-size:13px;margin-top:4px}
+.ann{margin-top:12px;columns:2;column-gap:28px;font-size:15px}
+.ann li{break-inside:avoid;margin-bottom:6px}
+@media(max-width:700px){.ann{columns:1}}
+.copy{float:right;font:600 13px Figtree,sans-serif;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:6px;padding:6px 10px;cursor:pointer;min-height:32px}
+.copy:focus-visible,.nav a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.cb{margin:10px 0}
+.note{font-size:14px;color:var(--mut)}
+.warn{border-left:5px solid var(--red);padding:10px 16px;background:var(--panel);border-radius:0 8px 8px 0;margin:14px 0}
+.qa dt{font-weight:800;margin-top:14px}
+.qa dd{margin:4px 0 0}
+.ros{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:10px 18px;font-size:15px}
+.ros b{white-space:nowrap;font-family:"JetBrains Mono",monospace;font-size:14px}
+.sched{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:14px 22px;margin-top:10px}
+.sched>b{font-size:20px;font-weight:800;white-space:nowrap;line-height:1.3}
+.sched>div{border-left:4px solid var(--green);padding-left:14px;font-size:15px}
+.sched>div p{margin:.2em 0 0}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:block;border:0;padding:3px 0}.stack td::before{content:attr(data-l);display:block;font-weight:800;font-size:13px;color:var(--mut)}.stack td:empty{display:none}.sched{grid-template-columns:minmax(0,1fr);gap:4px}.sched>div{margin-bottom:10px}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band">
+<div class="wrap">
+<h1>TraceProof: the 48-hour build plan to get into Round 3</h1>
+<p class="lede">Don't build a smarter chatbot. Build the screen where a judge picks a fault, watches the service map go red, and sees each AI claim marked <b>Confirmed</b> or <b>Ruled out</b> by a command they could run themselves. Then show a 12-fault scoreboard with the misses left in. With two developers, the rule is: <b>install it, don't write it</b>. Most of the parts below already exist as libraries; your own code is the checks, the narrowing and the glue.</p>
+<div class="fig" id="metro" role="img" aria-label="Two-day line map: two developers' tracks meeting at seven milestones"></div>
+<div class="legend">
+<span style="--c:var(--red)">Kushagra: collectors, checks, Gemini loop, API, approval gate</span>
+<span style="--c:var(--blue)">Bharath: cluster, faults, fixtures, Incident Room UI, benchmark runs</span>
+<span style="--c:var(--green)">Joint milestone: stop and test together</span>
+</div>
+<p class="note">Kaushik is not on the build line. He runs a separate research track on real incidents (see <a href="#kaushik">his roadmap</a>) and comes in as blind tester at M5 and presenter at M7. Times assume Day 1 starts at 09:00.</p>
+</div>
+</header>
+
+<nav class="nav" aria-label="Sections">
+<a href="#why">Why it wins</a><a href="#screen">Demo screen</a><a href="#arch">Architecture</a><a href="#reuse">Use, don't build</a><a href="#faults">Faults and checks</a><a href="#phases">Phase plan</a><a href="#kaushik">Kaushik's track</a><a href="#k8s">Kubernetes in 2 hours</a><a href="#contract">Event contract</a><a href="#bench">Showing results</a><a href="#repos">Repos to read</a><a href="#ai">Claude Code and ChatGPT</a><a href="#pitch">The meet</a><a href="#qa">Judge Q&amp;A</a><a href="#risks">Risks</a><a href="#src">Sources</a>
+</nav>
+
+<section class="band" id="why">
+<div class="wrap">
+<h2>The industry already agrees on the direction. Your job is to be the version people can check.</h2>
+<div class="grid3">
+<div class="card"><div class="k">~70%</div><p>of outages come from changes to a live system, per Google's SRE book. That is the case for <b>change-aware by default</b>: line every error up against deploys and config edits.</p></div>
+<div class="card"><div class="k">11.34%</div><p>the best result on OpenRCA (ICLR 2025, Microsoft) for LLMs finding root causes in real telemetry. A model alone is not enough, which is why your <b>checks, not the model, decide what's Confirmed</b>.</p></div>
+<div class="card"><div class="k">−7 to −30%</div><p>how much AI SRE agents drop when noise is added (SREGym, 2026). Your <b>F12 decoy deploy</b> is that noise on purpose, and ruling it out on screen is the strongest moment in the demo.</p></div>
+</div>
+<h3>What the big players show, and the gap you fill</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Product</th><th>What it shows</th><th>What TraceProof adds</th></tr></thead>
+<tbody>
+<tr><td>Gemini Cloud Assist investigations (Google)</td><td>Observations, then ranked hypotheses, then next steps</td><td>Use the same words (judges from a Google partner will know them), but each hypothesis gets a re-runnable check and a label</td></tr>
+<tr><td>Datadog Bits AI SRE</td><td>A hypothesis tree; rejected branches stay visible; "inconclusive" when the data is thin</td><td>The same honesty, open source, with a public benchmark, for teams too small for Datadog</td></tr>
+<tr><td>HolmesGPT, k8sgpt (CNCF)</td><td>CLI answers in prose; k8sgpt runs fixed analyzers and then has an LLM explain them</td><td>Live visuals, change ledger, decoy, approval gate, and a scored run against them (HolmesGPT is your B4 baseline)</td></tr>
+<tr><td>Coroot (Enterprise)</td><td>Service map, and charts/logs as evidence for each hypothesis</td><td>Same idea, built for one cluster in a weekend, with Gemini and the scoreboard</td></tr>
+</tbody></table></div>
+<div class="warn"><b>Fix in your deck before Round 2:</b> I couldn't find NETSCOUT's "28.7%, up from 14.6%" figure. NETSCOUT's own blog says the share resolving problems within minutes or hours fell from 81% (2025) to 67% (2026), from 950 Cisco Live 2026 attendees. Cite the exact page, or swap in that figure. Judges do check numbers.</div>
+</div>
+</section>
+
+<section class="band" id="screen">
+<div class="wrap">
+<h2>The screen that wins: one Incident Room, live, during fault F8</h2>
+<p>A mockup of what Bharath builds, mostly from off-the-shelf components (see <a href="#reuse">Use, don't build</a>). Everything on it updates live over a server-sent event stream. Sample data from your F8 run.</p>
+<div class="mock" aria-label="Mockup of the TraceProof Incident Room">
+<div class="mbar">
+<span class="ttl">TraceProof</span>
+<span class="pill p-red">INCIDENT: checkout failing</span>
+<span class="watch">alert 07:41:12 · detected <b>+0:14</b> · diagnosed <b>+0:52</b></span>
+<span class="pill p-gry">kind / online-boutique</span>
+<span class="pill p-amb">Inject fault ▾</span>
+</div>
+<div class="mbody">
+<div class="mmap" id="mmap"></div>
+<div class="feed">
+<div class="hyp"><div class="h"><span>cartservice config changed: REDIS_ADDR points to a host that doesn't exist</span><span class="pill p-red">Cause</span></div>
+<div class="cmd">$ kubectl rollout history deploy/cartservice --revision=2</div>
+<div class="diff"><span class="del">- REDIS_ADDR: redis-cart:6379</span>
+<span class="add">+ REDIS_ADDR: redis-cartt:6379</span>   07:40:55, rev 1 → 2</div></div>
+<div class="hyp"><div class="h"><span>cartservice can't reach Redis</span><span class="pill p-grn">Confirmed</span></div>
+<div class="cmd">$ kubectl logs deploy/frontend --since=5m | grep redis</div>
+<div class="ev">214 lines, 1 template: UnableToConnect on redis-cartt:6379</div></div>
+<div class="hyp no"><div class="h"><span>redis-cart is down</span><span class="pill p-gry">Ruled out</span></div>
+<div class="cmd">$ kubectl get pod -l app=redis-cart</div>
+<div class="ev">1/1 Ready, 0 restarts</div></div>
+<div class="hyp no"><div class="h"><span>paymentservice redeploy at 07:44 broke checkout</span><span class="pill p-gry">Ruled out</span></div>
+<div class="ev">Errors began 07:41:02, 3 min before this deploy. No payment spans have errors. (This is decoy F12.)</div></div>
+<div class="hyp"><div class="h"><span>Fix: roll cartservice back to rev 1</span><span class="pill p-amb">Dry run ok · Approve?</span></div>
+<div class="cmd">$ kubectl rollout undo deploy/cartservice --to-revision=1 --dry-run=server</div></div>
+</div>
+</div>
+<div class="tl">
+<div class="tlr"><span>Changes</span><div class="trk"><i class="mk" style="left:36%;background:#e6261f"></i><i class="mk" style="left:75%;background:#5b6474"></i></div></div>
+<div class="tlr"><span>K8s events</span><div class="trk" id="evtrk"></div></div>
+<div class="tlr"><span>frontend 5xx</span><div class="trk" id="errtrk"><i class="tick" style="left:38%"></i></div></div>
+<div class="axis"><span>07:38</span><span>07:40</span><span>07:42</span><span>07:44</span><span>07:46</span></div>
+</div>
+</div>
+<ol class="ann">
+<li><b>Service map</b> (React Flow + dagre). Nodes coloured from live trace error rate and pod readiness. Amber means alerting but a symptom; red means the cause. Edges animate like Kiali: dots for successful calls, red for errors.</li>
+<li><b>Stopwatches</b> in the top bar: time to detect and time to a correct diagnosis. This is how you show results in real time. Judges remember a number that stops.</li>
+<li><b>Hypothesis board.</b> Cards stream in as Gemini proposes them; each turns Confirmed, Ruled out or Not checked when its check returns. Ruled-out cards stay, struck through, like Datadog's tree.</li>
+<li><b>Evidence drawer.</b> Click any card to see the exact command, the raw output with the matching line highlighted, and a Re-run button.</li>
+<li><b>Change diff</b> (react-diff-viewer-continued). The revision diff with the typo in red. This is the "aha" frame of the demo.</li>
+<li><b>Swimlane timeline</b> (react-vis-timeline). Changes, Kubernetes events and the error-rate histogram on one time axis. The decoy sits visibly after the errors began.</li>
+<li><b>Approval gate.</b> Server-side dry run, then Approve or Block. A separate write credential is used only here, and every action goes to an audit log.</li>
+<li><b>Inject fault menu</b> (demo mode). The judge picks a fault, or a sealed one, live. This builds more trust than any slide.</li>
+</ol>
+<p>Two more screens: the <b>Scoreboard</b> (see <a href="#bench">Showing results</a>) and a <b>Postmortem</b> view that writes up the incident in Google's SRE postmortem format, with a Copy-as-Markdown button.</p>
+</div>
+</section>
+
+<section class="band" id="arch">
+<div class="wrap">
+<h2>Architecture: Gemini proposes, code decides, a human approves</h2>
+<ol class="route">
+<li><div class="dot"></div><b>Alert</b>synthetic probe fails 3× or 5xx above 5%</li>
+<li><div class="dot"></div><b>Collect</b>traces, logs, events, change ledger, k8sgpt findings</li>
+<li><div class="dot"></div><b>Narrow</b>deepest failing span, first-error time, changes in window</li>
+<li class="ai"><div class="dot"></div><b>Hypothesize</b>Gemini ranks causes, picks checks (function calling)</li>
+<li class="ck"><div class="dot"></div><b>Check</b>read-only kubectl and Jaeger; code sets the label</li>
+<li><div class="dot"></div><b>Explain</b>Gemini writes the summary; claims without evidence IDs become Not checked</li>
+<li class="gate"><div class="dot"></div><b>Approve</b>dry run, then a human clicks</li>
+</ol>
+<div class="grid2" style="margin-top:28px">
+<div>
+<h3>What you actually write yourselves</h3>
+<ul>
+<li><b>The narrowing step</b> (<code>narrow.py</code>): first error, deepest failing span, changes in the window.</li>
+<li><b>The change ledger</b> (<code>changes.py</code>): snapshots and diffs of Deployments, Services and ConfigMaps. F5 (selector) and F12 (decoy) are invisible to <code>rollout history</code> alone.</li>
+<li><b>About 12 check functions</b> (<code>checks/</code>), each a short rule that returns a label, evidence and its command.</li>
+<li><b>The Gemini loop</b> (<code>agent.py</code>), about 150 lines with the google-genai SDK.</li>
+<li><b>The glue</b>: FastAPI endpoints, the event stream, and the UI wiring.</li>
+</ul>
+<p>Everything else is installed. That's the honest way to fit this into 48 hours with two people.</p>
+</div>
+<div>
+<h3>Rules that make the demo trustworthy</h3>
+<ul>
+<li><b>Gemini never sets a label.</b> Each check returns <code>confirmed | ruled_out | inconclusive</code> from a fixed rule. Gemini only picks which checks to run.</li>
+<li><b>Every claim carries evidence IDs.</b> A validator strips any claim without one and shows it as Not checked.</li>
+<li><b>Two credentials.</b> The investigator holds a read-only token. Only <code>/approve</code> holds a write credential, and only after a dry run.</li>
+<li><b>Redact before Gemini</b>, and show "n items redacted" in the UI.</li>
+<li><b>Gemini sees a brief, not raw logs.</b> Under 4 KB: window, error table per service, top log templates, changes, failing span path.</li>
+<li><b>Record and replay.</b> Every investigation is saved as JSONL; a Replay button plays it back if the network or the cluster dies during the meet.</li>
+<li><b>Cache Gemini by input hash</b>, back off on 429s, and log tokens per call for the ₹-per-incident figure.</li>
+</ul>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="reuse">
+<div class="wrap">
+<h2>Use, don't build: what to install for each part</h2>
+<p>Each row replaces code you would otherwise write. Licences are permissive (MIT or Apache 2.0) unless noted; check before Round 3 if you plan a commercial product. Commands and flags marked "verify" came from docs or summaries and haven't been run here.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Part</th><th>Use this</th><th>How you use it</th><th>Saves you</th></tr></thead>
+<tbody>
+<tr><td>Test app</td><td><a href="https://github.com/GoogleCloudPlatform/microservices-demo">microservices-demo</a> release manifest</td><td><code>kubectl apply -f</code> the v0.10.7 release YAML as-is</td><td>A whole app with 11 services and a load generator</td></tr>
+<tr><td>Traces</td><td><a href="https://github.com/jaegertracing/jaeger">Jaeger v2</a> all-in-one image</td><td>One Deployment; services export OTLP to <code>:4317</code>; read traces over HTTP on <code>:16686</code></td><td>Trace storage, query and a UI to debug with</td></tr>
+<tr><td>Ready-made K8s rules</td><td><a href="https://github.com/k8sgpt-ai/k8sgpt">k8sgpt</a> CLI, <b>without</b> AI</td><td><code>k8sgpt analyze --output=json --filter=Pod,Service,Deployment</code> (no <code>--explain</code>, so no LLM call). Parse its findings as one check source (verify locally)</td><td>Detectors for CrashLoopBackOff, OOM, image pull errors, Services with no endpoints</td></tr>
+<tr><td>Cluster reads</td><td><code>kubectl</code> + <a href="https://github.com/kubernetes-client/python">kubernetes</a> Python client</td><td>kubectl with <code>-o json</code> for checks (the command string is the citation); the client's <code>watch</code> for the change ledger</td><td>API plumbing</td></tr>
+<tr><td>Log squeeze</td><td><a href="https://github.com/logpai/Drain3">drain3</a> (pip)</td><td>Feed log lines in; get templates with counts</td><td>Turns 1,000 stack traces into about 5 lines for Gemini</td></tr>
+<tr><td>LLM</td><td><a href="https://ai.google.dev/gemini-api/docs/function-calling">google-genai</a> SDK</td><td>Function declarations for checks; Pydantic model as the JSON schema for the summary</td><td>Your own JSON parsing and retries</td></tr>
+<tr><td>API stream</td><td>FastAPI + <a href="https://pypi.org/project/sse-starlette/">sse-starlette</a></td><td><code>EventSourceResponse</code> over an async generator. Newer FastAPI also has <code>fastapi.sse</code></td><td>WebSocket plumbing</td></tr>
+<tr><td>Test fixtures</td><td><a href="https://robusta-dev.github.io/holmesgpt/development/evals">HolmesGPT eval approach</a></td><td>Save each fault's tool outputs as a fixture; test checks against fixtures, not the live cluster</td><td>Flaky tests; lets Kushagra work while Bharath's cluster is busy</td></tr>
+<tr><td>Baseline B4</td><td><a href="https://github.com/robusta-dev/holmesgpt">HolmesGPT</a> on Gemini</td><td><code>holmes ask "why is checkout failing?" --model=gemini/&lt;model&gt;</code> with <code>GEMINI_API_KEY</code> set; score it like the others (verify)</td><td>A credible comparison against a CNCF tool on the same model</td></tr>
+<tr><td>UI kit</td><td>Vite React-TS template + <a href="https://ui.shadcn.com">shadcn/ui</a> + Tailwind</td><td>Copy Card, Badge, Sheet (evidence drawer), Tabs, Button, Sonner toasts</td><td>Styling every component by hand</td></tr>
+<tr><td>Service map</td><td><a href="https://github.com/xyflow/xyflow">@xyflow/react</a> + <code>@dagrejs/dagre</code></td><td>Start from React Flow's <a href="https://reactflow.dev/examples/edges/animating-edges">animating edges</a> example (<code>animateMotion</code>) and its dagre layout example; add custom nodes with health colours</td><td>Graph layout, panning, edge animation</td></tr>
+<tr><td>Timeline</td><td><a href="https://www.npmjs.com/package/react-vis-timeline">react-vis-timeline</a></td><td>Groups = lanes (Changes, Events, Errors); items = markers; a custom time line for "first error"</td><td>A zoomable swimlane timeline</td></tr>
+<tr><td>Diff view</td><td><a href="https://github.com/Kirbo/react-diff-viewer-continued">react-diff-viewer-continued</a></td><td>Pass the two pod-template YAMLs; it highlights <code>redis-cartt</code></td><td>The "aha" frame, for free</td></tr>
+<tr><td>Charts</td><td>Recharts</td><td>Error sparkline per service; scoreboard time and token bars. Heatmap is a CSS grid</td><td>Axis and tooltip code</td></tr>
+<tr><td>Motion</td><td><code>motion</code> (framer-motion)</td><td>Cards sliding in, label flip from pending to Confirmed</td><td>Hand-written animations</td></tr>
+<tr><td>Postmortem</td><td><a href="https://sre.google/sre-book/example-postmortem/">Google SRE example postmortem</a></td><td>Use its headings as the template Gemini fills, with evidence links</td><td>Inventing a format judges won't recognise</td></tr>
+<tr><td>Optional chat box</td><td><a href="https://github.com/containers/kubernetes-mcp-server">kubernetes-mcp-server</a> <code>--read-only</code></td><td>google-genai can use an MCP session as tools (experimental). Only for a free-form "Ask" box; the main checks stay kubectl so they stay citable</td><td>Writing generic K8s tools</td></tr>
+<tr><td>Round 3 faults</td><td><a href="https://github.com/chaos-mesh/chaos-mesh">Chaos Mesh</a></td><td>NetworkChaos delay and partition; PodChaos kill</td><td>Faults plain kubectl can't make</td></tr>
+</tbody></table></div>
+<p class="note">Not worth installing in 48 hours: kagent and Google ADK (heavier agent frameworks; name them as your Round 3 path), the OpenTelemetry Collector (send straight to Jaeger first), Prometheus and Grafana (metrics-server and traces are enough), Coroot (study it, don't run it in the demo).</p>
+</div>
+</section>
+
+<section class="band" id="faults">
+<div class="wrap">
+<h2>Twelve faults, each with the check that proves it</h2>
+<p>Bharath writes <code>faults/Fnn.sh</code> (inject) and <code>faults/reset.sh</code>. Kushagra writes one check per row. Container names in Online Boutique are <code>server</code> (and <code>redis</code> in redis-cart). Test each command on your cluster; they're written from the manifests and haven't been run here.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Fault</th><th>Inject (one command)</th><th>Check that confirms it</th><th>Expect</th></tr></thead>
+<tbody>
+<tr><td>F1 cart OOM</td><td><code>kubectl set resources deploy/cartservice --limits=memory=32Mi</code></td><td><code>lastState.terminated.reason == OOMKilled</code> + restart count</td><td><span class="tag t-g">easy</span></td></tr>
+<tr><td>F2 email crash</td><td>patch command to <code>["python","-c","import sys;sys.exit(1)"]</code></td><td>waiting reason CrashLoopBackOff + <code>logs --previous</code> + exit code</td><td><span class="tag t-g">easy</span></td></tr>
+<tr><td>F3 currency CPU</td><td><code>kubectl set resources deploy/currencyservice --limits=cpu=10m</code></td><td>CPU limit far below usage (<code>kubectl top</code>, needs metrics-server) + span p95 jump</td><td><span class="tag t-r">hard</span></td></tr>
+<tr><td>F4 payment 0</td><td><code>kubectl scale deploy/paymentservice --replicas=0</code></td><td>spec.replicas 0, endpoints empty, ledger shows scale change</td><td><span class="tag t-g">easy</span></td></tr>
+<tr><td>F5 shipping selector</td><td><code>kubectl patch svc shippingservice -p '{"spec":{"selector":{"app":"shippingservice-x"}}}'</code></td><td>Service selector matches 0 ready pods while pods are Ready; ledger diff</td><td><span class="tag t-a">medium</span></td></tr>
+<tr><td>F6 redis stopped</td><td><code>kubectl scale deploy/redis-cart --replicas=0</code></td><td>redis-cart has no endpoints; cart logs show connection errors</td><td><span class="tag t-g">easy</span></td></tr>
+<tr><td>F7 frontend port</td><td><code>kubectl set env deploy/frontend PRODUCT_CATALOG_SERVICE_ADDR=productcatalogservice:3551</code></td><td>env diff between ReplicaSet revisions + "connection refused" template</td><td><span class="tag t-g">easy</span></td></tr>
+<tr><td>F8 redis typo</td><td><code>kubectl set env deploy/cartservice REDIS_ADDR=redis-cartt:6379</code></td><td>env diff + DNS/UnableToConnect template + readiness events</td><td><span class="tag t-g">easy</span></td></tr>
+<tr><td>F9 rec bad host</td><td><code>kubectl set env deploy/recommendationservice PRODUCT_CATALOG_SERVICE_ADDR=productcatalogservice-x:3550</code></td><td>env diff + "no such host" / name-resolution template</td><td><span class="tag t-a">medium</span></td></tr>
+<tr><td>F10 ad bad image</td><td><code>kubectl set image deploy/adservice server=…/adservice:v0.0.0-bad</code></td><td>events ErrImagePull / ImagePullBackOff; rollout stuck</td><td><span class="tag t-a">medium</span></td></tr>
+<tr><td>F11 probe broken</td><td>patch currencyservice readinessProbe port to 9999</td><td>"Readiness probe failed" events on the new ReplicaSet only; probe diff</td><td><span class="tag t-a">medium</span></td></tr>
+<tr><td>F12 decoy</td><td><code>kubectl rollout restart deploy/paymentservice</code> 2–3 min into F8</td><td>Ruled out: change time is after first error, and the service isn't on the failing span path</td><td><span class="tag t-r">the test</span></td></tr>
+</tbody></table></div>
+<div class="warn"><b>Two catches I found while planning.</b> (1) In F10 and F11 the rolling update keeps the old pod serving, so users see no outage, only a stuck rollout. Either score them as "stuck rollout detected", or also delete the old pods so the outage is real. Decide this before you run the benchmark. (2) Check on Day 1 which services actually send spans to Jaeger. Where spans are missing, logs, events and the ledger have to carry the diagnosis.</div>
+<p>Kaushik adds a <b>sealed set of 3 faults</b> modelled on real incidents (for example CoreDNS scaled to 0, the DNS failure behind the OpenAI and AWS outages). You two never see them before the M5 judge test. That's your answer to "you wrote the faults and the checks".</p>
+</div>
+</section>
+
+<section class="band" id="phases">
+<div class="wrap">
+<h2>Phase plan: two developers, seven milestones, a test at each one</h2>
+<p>Kushagra owns everything behind the API. Bharath owns the cluster in the morning and the UI from the afternoon, built against recorded JSONL events so he never waits for the backend. Claude Code writes most of the code in both tracks; you two review, run and test.</p>
+
+<div class="phase"><div class="when">Phase 0<small>D1 09:00–11:00</small></div><div>
+<b>Setup, Kubernetes crash course (all three of you), freeze the contract</b>
+<div class="lanes">
+<div class="lane" style="--c:var(--red)"><b>Kushagra</b><ul><li>Repo skeleton, <code>CLAUDE.md</code> = the build brief</li><li>Gemini key; pin the model id in <code>.env</code></li><li>Write <code>contract.md</code> and one hand-written <code>F08.jsonl</code> so the UI can start</li><li><code>collect/kube.py</code>: allowlisted kubectl runner</li></ul></div>
+<div class="lane" style="--c:var(--blue)"><b>Bharath</b><ul><li>kind cluster, Online Boutique, metrics-server</li><li>Jaeger Deployment; tracing env on all services</li><li>Read-only ServiceAccount and its kubeconfig</li><li>Measure RAM with <code>docker stats</code>; lower loadgenerator users to 5</li></ul></div>
+</div>
+<div class="done"><b>Done when:</b> all three of you can run <code>kubectl get pods</code>, open the shop, and break F8 by hand. Time Bharath finding the cause by hand: that's your B3 human baseline.</div>
+</div></div>
+
+<div class="phase"><div class="when">Phase 1<small>D1 11:00–15:00</small></div><div>
+<b>Collectors and faults</b>
+<div class="lanes">
+<div class="lane" style="--c:var(--red)"><b>Kushagra</b><ul><li><code>collect/jaeger.py</code>: services, error traces, span tree</li><li><code>collect/changes.py</code>: ledger watcher + ReplicaSet revision diff</li><li><code>collect/logs.py</code> with drain3; <code>collect/k8sgpt.py</code> parsing its JSON</li><li><code>collect/bundle.py</code>: everything for a time window in one JSON</li></ul></div>
+<div class="lane" style="--c:var(--blue)"><b>Bharath</b><ul><li>Which services emit spans? Write it down</li><li><code>faults/F01–F12.sh</code>, <code>reset.sh</code>, <code>faults.yaml</code> ground truth</li><li>From 14:00: run each fault and save <code>fixtures/Fnn.json</code> with <code>bundle.py</code></li></ul></div>
+</div>
+<div class="done"><b>Done when:</b> F8 injects and resets cleanly, and <code>python -m collect.bundle --since 10m</code> prints one JSON with spans, events, log templates, k8sgpt findings and the REDIS_ADDR diff.</div>
+</div></div>
+
+<div class="phase"><div class="when">Phase 2<small>D1 15:00–21:00</small></div><div>
+<b>Checks (the part that decides "Confirmed") and the UI shell</b>
+<div class="lanes">
+<div class="lane" style="--c:var(--red)"><b>Kushagra</b><ul><li><code>narrow.py</code>: error rate per service, first-error time, deepest failing span, changes in [first error − 10 min, now]</li><li><code>checks/</code>: one function per fault row</li><li>pytest: every check against every fixture</li><li><code>redact.py</code></li></ul></div>
+<div class="lane" style="--c:var(--blue)"><b>Bharath</b><ul><li>Vite + shadcn/ui app; dark theme</li><li>Service map from React Flow's dagre and animating-edges examples</li><li>Hypothesis feed replaying <code>F08.jsonl</code></li><li>Timeline (react-vis-timeline), diff view, evidence drawer (Sheet)</li></ul></div>
+</div>
+<div class="done"><b>Done when:</b> with no Gemini at all, the right check says <code>confirmed</code> on at least 10 of 12 fixtures, and the UI replays F8 end to end from the JSONL. The checks are your floor; Gemini only has to choose well among checks that already work.</div>
+</div></div>
+
+<div class="phase"><div class="when">Phase 3<small>D1 21:00–01:00</small></div><div>
+<b>Gemini loop and live stream, end to end</b>
+<div class="lanes">
+<div class="lane" style="--c:var(--red)"><b>Kushagra</b><ul><li><code>agent.py</code>: brief → up to 5 hypotheses, each naming a check → run them → at most 3 rounds → summary as JSON schema</li><li><code>POST /investigate</code>, <code>GET /stream/{id}</code>; write every event to <code>runs/&lt;id&gt;.jsonl</code></li><li>Cache, backoff, token logging</li></ul></div>
+<div class="lane" style="--c:var(--blue)"><b>Bharath</b><ul><li>Swap the JSONL replay for the live SSE stream</li><li>Stopwatches driven by <code>alert</code> and <code>verdict</code></li><li>Loading, error and "Gemini rate-limited" states</li></ul></div>
+</div>
+<div class="done"><b>Done when:</b> you inject F8 from a terminal and the UI goes from green to an incident to a Cause card with the diff in under 90 s, with nobody touching it. Commit, tag <code>v0.1-live</code>, sleep.</div>
+</div></div>
+
+<div class="phase"><div class="when">Phase 4<small>D2 09:00–13:00</small></div><div>
+<b>Live map, approval gate, replay; benchmark runs in the background</b>
+<div class="lanes">
+<div class="lane" style="--c:var(--red)"><b>Kushagra</b><ul><li><code>topology</code> events every 3 s from spans and pod readiness</li><li>Fix proposals per fault class, server dry run, <code>/approve</code> with the write credential, audit log</li><li>Probe that auto-starts an investigation</li></ul></div>
+<div class="lane" style="--c:var(--blue)"><b>Bharath</b><ul><li>09:00: start <code>bench/run.py</code> (Claude Code writes it in Phase 3 night or now): 12 faults × TraceProof, B1, B2, then HolmesGPT as B4 if time allows</li><li>Inject-fault menu, replay mode, approval UI</li><li>Live node colours and animated edges</li></ul></div>
+</div>
+<div class="done"><b>Done when (M5, judge test):</b> Kaushik injects one of his sealed faults, and the screen reaches the right cause, proposes a fix, dry-runs it, and turns green after Approve. If it misses, that miss goes on the scoreboard.</div>
+</div></div>
+
+<div class="phase"><div class="when">Phase 5<small>D2 13:00–18:00</small></div><div>
+<b>Scoreboard, postmortem, honest fixes, backup video</b>
+<div class="lanes">
+<div class="lane" style="--c:var(--red)"><b>Kushagra</b><ul><li>Look at each miss. Fix a check only if it's a real bug, never to fit the answer, then re-run that fault</li><li>Postmortem generator (SRE example format)</li><li>Score B3 runs</li></ul></div>
+<div class="lane" style="--c:var(--blue)"><b>Bharath</b><ul><li>Scoreboard page from <code>results.json</code></li><li>Record a 3-minute backup demo video at 1080p</li><li>Screenshots for the deck; one-command setup in <code>README</code></li></ul></div>
+</div>
+<div class="done"><b>Done when:</b> feature freeze at 18:00. After this you only fix bugs and rehearse.</div>
+</div></div>
+
+<div class="phase"><div class="when">Phase 6<small>D2 18:00–22:00</small></div><div>
+<b>Deck, rehearsal, Q&amp;A drill (Kaushik rejoins)</b>
+<div class="lanes">
+<div class="lane" style="--c:var(--red)"><b>Kushagra</b><ul><li>Leads the pitch and the technical Q&amp;A</li><li>Builds the deck around Bharath's screenshots and Kaushik's incident slide</li></ul></div>
+<div class="lane" style="--c:var(--blue)"><b>Bharath</b><ul><li>Drives the terminal and UI during the demo</li><li>Owns the fallback switch: live → replay → video</li></ul></div>
+</div>
+<div class="done"><b>Done when:</b> the run-through stays under 8 minutes three times in a row, and ChatGPT playing a hostile judge can't ask a question you have no answer to.</div>
+</div></div>
+<p class="note">If you fall behind, cut in this order: B4 HolmesGPT baseline, postmortem, animated edges, auto-detect (use a "Start investigation" button), timeline zooming (use plain divs). Never cut the checks, the decoy, the approval gate or the scoreboard.</p>
+</div>
+</section>
+
+<section class="band alt" id="kaushik">
+<div class="wrap">
+<h2>Kaushik's track: real incidents, and how TraceProof would handle each</h2>
+<div class="grid2">
+<div>
+<p>Judges from a Google Cloud partner will ask whether this solves a real problem. Kaushik's job is to answer that with evidence: a casebook of recent public postmortems, a map of which ones TraceProof would catch and which it wouldn't, a sealed set of faults built from them, and quotes from real engineers. He writes no product code.</p>
+<h3>Deliverables</h3>
+<ol>
+<li><b>Incident casebook</b>: 8 incidents, one page each, from the company's own postmortem (not news articles).</li>
+<li><b>Coverage matrix</b>: incidents × TraceProof capabilities, with a verdict per incident: would catch, partly, would miss, and why.</li>
+<li><b>Sealed fault set</b>: 3 one-command faults modelled on the casebook, with ground truth in a sealed file, used blind at M5.</li>
+<li><b>Engineer feedback</b>: 3–5 short calls with working engineers (seniors, alumni), with quotes. Your Round 1 deck promised this.</li>
+<li><b>Pitch pieces</b>: one "real incidents" slide, a 40-second spoken segment, and answers to the industry questions in the Q&amp;A.</li>
+</ol>
+</div>
+<div class="card">
+<h3>Casebook page template</h3>
+<div class="cb"><button class="copy">Copy</button><pre>Incident:      company, date, duration, who was hit
+Source:        link to the company's own postmortem
+Trigger:       what changed (deploy, config, data, upgrade, none)
+Chain:         trigger → first failure → what users saw
+Signals:       what logs / events / traces / changes existed
+Detection gap: why it took as long as it did
+TraceProof:    which collector and check would fire,
+               what label it would get, what we'd show
+Would we miss? yes / partly / no, and the honest reason
+K8s analogue:  a one-command fault that recreates the pattern
+Lesson:        one line for the pitch</pre></div>
+</div>
+</div>
+
+<h3>Starter casebook: eight incidents to read first</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Incident</th><th>What happened</th><th>How TraceProof tackles it</th><th>Honest gap</th></tr></thead>
+<tbody>
+<tr><td><a href="https://status.openai.com/incidents/ctrsv3lwd797/write-up">OpenAI, 11 Dec 2024</a></td><td>A new telemetry service rolled out to every cluster made heavy Kubernetes API calls, overloaded the API servers, and broke DNS that services depended on. Rollback was slow because the control plane itself was down.</td><td>Change ledger shows one new deployment just before errors; DNS-failure log templates across many services point to a shared dependency, not one service</td><td>If the API server is down, our kubectl checks fail too. Needs "last known state" from cached snapshots</td></tr>
+<tr><td><a href="https://status.cloud.google.com/incidents/ow5i3PPK96RduMcb1SsW">Google Cloud, 12 Jun 2025</a></td><td>A policy change with blank fields hit a code path with no error handling or feature flag; Service Control crashed worldwide; restarts without backoff overloaded the database.</td><td>Config change in the window + CrashLoopBackOff on every replica of one service = the F2 pattern with a ledger entry</td><td>The bad change was data in a database, not a Kubernetes object, so our ledger wouldn't see it</td></tr>
+<tr><td><a href="https://aws.amazon.com/message/101925">AWS us-east-1, 19–20 Oct 2025</a></td><td>A race in DynamoDB's DNS automation left the regional endpoint's DNS record empty; many services that depend on DynamoDB failed.</td><td>The Kubernetes analogue is a Service with zero endpoints (F4, F5, F6): name exists, nothing behind it. The "empty endpoints" check is exactly this</td><td>Our scope is one cluster; a cloud provider's internal DNS is outside it</td></tr>
+<tr><td><a href="https://blog.cloudflare.com/18-november-2025-outage/">Cloudflare, 18 Nov 2025</a></td><td>A database permissions change made a query return duplicate rows; the Bot Management feature file doubled, passed a hard size limit, and proxies crashed. Early on it looked like a DDoS.</td><td>Shows why we rule out the obvious suspect with evidence, as with the decoy. Crash plus a change upstream of the crashing component</td><td>The change was two hops upstream, in a data pipeline. We'd likely say "crash confirmed, cause not checked"</td></tr>
+<tr><td>Coinbase, 14 Jul 2026</td><td>A routine change to a shared production Kubernetes cluster caused a resource name collision and took down the Istio ingress gateway for about 50 minutes (from news coverage; find Coinbase's own post).</td><td>Change ledger: two owners writing the same object name, right before the ingress failed</td><td>No Istio in our demo; needs a check for name collisions</td></tr>
+<tr><td>Reddit "Pi-Day", 14 Mar 2023</td><td>A Kubernetes 1.23 → 1.24 upgrade removed an old node label; the network plugin selected nodes by that label, matched none, and the site went down for over 5 hours.</td><td>The same shape as F5: a selector that matches zero objects. Our check "selector matches 0" generalises to it</td><td>Upgrades change node labels, which our ledger doesn't watch yet</td></tr>
+<tr><td>Azure Front Door, Oct 2025</td><td>Reported as an inadvertent configuration change. Kaushik: find Microsoft's own incident report and fill the template.</td><td>To be filled</td><td>To be filled</td></tr>
+<tr><td>Pick one from <a href="https://k8s.af/">k8s.af</a></td><td>The Kubernetes Failure Stories list: dozens of real postmortems. Pick one about probes, OOM or DNS.</td><td>To be filled</td><td>To be filled</td></tr>
+</tbody></table></div>
+<p class="note">I wrote these summaries from the sources' public reports and secondary coverage. Kaushik should read each primary postmortem before anything goes on a slide. If after reading all eight most of them began with a change, that's a strong slide line, but only if it's true.</p>
+
+<div class="grid2" style="margin-top:20px">
+<div>
+<h3>His two days</h3>
+<div class="sched">
+<b>D1 09:00</b><div>Kubernetes crash course with the team (Phase 0). He needs the words: pod, deployment, service, endpoints, events, probes.</div>
+<b>11:00</b><div>Read the first six postmortems; fill the template for each.</div>
+<b>15:00</b><div>Coverage matrix. Mark honest misses as clearly as catches.</div>
+<b>17:00</b><div>Write 3 sealed faults (one command each, plus revert), e.g. CoreDNS scaled to 0; a bad env value that crash-loops a service. Test once with Bharath's cluster while the developers are busy elsewhere; seal the answers.</div>
+<b>19:00</b><div>Message 10 engineers for 15-minute calls on Day 2. Send them the mockup screenshot.</div>
+<b>D2 09:00</b><div>Engineer calls. Ask: how do you find root cause today, what would make you trust an AI label, what would stop you using this?</div>
+<b>12:00</b><div>M5 judge test: inject a sealed fault; record what TraceProof said.</div>
+<b>13:00</b><div>Finish casebook pages 7–8. Write the incident slide and his 40-second segment.</div>
+<b>18:00</b><div>Rehearsal with the team; he takes the industry questions in Q&amp;A.</div>
+</div>
+</div>
+<div>
+<h3>Words he should be able to explain</h3>
+<p>MTTD and MTTR, SLO and error budget, blameless postmortem, change management, progressive rollout and canary, feature flag, blast radius, control plane vs data plane, retry storm and exponential backoff.</p>
+<h3>ChatGPT prompts for his track</h3>
+<div class="cb"><button class="copy">Copy</button><pre>Here is a public postmortem: [paste the company's own text].
+Fill this template only from what the text says. Where the text
+doesn't say, write "not stated". Then tell me which Kubernetes
+objects or signals (pods, services, endpoints, events, logs,
+traces, deploy history) would have shown this failure if it had
+happened inside a Kubernetes cluster.</pre></div>
+<div class="cb"><button class="copy">Copy</button><pre>Act as a staff SRE. I'll describe how our tool TraceProof would
+investigate this incident. Tell me where my reasoning is weak and
+what an engineer on call that day would have needed that we don't
+provide.</pre></div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band" id="k8s">
+<div class="wrap">
+<h2>Kubernetes in two hours: only what this project needs</h2>
+<div class="grid2">
+<div>
+<h3>Nine ideas</h3>
+<ul>
+<li><b>Cluster / node:</b> kind runs a whole cluster inside Docker on your laptop.</li>
+<li><b>Pod:</b> one running copy of a service. "Running" only means the process is alive, not that it works. That's your F8 hook.</li>
+<li><b>Deployment → ReplicaSet → Pod:</b> each template change makes a new ReplicaSet, a <b>revision</b>. Old ReplicaSets are your change history.</li>
+<li><b>Service + Endpoints:</b> a stable name like <code>redis-cart:6379</code> that routes to pods matched by a label <b>selector</b>. A wrong selector means zero endpoints (F5).</li>
+<li><b>Env vars:</b> how services find each other (<code>REDIS_ADDR</code>). A typo means a dead dependency (F8).</li>
+<li><b>Probes:</b> readiness = "send me traffic?", liveness = "restart me?". Failures appear as events.</li>
+<li><b>Events:</b> the cluster's diary (OOMKilled, BackOff, probe failed). They vanish after about an hour, so you snapshot them.</li>
+<li><b>Limits:</b> memory over the limit means OOMKilled (F1); CPU over the limit means throttled and slow (F3).</li>
+<li><b>RBAC:</b> a ServiceAccount bound to the built-in <code>view</code> role can read everything except Secrets and change nothing. That's your read-only investigator.</li>
+</ul>
+</div>
+<div>
+<h3>Commands, in order</h3>
+<div class="cb"><button class="copy">Copy</button><pre>kind create cluster --name traceproof
+kubectl apply -f https://raw.githubusercontent.com/GoogleCloudPlatform/microservices-demo/v0.10.7/release/kubernetes-manifests.yaml
+kubectl get pods -w            # wait until all are Running
+kubectl port-forward svc/frontend 8080:80
+
+# read-only identity for the investigator
+kubectl create serviceaccount traceproof-reader
+kubectl create clusterrolebinding traceproof-reader \
+  --clusterrole=view --serviceaccount=default:traceproof-reader
+kubectl create token traceproof-reader --duration=48h
+
+# tracing (after jaeger.yaml is applied)
+kubectl set env deploy --all ENABLE_TRACING=1 COLLECTOR_SERVICE_ADDR=jaeger:4317
+kubectl port-forward deploy/jaeger 16686:16686
+
+# the investigation by hand (your B3 baseline)
+kubectl get pods
+kubectl logs deploy/frontend --since=5m
+kubectl get events --sort-by=.lastTimestamp
+kubectl rollout history deploy/cartservice
+kubectl rollout history deploy/cartservice --revision=2
+kubectl get endpoints shippingservice
+
+# ready-made rules, no AI (verify flags on your version)
+k8sgpt analyze --output=json --filter=Pod,Service</pre></div>
+<p class="note">metrics-server on kind needs <code>--kubelet-insecure-tls</code> added to its args, or F3's check has no CPU numbers.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band" id="contract">
+<div class="wrap">
+<h2>Event contract: freeze it in Phase 0 so the UI never waits</h2>
+<div class="grid2">
+<div>
+<p>One SSE stream per investigation, one JSON object per line. The same lines are saved to <code>runs/&lt;id&gt;.jsonl</code>, which gives you replay mode for free.</p>
+<div class="scroll"><table>
+<thead><tr><th>type</th><th>drives</th></tr></thead>
+<tbody>
+<tr><td><code>topology</code></td><td>map node colours and edge rates (every 3 s, also outside incidents)</td></tr>
+<tr><td><code>alert</code></td><td>incident banner, starts stopwatch</td></tr>
+<tr><td><code>stage</code></td><td>collect / narrow / hypothesize / check / explain</td></tr>
+<tr><td><code>change</code>, <code>k8s_event</code></td><td>timeline markers</td></tr>
+<tr><td><code>hypothesis</code></td><td>a new card, label pending</td></tr>
+<tr><td><code>check_result</code></td><td>card label, evidence drawer</td></tr>
+<tr><td><code>verdict</code></td><td>Cause card, stops "diagnosed" stopwatch, map turns red</td></tr>
+<tr><td><code>fix_proposed</code>, <code>fix_decision</code></td><td>approval gate, audit log</td></tr>
+<tr><td><code>usage</code></td><td>tokens and ₹ counter</td></tr>
+</tbody></table></div>
+</div>
+<div class="cb"><button class="copy">Copy</button><pre>{"type":"hypothesis","id":"h1","ts":"07:41:40",
+ "text":"cartservice REDIS_ADDR changed to a host that doesn't exist",
+ "rank":1,"service":"cartservice","check":"env_diff"}
+
+{"type":"check_result","hypothesis":"h1","ts":"07:41:52",
+ "label":"confirmed",
+ "evidence":[{"id":"e7",
+   "cmd":"kubectl rollout history deploy/cartservice --revision=2",
+   "excerpt":"REDIS_ADDR: redis-cartt:6379",
+   "highlight":"redis-cartt"}]}
+
+{"type":"verdict","ts":"07:42:04","cause":"h1",
+ "summary":"cartservice rev 2 set REDIS_ADDR to redis-cartt [e7]; ...",
+ "claims":[{"text":"...","evidence":["e7","e3"]}]}
+
+{"type":"topology","nodes":[{"id":"cartservice","state":"cause",
+  "err":0.94,"p95_ms":6001,"ready":"1/1"}],
+ "edges":[{"s":"frontend","t":"cartservice","rps":4.1,"err":0.9}]}</pre></div>
+</div>
+</div>
+</section>
+
+<section class="band" id="bench">
+<div class="wrap">
+<h2>Showing results: a scoreboard with the misses left in</h2>
+<div class="grid2">
+<div>
+<p>Use the academic names so judges who know the field recognise them. <b>AC@1</b> and <b>AC@3</b> (from RCAEval): is the true root-cause service your first pick, or in your top three? Add the ones from your deck:</p>
+<ul>
+<li>Minutes to a correct diagnosis (median), next to B3's human time</li>
+<li>Tokens and ₹ per incident, next to B1</li>
+<li>Share of claims with a re-runnable citation</li>
+<li>Changes made without approval: must be 0</li>
+<li>Decoy fooled? yes or no, per system</li>
+<li>Sealed set: result on Kaushik's 3 faults, shown separately</li>
+</ul>
+<p>Treat AIOpsLab's task split (detect, localize, diagnose, mitigate) as columns, so the board shows which stage failed when you miss.</p>
+</div>
+<div>
+<h3>Scoreboard layout</h3>
+<ol>
+<li><b>Headline</b> states the finding in one line, from your real numbers, e.g. "Top-1 right on N of 12; the one-prompt baseline got M".</li>
+<li><b>Fault × system heatmap:</b> 12 rows, columns TraceProof, B1, B2, B3, B4. Green = top-1, light green = top-3, grey = miss. Click a cell to open that run in replay.</li>
+<li><b>Time to diagnosis</b>, horizontal bars per system on one scale.</li>
+<li><b>Tokens per incident</b>, dots for TraceProof vs B1.</li>
+<li><b>"Where we miss"</b>: two lines per miss on why, for example "F3: no CPU metric in time window".</li>
+</ol>
+<p class="note">No number goes on a slide or the scoreboard before the benchmark has produced it. The targets in your deck stay targets until then.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band" id="repos">
+<div class="wrap">
+<h2>Repos to read for ideas (not to install)</h2>
+<p>These shape your design and your pitch. Spend no more than the time listed.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Repo</th><th>Take this</th><th>Time</th></tr></thead>
+<tbody>
+<tr><td><a href="https://github.com/GoogleCloudPlatform/kubectl-ai">GoogleCloudPlatform/kubectl-ai</a></td><td>Google's own Gemini-plus-kubectl agent. Read its prompt and tool loop. Worth naming to a Google partner's judges</td><td>30 min</td></tr>
+<tr><td><a href="https://github.com/robusta-dev/holmesgpt">robusta-dev/holmesgpt</a></td><td>Toolset design and eval fixtures (also your B4 baseline)</td><td>45 min</td></tr>
+<tr><td><a href="https://github.com/k8sgpt-ai/k8sgpt">k8sgpt-ai/k8sgpt</a></td><td>Analyzer conditions to copy into checks it doesn't cover; anonymizing before the LLM</td><td>30 min</td></tr>
+<tr><td><a href="https://github.com/microsoft/AIOpsLab">microsoft/AIOpsLab</a></td><td>Fault injection, Agent-Cloud Interface, the detect/localize/diagnose/mitigate split</td><td>45 min</td></tr>
+<tr><td><a href="https://github.com/SREGym/SREGym">SREGym/SREGym</a></td><td>Noise injection (your decoy) and how agents drop with noise</td><td>20 min</td></tr>
+<tr><td><a href="https://github.com/itbench-hub/ITBench">itbench-hub/ITBench</a></td><td>Scenario spec format; scoring "the minimal set of root-cause entities"</td><td>20 min</td></tr>
+<tr><td><a href="https://github.com/phamquiluan/RCAEval">phamquiluan/RCAEval</a></td><td>AC@k metrics; includes Online Boutique cases, so cite it</td><td>20 min</td></tr>
+<tr><td><a href="https://github.com/microsoft/OpenRCA">microsoft/OpenRCA</a></td><td>The 11.34% figure that justifies checks over a lone LLM</td><td>10 min</td></tr>
+<tr><td><a href="https://github.com/kiali/kiali">kiali/kiali</a></td><td>Traffic animation rules for the map: dots for success, red for errors, speed for latency</td><td>15 min</td></tr>
+<tr><td><a href="https://github.com/coroot/coroot">coroot/coroot</a></td><td>How a service map and per-hypothesis evidence are laid out in a real product</td><td>20 min</td></tr>
+<tr><td><a href="https://www.elastic.co/observability-labs/blog/apm-service-map-react-flow-migration">Elastic's service map on React Flow</a></td><td>Layout and performance choices for the same library you'll use</td><td>15 min</td></tr>
+<tr><td><a href="https://github.com/kagent-dev/kagent">kagent-dev/kagent</a>, <a href="https://github.com/google/adk-python">google/adk-python</a></td><td>Kubernetes-native agents on Google's ADK. Your Round 3 path</td><td>15 min</td></tr>
+<tr><td><a href="https://github.com/open-telemetry/opentelemetry-demo">open-telemetry/opentelemetry-demo</a></td><td>Its flagd fault flags as a catalogue of realistic faults</td><td>10 min</td></tr>
+</tbody></table></div>
+</div>
+</section>
+
+<section class="band" id="ai">
+<div class="wrap">
+<h2>How Claude Code and ChatGPT Plus split the work</h2>
+<div class="grid2">
+<div class="card">
+<h3>Claude Code builds the repo</h3>
+<p>Put the build brief in the repo as <code>CLAUDE.md</code>. One session each: Kushagra in <code>backend/</code>, Bharath in <code>cluster/</code>, <code>faults/</code> and <code>web/</code>. Give it a task plus the test that proves it, and name the library to use so it doesn't write its own.</p>
+<div class="cb"><button class="copy">Copy</button><pre>Read CLAUDE.md and contract.md. Implement backend/checks/env_diff.py:
+compare the pod template env of the current and previous ReplicaSet
+of a deployment, using only collect/kube.py. Return a CheckResult
+with label confirmed if a changed var's new host fails DNS or has no
+Service. Add pytest cases for fixtures/F08.json (confirmed) and
+fixtures/F01.json (ruled_out). Run the tests and show me the output.</pre></div>
+<div class="cb"><button class="copy">Copy</button><pre>Read CLAUDE.md. In web/, build ServiceMap.tsx with @xyflow/react and
+@dagrejs/dagre, starting from React Flow's dagre layout example and
+its "animating edges" example (animateMotion). Input: the latest
+"topology" event from contract.md. Node colours: ok, symptom (amber),
+cause (red), down (grey). Use shadcn/ui for the panels. Replay
+fixtures/runs/F08.jsonl through it at 4x speed on a /demo route.</pre></div>
+</div>
+<div class="card">
+<h3>ChatGPT Plus teaches, reviews and rehearses</h3>
+<p>Make a ChatGPT Project named TraceProof and upload the build brief and your Round 1 PDF. All three of you use it.</p>
+<ul>
+<li><b>Kubernetes tutor:</b> "Explain what I'm seeing" with pasted <code>kubectl describe</code> output.</li>
+<li><b>Error explainer</b> for stack traces when Claude Code is busy.</li>
+<li><b>Second reviewer:</b> paste a diff and ask "what breaks if the cluster is slow or Gemini returns 429?"</li>
+<li><b>Kaushik's research partner</b> (prompts in <a href="#kaushik">his track</a>). Always check against the primary postmortem.</li>
+<li><b>Hostile judge:</b> the prompt below, voice mode, 15 minutes, twice.</li>
+</ul>
+<div class="cb"><button class="copy">Copy</button><pre>You are a senior SRE at a Google Cloud partner judging a hackathon.
+I'll present TraceProof, an AI incident investigator for Kubernetes.
+Ask me one hard question at a time about accuracy, safety, cost,
+scale and how it differs from k8sgpt, HolmesGPT and Gemini Cloud
+Assist. After each answer, tell me what was weak and score it 1-5.</pre></div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band" id="pitch">
+<div class="wrap">
+<h2>The meet: an 8-minute run of show built around one live fault</h2>
+<div class="grid2">
+<div class="ros">
+<b>0:00</b><span><b>Hook</b> (Kushagra). Terminal: <code>kubectl get pods</code>, 12/12 Running. Browser: checkout returns 500. "Every pod says Running. Checkout is broken. Which service do you restart?"</span>
+<b>0:40</b><span><b>Real incidents</b> (Kaushik). Two or three recent postmortems in one sentence each, and what they share. Then: about 70% of outages come from changes; the best LLM alone finds 11% of root causes on OpenRCA.</span>
+<b>1:20</b><span><b>Live demo</b> (Bharath drives, Kushagra narrates). A judge picks a fault number. Inject it. The map reacts, the alert fires, the stopwatch runs. Cards turn Confirmed or Ruled out.</span>
+<b>3:30</b><span><b>The decoy.</b> Trigger F12 during the incident. The card that blames the new deploy turns Ruled out, with the timeline as the reason.</span>
+<b>4:30</b><span><b>Fix.</b> Dry-run diff, Approve, the map turns green, the stopwatch stops.</span>
+<b>5:00</b><span><b>Scoreboard.</b> 12 faults × baselines, plus the sealed set. Name your misses before they ask.</span>
+<b>6:30</b><span><b>Architecture and safety.</b> Gemini proposes, code decides, a human approves. Read-only token. Redaction.</span>
+<b>7:30</b><span><b>Who and why us.</b> 2–10 person platform teams; open-source core; resold through Google Cloud partners. Quotes from the engineers Kaushik spoke to.</span>
+</div>
+<div>
+<h3>Backup ladder (Bharath owns it)</h3>
+<ol>
+<li><b>Live:</b> cluster warmed up 30 min before, loadgenerator running, Gemini cache warm.</li>
+<li><b>Replay:</b> one click plays the saved F8 run through the same UI. Say so out loud: "this is a recorded run from 20 minutes ago".</li>
+<li><b>Video:</b> the 3-minute recording, already open in a tab.</li>
+</ol>
+<h3>Before the call</h3>
+<ul>
+<li>Share one browser window at 1920×1080, zoom 110%, dark UI.</li>
+<li>Close Slack and notifications; laptop plugged in; phone hotspot ready.</li>
+<li>Each person knows the exact second they speak.</li>
+</ul>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band" id="qa">
+<div class="wrap">
+<h2>Judge Q&amp;A: the ten questions to rehearse</h2>
+<dl class="qa grid2">
+<div><dt>How is this different from k8sgpt or HolmesGPT?</dt><dd>They answer in prose. We label every claim from a check you can re-run, align it with changes, rule out decoys, and publish a scored benchmark that includes HolmesGPT itself.</dd>
+<dt>What if Gemini makes up a result?</dt><dd>It can't set a label. Labels come from code. A claim without an evidence ID is shown as Not checked.</dd>
+<dt>Why not give Gemini all the logs?</dt><dd>That's baseline B1. Show its accuracy and token cost against ours.</dd>
+<dt>You wrote the faults and the checks. Isn't that biased?</dt><dd>The fault list was published in Round 1 before the code. A teammate who doesn't write code built a sealed set from real incidents. Misses are shown.</dd>
+<dt>What about a fault you have no check for?</dt><dd>Generic checks (log templates, events, diffs, k8sgpt findings) still run; anything unproven stays Not checked. We'd rather say "unknown" than guess.</dd></div>
+<div><dt>Does this match real outages?</dt><dd>Kaushik: the casebook, with what we'd catch and what we'd miss (e.g. the Cloudflare change was two hops upstream).</dd>
+<dt>Does it scale past 12 services?</dt><dd>Narrowing is deterministic and trace-based, so Gemini sees a few-KB brief whatever the cluster size. Collectors are interfaces: Cloud Trace and Cloud Logging on GKE are next.</dd>
+<dt>Is it safe to point at production?</dt><dd>Read-only role with no Secrets access, redaction before Gemini, dry-run then human approval, separate write credential, audit log.</dd>
+<dt>What does an incident cost?</dt><dd>Your measured tokens and ₹ per incident from usage metadata, next to B1.</dd>
+<dt>What if the Kubernetes API itself is down?</dt><dd>As in OpenAI's December 2024 outage: say honestly that live checks fail, and that cached snapshots of the last known state are the planned fix.</dd></div>
+</dl>
+</div>
+</section>
+
+<section class="band" id="risks">
+<div class="wrap">
+<h2>Risks, and what you do when each one happens</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Risk</th><th>Early sign</th><th>Response</th></tr></thead>
+<tbody>
+<tr><td>Two developers is tight</td><td>Bharath's UI not replaying F8 by 21:00</td><td>Cut the timeline and animated edges first; Kushagra takes the scoreboard page in Phase 5</td></tr>
+<tr><td>Laptop runs out of RAM</td><td><code>docker stats</code> over 80% in Phase 0</td><td>Drop loadgenerator users, or move to a small GKE cluster on credits</td></tr>
+<tr><td>Services don't send spans</td><td>Jaeger lists fewer than 8 services</td><td>Narrow from frontend logs plus events; build edges from the static topology</td></tr>
+<tr><td>Gemini 429s or slow replies</td><td>Over 10 s per call</td><td>Cache, backoff, a smaller brief, a second key; replay mode during the meet</td></tr>
+<tr><td>A check is flaky</td><td>Different label on reruns of the same fixture</td><td>Fix the rule against the saved fixture, not the live cluster</td></tr>
+<tr><td>The decoy fools it</td><td>F12 run ranks paymentservice first</td><td>Make "change after first error" and "not on failing span path" hard rule-outs. If it still fails, show the miss</td></tr>
+</tbody></table></div>
+</div>
+</section>
+
+<section class="band" id="src">
+<div class="wrap">
+<h2>Sources</h2>
+<div class="grid2" style="font-size:15px">
+<ul>
+<li><a href="https://www.cncf.io/blog/2026/01/07/holmesgpt-agentic-troubleshooting-built-for-the-cloud-native-era/">CNCF: HolmesGPT</a> · <a href="https://robusta-dev.github.io/holmesgpt/development/evals">HolmesGPT evals</a> · <a href="https://robusta-dev.github.io/holmesgpt/ai-providers/gemini">HolmesGPT with Gemini</a></li>
+<li><a href="https://docs.k8sgpt.ai/reference/cli/">k8sgpt CLI</a> · <a href="https://github.com/GoogleCloudPlatform/kubectl-ai">kubectl-ai</a> · <a href="https://github.com/kagent-dev/kagent">kagent</a></li>
+<li><a href="https://www.microsoft.com/en-us/research/blog/aiopslab-building-ai-agents-for-autonomous-clouds/">AIOpsLab</a> · <a href="https://arxiv.org/abs/2605.07161">SREGym</a> · <a href="https://github.com/itbench-hub/ITBench">ITBench</a> · <a href="https://arxiv.org/abs/2412.17015">RCAEval</a> · <a href="https://microsoft.github.io/OpenRCA">OpenRCA</a></li>
+<li><a href="https://docs.cloud.google.com/cloud-assist/investigations">Gemini Cloud Assist investigations</a> · <a href="https://docs.datadoghq.com/bits_ai/bits_ai_sre/investigate_issues/">Datadog Bits AI SRE</a> · <a href="https://coroot.com/overview">Coroot</a></li>
+<li><a href="https://reactflow.dev/examples/edges/animating-edges">React Flow animating edges</a> · <a href="https://www.npmjs.com/package/react-vis-timeline">react-vis-timeline</a> · <a href="https://github.com/Kirbo/react-diff-viewer-continued">react-diff-viewer-continued</a> · <a href="https://pypi.org/project/sse-starlette/">sse-starlette</a></li>
+</ul>
+<ul>
+<li><a href="https://status.openai.com/incidents/ctrsv3lwd797/write-up">OpenAI Dec 2024 write-up</a> · <a href="https://status.cloud.google.com/incidents/ow5i3PPK96RduMcb1SsW">Google Cloud Jun 2025 report</a> · <a href="https://aws.amazon.com/message/101925">AWS Oct 2025 summary</a> · <a href="https://blog.cloudflare.com/18-november-2025-outage/">Cloudflare Nov 2025 postmortem</a></li>
+<li><a href="https://www.cryptotimes.io/2026/07/22/coinbase-outage-kubernetes-config-conflict-cause-50-min-disruption/">Coinbase Jul 2026 (news)</a> · <a href="https://newsletter.pragmaticengineer.com/p/real-world-engineering-10">Reddit Pi-Day summary</a> · <a href="https://k8s.af/">Kubernetes Failure Stories</a></li>
+<li><a href="https://www.jaegertracing.io/docs/2.10/apis">Jaeger APIs</a> · <a href="https://ai.google.dev/gemini-api/docs/function-calling">Gemini function calling</a> · <a href="https://ai.google.dev/gemini-api/docs/structured-output">structured output</a></li>
+<li><a href="https://sre.google/sre-book/introduction/">Google SRE book: introduction</a> · <a href="https://sre.google/sre-book/example-postmortem/">example postmortem</a> · <a href="https://www.netscout.com/blog/observability-ai-ready-data-helps-reduce-time-solve-problems">NETSCOUT blog</a></li>
+</ul>
+</div>
+</div>
+</section>
+
+<script>
+{
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- metro map ---------- */
+const M=document.getElementById('metro');
+const ms=[{t:2,c:'11:00',n:'Shop runs, contract frozen'},{t:6,c:'15:00',n:'F8 reproduces, bundle JSON'},{t:12,c:'21:00',n:'Checks right on 10 of 12'},{t:16,c:'01:00',n:'Live end to end'},{t:20,c:'D2 13:00',n:'Sealed-fault judge test'},{t:25,c:'18:00',n:'Feature freeze'},{t:29,c:'22:00',n:'Pitch ready'}];
+const tracks=[{c:'--red',n:'Kushagra'},{c:'--blue',n:'Bharath'}];
+const total=29,night=16,gap=1.6;
+const pos=t=>t<=night?t:t+gap;
+const drawM=()=>{
+ const W=M.clientWidth,H=M.clientHeight,ink=css('--ink'),bg=css('--bg'),mut=css('--mut');
+ let s='';
+ if(W>=640){
+  const L=96,R=24,span=pos(total),x=t=>L+(W-L-R)*pos(t)/span,xr=L+(W-L-R)*(night+gap)/span;
+  const ys=[H*0.45,H*0.57];
+  tracks.forEach((k,i)=>{
+   s+=`<path d="M${x(0)} ${ys[i]}H${x(night)}" stroke="var(${k.c})" stroke-width="10" stroke-linecap="round"/>`;
+   s+=`<path d="M${x(night)} ${ys[i]}H${xr}" stroke="var(${k.c})" stroke-width="10" stroke-dasharray="2 9" stroke-linecap="round" opacity=".55"/>`;
+   s+=`<path d="M${xr} ${ys[i]}H${x(total)}" stroke="var(${k.c})" stroke-width="10" stroke-linecap="round"/>`;
+   s+=`<text x="${L-14}" y="${ys[i]+5}" text-anchor="end" font-size="14" font-weight="600" fill="${ink}">${esc(k.n)}</text>`;
+  });
+  s+=`<text x="${(x(night)+xr)/2}" y="${ys[0]-24}" text-anchor="middle" font-size="13" fill="${mut}">sleep</text>`;
+  s+=`<text x="${x(0)}" y="${ys[1]+36}" font-size="13" fill="${mut}">D1 09:00</text>`;
+  ms.forEach((m,i)=>{
+   const X=x(m.t),up=i%2===0;
+   s+=`<rect x="${X-11}" y="${ys[0]-16}" width="22" height="${ys[1]-ys[0]+32}" rx="11" fill="${bg}" stroke="${ink}" stroke-width="4"/>`;
+   s+=`<circle cx="${X}" cy="${(ys[0]+ys[1])/2}" r="4" fill="var(--green)"/>`;
+   const anchor=i===ms.length-1?'end':(i===0?'start':'middle'),ax=i===ms.length-1?X+11:(i===0?X-11:X);
+   const y1=up?ys[0]-56:ys[1]+42,y2=up?ys[0]-36:ys[1]+62;
+   s+=`<text x="${ax}" y="${y1}" text-anchor="${anchor}" font-size="15" font-weight="800" fill="${ink}">M${i+1} · ${esc(m.c)}</text>`;
+   s+=`<text x="${ax}" y="${y2}" text-anchor="${anchor}" font-size="14" fill="${ink}">${esc(m.n)}</text>`;
+  });
+ } else {
+  const T=30,B=30,span=pos(total),y=t=>T+(H-T-B)*pos(t)/span,xs=[30,52],yr=T+(H-T-B)*(night+gap)/span;
+  tracks.forEach((k,i)=>{
+   s+=`<path d="M${xs[i]} ${y(0)}V${y(night)}" stroke="var(${k.c})" stroke-width="9" stroke-linecap="round"/>`;
+   s+=`<path d="M${xs[i]} ${y(night)}V${yr}" stroke="var(${k.c})" stroke-width="9" stroke-dasharray="2 8" opacity=".55"/>`;
+   s+=`<path d="M${xs[i]} ${yr}V${y(total)}" stroke="var(${k.c})" stroke-width="9" stroke-linecap="round"/>`;
+  });
+  s+=`<text x="84" y="${(y(night)+yr)/2+5}" font-size="13" fill="${mut}">sleep</text>`;
+  s+=`<text x="84" y="${y(0)+5}" font-size="13" fill="${mut}">D1 09:00 start</text>`;
+  ms.forEach((m,i)=>{
+   const Y=y(m.t);
+   s+=`<rect x="${xs[0]-15}" y="${Y-10}" width="${xs[1]-xs[0]+30}" height="20" rx="10" fill="${bg}" stroke="${ink}" stroke-width="3.5"/>`;
+   s+=`<text x="84" y="${Y-2}" font-size="14" font-weight="800" fill="${ink}">M${i+1} · ${esc(m.c)}</text>`;
+   s+=`<text x="84" y="${Y+16}" font-size="14" fill="${ink}">${esc(m.n)}</text>`;
+  });
+ }
+ M.innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${s}</svg>`;
+};
+const roM=new ResizeObserver(drawM);roM.observe(M);
+
+/* ---------- mock service map ---------- */
+const MM=document.getElementById('mmap');
+const nodes=[['frontend',.5,.1,'sym'],['ad',.09,.38,'ok'],['recommend',.3,.38,'ok'],['checkout',.66,.38,'ok'],['currency',.9,.38,'ok'],['catalog',.16,.66,'ok'],['cart',.44,.66,'cause'],['shipping',.66,.66,'ok'],['payment',.88,.66,'ok'],['redis-cart',.44,.9,'ok'],['email',.82,.9,'ok']];
+const edges=[['frontend','ad'],['frontend','recommend'],['frontend','checkout'],['frontend','currency'],['frontend','catalog'],['frontend','cart',1],['frontend','shipping'],['checkout','catalog'],['checkout','cart'],['checkout','shipping'],['checkout','currency'],['checkout','payment'],['checkout','email'],['recommend','catalog'],['cart','redis-cart',2]];
+const col={ok:['#13251c','#2f8f5f','#cfeedd'],sym:['#33270a','#ffb400','#ffe3a1'],cause:['#3a1212','#e6261f','#ffd2cf']};
+const drawMM=()=>{
+ const W=MM.clientWidth,H=MM.clientHeight,nw=Math.min(108,Math.max(74,W*.19)),nh=32;
+ const P={};nodes.forEach(n=>{P[n[0]]=[Math.min(W-nw/2-6,Math.max(nw/2+6,n[1]*W)),n[2]*H]});
+ let s='';
+ edges.forEach(e=>{const a=P[e[0]],b=P[e[1]];
+  if(e[2]===2){s+=`<path d="M${a[0]} ${a[1]+nh/2}L${b[0]} ${b[1]-nh/2}" stroke="#e6261f" stroke-width="2.5" class="flow"/>`;
+   s+=`<text x="${a[0]+10}" y="${(a[1]+b[1])/2+4}" font-size="13" fill="#ff8d87">dials redis-cartt</text>`;}
+  else s+=`<path d="M${a[0]} ${a[1]}L${b[0]} ${b[1]}" stroke="${e[2]?'#e6261f':'#2a3240'}" stroke-width="${e[2]?2.5:1.5}" ${e[2]?'class="flow"':''}/>`;});
+ nodes.forEach(n=>{const [x,y]=P[n[0]],c=col[n[3]];
+  s+=`<rect x="${x-nw/2}" y="${y-nh/2}" width="${nw}" height="${nh}" rx="7" fill="${c[0]}" stroke="${c[1]}" stroke-width="${n[3]==='cause'?3:1.5}"/>`;
+  s+=`<text x="${x}" y="${y+5}" text-anchor="middle" font-size="13" font-weight="600" fill="${c[2]}">${esc(n[0])}</text>`;});
+ const f=P.frontend;s+=`<text x="${f[0]+nw/2+8}" y="${f[1]+5}" font-size="13" fill="#ffd166">HTTP 500 · 6 s</text>`;
+ MM.innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${s}</svg>`;
+};
+const roMM=new ResizeObserver(drawMM);roMM.observe(MM);
+
+/* ---------- mock timeline lanes ---------- */
+const ev=document.getElementById('evtrk');
+ev.innerHTML=[40,44,48,52,56,60,64,68,72,76,80,84,88,92].map(p=>`<i class="mk" style="left:${p}%;background:#ffb400;width:10px;height:10px;top:6px"></i>`).join('');
+const er=document.getElementById('errtrk');
+er.innerHTML+=[3,6,9,12,15,18,21,24,27,30,33,36,39,42,45,48,51,54,57,60,63,66,69,72,75,78,81,84,87,90,93,96].map(p=>{const h=p<38?8:Math.min(100,55+((p*37)%40));return `<i class="bar" style="left:${p}%;height:${h}%;opacity:${p<38?.35:1}"></i>`}).join('');
+
+/* ---------- copy buttons ---------- */
+document.querySelectorAll('.copy').forEach(b=>b.addEventListener('click',()=>{
+ const pre=b.parentElement.querySelector('pre');
+ navigator.clipboard.writeText(pre.textContent).then(()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1500)}).catch(()=>{b.textContent='Select and copy';});
+}));
+}
+</script>
+</body>
+</html>

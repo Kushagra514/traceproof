@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TraceProof Grill Cards</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700;800&display=swap">
+<style>
+/* VOICE everyday learning: three beginners practising for a judge's questions
+   IDEA exam revision cards: question on the front, plain answer behind, a tick or a cross on each
+   PICTURE the F8 story drawn as the shop's services, every pod "Running" while checkout fails; then the card deck itself
+   COLOUR stone ground, black ink, brick red for the cause and for marks, white card panels; night #171513
+   TYPE Schibsted Grotesk throughout, 800 for headings
+   LAYOUT title and progress across the top; story band with its drawing; words list; the deck with filters; stacks on phones */
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--ink:light-dark(#111,#efece7);--mut:light-dark(#5b5750,#aaa49b);--card:light-dark(#ffffff,#221f1c);--rule:light-dark(#d4d0c9,#35312c);--brick:#c8371e;--brk2:light-dark(#a32a14,#ff8a70);--ok:light-dark(#1d6b3a,#6fd39a);--okbg:light-dark(#e3f2e8,#173323);--shk:light-dark(#fbe7e2,#3a1d16)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;line-height:1.06;letter-spacing:-.02em;text-wrap:balance;margin:0 0 .45em}
+h1{font-size:clamp(34px,5vw,50px)}
+h2{font-size:clamp(26px,3.4vw,36px)}
+h3{font-size:19px}
+p{margin:0 0 .9em;max-width:70ch}
+code{font-family:ui-monospace,Menlo,monospace;font-size:15px;background:var(--card);padding:1px 6px;border-radius:4px;overflow-wrap:anywhere}
+.band{padding-block:clamp(26px,4vw,52px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.band+.band{border-top:1px solid var(--rule)}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule);display:flex;gap:8px;overflow-x:auto;padding:10px max(5vw,16px)}
+.nav a{flex:none;color:var(--ink);text-decoration:none;font-weight:700;font-size:15px;padding:8px 14px;border-radius:99px;background:var(--card)}
+.nav a:hover{background:var(--ink);color:var(--bg)}
+.top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:end}
+.prog{background:var(--card);border-radius:12px;padding:16px 18px}
+.prog .n{font-size:clamp(36px,5vw,52px);font-weight:800;line-height:1}
+.meter{height:12px;border-radius:6px;background:var(--rule);overflow:hidden;margin:10px 0 6px;display:flex}
+.meter i{display:block;height:100%}
+.story{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:32px;align-items:start}
+.fig{position:relative;min-height:380px;background:var(--card);border-radius:12px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font-family:"Schibsted Grotesk",sans-serif}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+.steps li{counter-increment:s;padding:0 0 12px 44px;position:relative}
+.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);font-weight:800;display:grid;place-items:center;font-size:15px}
+.words{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.w{background:var(--card);border-radius:10px;padding:12px 14px;font-size:16px}
+.w b{display:block;font-size:17px}
+.w i{display:block;color:var(--mut);font-style:normal;font-size:15px;margin-top:4px}
+.wsearch{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 16px}
+input[type=search]{font:inherit;font-size:16px;padding:10px 14px;border-radius:8px;border:1.5px solid var(--rule);background:var(--card);color:var(--ink);width:min(100%,380px);min-height:44px}
+input[type=search]:focus-visible,button:focus-visible{outline:3px solid var(--brick);outline-offset:2px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 18px;align-items:center}
+.chip{font:inherit;font-size:15px;font-weight:700;border:1.5px solid var(--ink);background:transparent;color:var(--ink);border-radius:99px;padding:8px 14px;min-height:44px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.deck{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:860px){.deck,.story,.top{grid-template-columns:minmax(0,1fr)}}
+.c{background:var(--card);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:8px;border:2px solid transparent}
+.c.got{border-color:var(--ok)}
+.c.shaky{border-color:var(--brick)}
+.c .hd{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--mut);font-weight:700}
+.c .q{font-size:19px;font-weight:800;line-height:1.25}
+.c .why{font-size:15px;color:var(--mut)}
+.ans{display:none;border-top:1px solid var(--rule);padding-top:10px}
+.c.open .ans{display:block}
+.ans p{font-size:16px}
+.one{background:var(--bg);border-radius:8px;padding:8px 12px;font-weight:700;font-size:16px}
+.trap{font-size:15px;color:var(--brk2);margin-top:8px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:6px}
+.btn{font:inherit;font-size:15px;font-weight:700;border-radius:8px;padding:8px 14px;min-height:44px;cursor:pointer;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg)}
+.btn.g{background:var(--okbg);color:var(--ok);border-color:var(--ok)}
+.btn.s{background:var(--shk);color:var(--brk2);border-color:var(--brick)}
+.empty{padding:20px;background:var(--card);border-radius:12px}
+.note{font-size:15px;color:var(--mut)}
+@media(max-width:900px){.nav{position:static}}
+</style>
+</head>
+<body>
+
+<header class="band">
+<div class="wrap top">
+<div>
+<h1>TraceProof grill cards: learn the problem, then defend it</h1>
+<p>Start with the story, learn the words, then work through the cards. Say each answer out loud before you open it. Mark it <b>Got it</b> or <b>Shaky</b>; your marks stay in this browser.</p>
+</div>
+<div class="prog" aria-live="polite">
+<div class="n" id="pn">0 / 0</div>
+<div class="meter"><i id="pg" style="background:var(--ok);width:0"></i><i id="ps" style="background:var(--brick);width:0"></i></div>
+<div class="note" id="pt">cards marked Got it</div>
+</div>
+</div>
+</header>
+
+<nav class="nav" aria-label="Sections"><a href="#story">1. The story</a><a href="#words">2. The words</a><a href="#cards">3. Grill cards</a></nav>
+
+<section class="band" id="story">
+<div class="wrap story">
+<div>
+<h2>The problem in 60 seconds</h2>
+<p>An online shop is not one program. It's about a dozen small programs, called <b>microservices</b>, each doing one job: one shows pages, one holds your cart, one takes payment. They call each other over the network. <b>Kubernetes</b> is the manager that keeps them all running.</p>
+<p>At 3 a.m. checkout breaks. The engineer on duty (the <b>on-call engineer</b>) gets a phone alert. They need to find which of the dozen programs is the real problem, fast, because every minute costs orders.</p>
+<ol class="steps">
+<li>They run <code>kubectl get pods</code>. Every program says <b>Running</b>, zero restarts. Looks healthy.</li>
+<li>The page that fails is the <b>frontend</b>. But the frontend is only the messenger. That's a <b>symptom</b>.</li>
+<li>The real cause: someone changed one setting in the <b>cart</b> program, the address of its database, from <code>redis-cart</code> to <code>redis-cartt</code>. One extra letter.</li>
+<li>You only see it by joining three clues: the frontend's error log, Kubernetes' note that cart's health check fails, and the history of what changed.</li>
+<li>TraceProof joins those clues for you, and shows each one as <b>proof</b> the engineer can check. The AI suggests; plain code confirms; a human approves any fix.</li>
+</ol>
+</div>
+<div class="fig" id="f8" role="img" aria-label="Online shop services: everything shows Running, but cart points to the misspelled redis-cartt, so checkout fails at the frontend"></div>
+</div>
+</section>
+
+<section class="band" id="words">
+<div class="wrap">
+<h2>The words, in plain language</h2>
+<p>You'll hear these from judges. Each has a one-line meaning and a comparison to something everyday.</p>
+<div class="wsearch"><input type="search" id="wq" placeholder="Find a word, e.g. probe" aria-label="Find a word"></div>
+<div class="words" id="wl"></div>
+</div>
+</section>
+
+<section class="band" id="cards">
+<div class="wrap">
+<h2>Grill cards: 35 questions a judge could ask</h2>
+<p>Each card shows what the judge is really testing. Open the answer only after you've tried. The bold line is the version to say if you only get ten seconds.</p>
+<div class="bar" role="group" aria-label="Filter cards" id="rf"></div>
+<div class="bar" role="group" aria-label="Show" id="sf"></div>
+<div class="deck" id="deck"></div>
+</div>
+</section>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+const words=[
+['Microservice','A small program that does one job and talks to others over the network.','Like one counter in a food court: drinks, pizza, billing.'],
+['Kubernetes (K8s)','Software that runs many microservices, restarts them when they die, and connects them.','A restaurant manager who keeps every cook at their station.'],
+['Cluster / node','A cluster is the group of machines Kubernetes manages; each machine is a node.','The whole kitchen; each stove is a node.'],
+['Container','A program packed with everything it needs to run, so it runs the same anywhere.','A lunchbox: the food plus the cutlery, ready to go.'],
+['Pod','One running copy of a microservice inside Kubernetes.','One cook actually standing at the pizza counter.'],
+['Running','The program\'s process is alive. It does NOT mean it works.','A cook is present, but may be using the wrong recipe.'],
+['Deployment','The instruction "keep N copies of this program running, with these settings".','The recipe card pinned on the wall.'],
+['Revision','Each time the deployment\'s settings change, Kubernetes keeps a new numbered version.','Recipe v1, recipe v2. You can compare them.'],
+['Service','A fixed name other programs call, like redis-cart:6379, that forwards to the right pods.','A phone extension that rings whoever is on shift.'],
+['Endpoints','The actual pods behind a service right now. Zero endpoints means nobody answers.','The list of people the extension rings. Empty list, no answer.'],
+['Selector / label','A label is a tag on a pod; a selector is how a service picks pods by tag.','"Ring everyone wearing a red badge." Wrong colour, nobody rings.'],
+['Environment variable','A setting passed to a program at start, like the address of its database.','A sticky note: "the fridge is in room 4".'],
+['Readiness probe','Kubernetes asks a pod "ready for customers?" every few seconds. If no, it stops sending traffic.','A manager checking "can you take orders yet?"'],
+['Liveness probe','Kubernetes asks "are you alive?". If no, it restarts the pod.','Checking the cook hasn\'t fainted.'],
+['Event','Kubernetes\' own diary: pod killed, probe failed, image not found. Kept about an hour.','The manager\'s logbook of what happened.'],
+['Logs','Lines each program writes about what it is doing and its errors.','Each cook\'s own notes.'],
+['Trace / span','A trace follows one customer request across all services; each step is a span with time taken and error or not.','A parcel tracking page: every hub, how long, where it got stuck.'],
+['OOMKilled','Killed for using more memory than allowed (Out Of Memory).','A cook sent home for taking too much space.'],
+['CrashLoopBackOff','The program keeps crashing on start; Kubernetes waits longer between each restart.','Car won\'t start; you wait longer between each try.'],
+['CPU throttling','The program is allowed only a slice of processor time, so it runs slowly.','A cook allowed to work only 1 minute in every 10.'],
+['kubectl','The command-line tool to look at and change a Kubernetes cluster.','The manager\'s walkie-talkie.'],
+['kind','Runs a full Kubernetes cluster inside Docker on one laptop.','A toy kitchen that works exactly like the real one.'],
+['Incident / on-call','An incident is something broken for users. On-call is the engineer whose phone rings for it.','The fire, and the firefighter on duty tonight.'],
+['Symptom vs root cause','The symptom is where the error shows; the root cause is what actually went wrong.','Fever is the symptom; the infection is the cause.'],
+['MTTD / MTTR','Mean Time To Detect, and Mean Time To Resolve: how long until someone notices, and until it\'s fixed.','How long before the smoke alarm, and before the fire is out.'],
+['SRE','Site Reliability Engineering: the job of keeping systems up, started at Google.','The building\'s fire-safety team.'],
+['Postmortem','A written report after an incident: what happened, why, and what to change. No blaming people.','The report after a fire drill gone wrong.'],
+['Observability','Being able to tell what a system is doing from its logs, metrics and traces.','Windows and gauges on a machine, so you can see inside.'],
+['OpenTelemetry / Jaeger','OpenTelemetry is the standard way programs send traces; Jaeger stores them and lets you search them.','The barcode scanners, and the tracking website.'],
+['LLM / Gemini','A large language model: AI that reads and writes text. Gemini is Google\'s.','A very well-read assistant who sometimes guesses confidently.'],
+['Hallucination','The AI states something false as if it were true.','The assistant inventing a page number.'],
+['Function calling','We give the AI a menu of tools; it says which to run; our code runs it and returns the result.','The assistant can ask you to fetch a file, but can\'t open the cabinet itself.'],
+['Check','A short piece of normal code with a fixed rule that confirms or rules out one possible cause.','A lab test: positive or negative, not an opinion.'],
+['Change ledger','Our record of every change to the cluster, with the time it happened.','CCTV footage of who touched the settings, and when.'],
+['Decoy (F12)','A harmless change we make during a fault, to test that TraceProof doesn\'t blame the latest change blindly.','A stranger walking past the crime scene after the crime.'],
+['Read-only / RBAC','RBAC sets who may do what. Our investigator\'s account can look but not change, and can\'t read secrets.','A visitor badge: you can look around, not touch.'],
+['Dry run','Ask Kubernetes "what would this change do?" without doing it.','A rehearsal before the real show.'],
+['Rollback','Go back to the previous working version.','Ctrl+Z for a deployment.'],
+['Redaction','Removing passwords, keys, emails and IPs before anything goes to the AI.','Blacking out names on a document before sharing it.'],
+['Token','The unit an AI model counts text in; you pay per token.','Roughly a short word. More text, more cost.'],
+['Benchmark / baseline','A fixed test set to score a system; a baseline is a simpler method to compare against.','An exam paper, and the score of the student who didn\'t study.'],
+['AC@1 / AC@3','Was the right cause our first guess (AC@1), or in our top three (AC@3)?','Did you get it in one guess, or within three?']
+];
+
+const R={p:'The problem',k:'Kubernetes basics',h:'How it works',a:'AI and trust',r:'Results',m:'Market',x:'Curveballs'};
+const cards=[
+['p','In one sentence, what problem are you solving?','Can you explain it without jargon?','When an app on Kubernetes breaks, engineers waste time finding which part actually broke. TraceProof points to the broken service and shows the log line, event and change that prove it, so the engineer can trust the answer and fix it faster.','We find the broken microservice and show the proof.','Starting with "we use Gemini and OpenTelemetry". Lead with the problem, not the tools.'],
+['p','Who has this problem? Who is your user?','Do you know a real person who would use this?','The on-call engineer: the person whose phone rings when the site is down, often at night. Our first users are small platform teams, 2 to 10 people, at Indian SaaS and IT-services firms who can\'t afford big tools like Datadog.','The on-call engineer at a small team without expensive tools.','Saying "everyone" or "all companies".'],
+['p','Why is this hard? Can\'t they just see which pod crashed?','Do you understand why the obvious approach fails?','Because the broken part often doesn\'t crash. In our own test F8, all 12 pods said Running with zero restarts, yet checkout was broken. The error appeared in the frontend, but the cause was a one-letter typo in the cart service\'s settings. You only see it by joining logs, Kubernetes events and the change history.','Nothing crashed. The clue was spread over three places.','Saying "pods crash and we detect it". Our best example is the one where nothing crashed.'],
+['p','What\'s the difference between a symptom and a root cause?','Do you understand the core idea of diagnosis?','The symptom is where the error shows up: the frontend returning error 500. The root cause is what actually went wrong: cart can\'t reach its database because of the typo. If you restart the frontend you fix nothing, because the frontend was only the messenger.','The frontend shows the error; the cart typo causes it.','Mixing them up, or calling the frontend "the problem".'],
+['p','Why does speed matter? What is MTTR?','Do you know how the industry measures this?','MTTR is mean time to resolve: how long from "it broke" to "it\'s fixed". While a shop is down it loses orders and trust. Most of that time goes into finding the cause, not typing the fix. NETSCOUT\'s 2026 survey of 950 IT professionals found fewer teams now fix problems within minutes or hours than a year before (from 81% to 67%).','Most downtime is spent finding the cause. We shorten that part.','Quoting a number you can\'t source. Check the NETSCOUT page before using it.'],
+['p','Why do you care so much about changes?','Do you have a reason, or is it a feature you liked?','Google\'s SRE book says roughly 70% of outages are caused by a change to a live system: a new version, a new setting. So the first question in any incident is "what changed?" We record every change with its time and line it up against when errors started.','About 70% of outages start with a change, so we always ask what changed.','Saying "all outages are changes". It\'s about 70%, not all.'],
+
+['k','What is Kubernetes, in simple words?','Do you actually understand the platform you\'re building on?','Kubernetes is a manager for many small programs. It starts them, keeps the right number running, restarts them if they die, and gives each a fixed name so the others can call it. Online Boutique, our test shop, is 11 such programs plus a small database.','A manager that keeps many small programs running and connected.','Saying "it\'s a cloud". It runs on any machines, including a laptop.'],
+['k','What are a pod, a deployment and a service?','Can you use the three most basic words correctly?','A pod is one running copy of a program. A deployment is the instruction "keep one copy of cart running with these settings". A service is the fixed name, like redis-cart:6379, that other programs call, and it forwards to whichever pods are behind it.','Pod = running copy. Deployment = the recipe. Service = the fixed phone number.','Using pod and service as if they were the same thing.'],
+['k','Walk me through your F8 fault, step by step.','Do you understand your own demo?','Someone changed the cart deployment\'s REDIS_ADDR setting from redis-cart to redis-cartt. Kubernetes saved this as revision 2 and started a new cart pod. The process starts fine, so it shows Running. But it can\'t find a database at the misspelled name, so cart requests fail. The frontend waits about 6 seconds, gives up and returns error 500 to the customer. Meanwhile Kubernetes logs "readiness probe failed" for cart.','A one-letter typo in cart\'s settings: cart can\'t reach its database, the frontend shows the error.','Forgetting why the pod still says Running. The process is alive; it just can\'t do its job.'],
+['k','What\'s a readiness probe, and why does it matter here?','Do you know where your evidence comes from?','Every few seconds Kubernetes asks each pod "are you ready to take traffic?". If the answer is no, it stops sending it traffic and writes an event "Readiness probe failed". In F8 that event is one of our three clues. There\'s also a liveness probe, "are you alive?", which restarts the pod if it fails.','Kubernetes\' regular "are you ready?" check. Its failures are recorded and become our evidence.','Confusing readiness (stop traffic) with liveness (restart).'],
+['k','What\'s the difference between logs, events and traces?','Do you understand the three kinds of evidence you collect?','Logs are each program\'s own diary of what it did and its errors. Events are Kubernetes\' diary: pod killed, probe failed, image not found. Traces follow one customer\'s request across every service, with timing and errors at each step, like a parcel tracking page. Each shows a different part of the picture.','Logs: the program\'s diary. Events: Kubernetes\' diary. Traces: one request\'s journey.','Saying you "analyse logs with AI". You use all three, and code does most of the work.'],
+['k','Why kind on a laptop, not a real cloud?','Is your demo realistic?','kind runs a real Kubernetes cluster inside Docker. It\'s free, and anyone can rerun our benchmark exactly. The same commands work on Google Kubernetes Engine (GKE); moving there is our next step.','It\'s real Kubernetes, free and repeatable. GKE is next.','Apologising for it. Repeatable is a strength.'],
+
+['h','Walk me through what TraceProof does when checkout breaks.','Can you explain the whole pipeline in order?','One: an alert fires, from a failing health check. Two: we collect logs, events, traces and the change history for that time window. Three: we narrow down: when errors started, which service is deepest in the failing chain, what changed just before. Four: Gemini suggests likely causes and picks a check for each. Five: the checks run read-only commands and label each cause Confirmed, Ruled out or Not checked. Six: the engineer sees the labels with evidence. Seven: a fix is proposed, tried as a dry run, and only runs if a human approves.','Collect, narrow, AI suggests, code checks, human approves.','Skipping the narrowing step. It\'s why Gemini gets a short summary instead of thousands of log lines.'],
+['h','What exactly is a "check"?','Is "Confirmed" real, or just the AI saying so?','A check is a small piece of normal code with a fixed rule. For example: "compare cart\'s settings now and before; if an address changed to a name that doesn\'t exist, Confirmed". It returns the exact command it ran, so anyone can rerun it and see the same result. Seven checks cover all 12 of our faults.','A fixed rule in normal code that confirms or rules out one cause, with a command you can rerun.','Saying "the AI checks it". The AI never decides the label.'],
+['h','What is your change history (the ledger)?','How do you find "what changed"?','We record every change to deployments, services and settings with the time it happened. Kubernetes keeps some history itself, as deployment revisions, but not for everything; for example a service\'s selector change isn\'t in it. With our ledger we can ask "what changed in the 10 minutes before errors started?"','A timed record of every change, so we can ask what changed just before errors began.','Claiming Kubernetes already keeps all history. It doesn\'t.'],
+['h','What does Gemini actually do, and what does it not do?','Where is the AI, and is it doing real work?','Gemini does three things: ranks the likely causes, chooses which check to run for each, and writes the final summary with references to the evidence. It never decides what counts as Confirmed, and it can\'t change anything in the cluster.','Gemini suggests and explains. Code decides. Humans approve.','Overselling the AI as "it finds the root cause". Judges trust the honest split more.'],
+['h','Why not just paste all the logs into Gemini or ChatGPT?','Is your design better than the obvious shortcut?','Three reasons. The logs are huge: a 2 KB stack trace per failed request, thousands of lines, which costs a lot of tokens. The model can be confidently wrong. And it gives no proof you can check. In Microsoft\'s OpenRCA research, the best model found the root cause in only about 11% of cases. We don\'t just argue this: "one prompt over raw logs" is baseline B1 in our benchmark, and we measure it.','Too big, too costly, and no proof. We measure that approach as a baseline.','Saying "it doesn\'t work" without data. Point to B1.'],
+['h','What is the decoy, F12, and why is it there?','Do you test against the easy mistake?','During F8 we also redeploy the payment service, which is harmless. A naive tool would blame "the most recent change". TraceProof should rule it out with two reasons: it happened after errors had already started, and payment isn\'t in the chain of failing requests. Research (SREGym, 2026) shows AI agents get 7 to 30% worse with noise like this.','A harmless change made on purpose, to prove we don\'t just blame the latest deploy.','Not knowing the two reasons it gets ruled out.'],
+
+['a','What if Gemini hallucinates?','Can the AI\'s mistakes reach the engineer as facts?','It can suggest a wrong cause; that\'s fine, because the check will come back Ruled out. It can\'t mark its own homework, because labels come only from code. Any statement in the summary that has no evidence attached is shown as Not checked, never as a fact.','The AI can guess wrong, but it can\'t mark its guess as true.','Saying "Gemini doesn\'t hallucinate". Every model does.'],
+['a','What is function calling?','Do you understand how the AI connects to your code?','We give Gemini a menu of tools, our checks, each with a short description. Gemini replies with something like "run the settings-change check on cart". Our code runs it and sends the result back. Gemini chooses; our code executes.','The AI picks a tool from our menu; our code runs it.','Saying Gemini runs commands on the cluster. It never does.'],
+['a','Can the AI break the cluster?','Is this safe to point at a real system?','No. The investigation uses a read-only account, Kubernetes\' built-in "view" role: it can look but not change anything, and can\'t read secrets. A fix only happens after a dry run, when a human clicks Approve, using a separate account, and every action is logged.','Read-only for investigating; changes only after a human approves.','"We trust the AI" is the wrong answer here.'],
+['a','You send data to Google. What about passwords or customer data in logs?','Have you thought about privacy?','Before anything goes to Gemini we strip out anything that looks like a password, key, token, email or IP address, and we only send a short summary. In the demo all data is generated by us. For real customers we\'d use the paid Gemini tier or Vertex AI on Google Cloud, where data is handled under business terms. Check the current terms before quoting them.','We remove secrets first and send only a short summary.','Saying "it\'s just logs, nothing sensitive". Logs often contain secrets.'],
+
+['r','How do you know it works?','Is there evidence, or just a nice demo?','We break the shop on purpose in 12 different ways, each with a known answer, and score TraceProof against simpler methods on exactly the same faults. Kaushik also wrote 3 extra faults based on real incidents that the two developers never saw before testing.','12 known faults plus 3 we didn\'t see, scored against simpler methods.','Showing only the demo that works.'],
+['r','What are your baselines?','Compared to what?','B1: one Gemini prompt over the raw logs. B2: a simple rule, "the service with the most errors is the cause". B3: one of us diagnosing by hand with kubectl, timed. If time allows, B4: HolmesGPT, an existing open-source tool, on the same Gemini model.','One AI prompt, one simple rule, a human, and an existing tool.','Not being able to name them.'],
+['r','What do AC@1 and AC@3 mean?','Do you use standard measures?','AC@1: was the true cause our first answer? AC@3: was it in our top three? These are the standard accuracy measures in root-cause research, for example the RCAEval benchmark, which also uses Online Boutique.','Right on the first guess, or within the top three.','Making up your own measure names.'],
+['r','What are your actual numbers?','Will you make things up under pressure?','Only what the benchmark measured, read straight from our results file. Before that, our targets from Round 1: right cause in the top three for 10 of 12 faults, first for 8 of 12, fewer tokens than B1, and zero changes made without approval.','Here are the measured numbers, misses included.','Inventing or rounding up numbers. Judges can tell.'],
+['r','Where does it fail?','Are you honest about limits?','For example: CPU throttling (F3) is hard, because it needs CPU usage data in the right time window. If Kubernetes itself is down, as in OpenAI\'s December 2024 outage, our checks can\'t run. And changes outside Kubernetes, like the database change behind Cloudflare\'s November 2025 outage, aren\'t in our change history.','Here\'s where we miss, and why.','Saying "it handles everything".'],
+
+['m','How is this different from k8sgpt, HolmesGPT, Gemini Cloud Assist or Datadog?','Do you know the competition?','k8sgpt and HolmesGPT are open-source tools that explain problems in text. Gemini Cloud Assist and Datadog Bits AI are paid products that show possible causes with evidence. That shows the industry is moving our way. Our difference: every claim carries a label from a check you can rerun, it\'s change-aware by default, it rules out decoys, and our benchmark is open with the misses shown. Built for small teams.','Same direction as the big tools, but every claim is checkable, and we publish our score.','Saying "nobody does this". They do parts of it.'],
+['m','Who pays, and how?','Is there a business?','Free: the open-source tool and benchmark. Paid: a per-cluster team plan with history, Slack or PagerDuty alerts and single sign-on. Resold through Google Cloud partners like Niveus, alongside the cloud work they already do. We haven\'t tested pricing yet.','Free open-source core, paid team plan, sold through Google Cloud partners.','Giving a confident price you never tested.'],
+['m','You\'re new to Kubernetes. Why should we trust you to build this?','Do you know your weaknesses?','We are new, and we say so. We learned by breaking a real cluster ourselves; the F8 output is real. And we bring a design rule from ASHA Voice Copilot: the model drafts, fixed rules decide, before a person sees anything. TraceProof uses the same split.','We\'re new, we learned by breaking it ourselves, and we bring a proven design rule.','Pretending to be experts.'],
+
+['x','What if two things break at once?','Does your design assume one cause?','Each possible cause is checked on its own, so two can both come back Confirmed and both are shown. Say honestly whether you tested this case.','Each cause is checked separately, so two can both be confirmed.','Claiming you tested it if you didn\'t.'],
+['x','Would this work with 500 services instead of 12?','Does it scale?','The narrowing step is plain code that follows the failing requests, so Gemini still gets only a short summary whatever the size. The cost grows with the number of checks we run, not the number of services. We have only tested 12.','Gemini always gets a short summary, so it grows slowly. Tested on 12 so far.','Saying "yes, easily" with no evidence.'],
+['x','What if the failure is something you have no check for?','What happens outside your 12 faults?','General checks still run: error-log patterns, Kubernetes events, recent changes. Anything not proven stays Not checked. We\'d rather say "unknown" than guess, and each new failure type becomes a new check.','It says "not checked" instead of guessing.','Saying it covers every failure.'],
+['x','What would you build next, in Round 3?','Do you have a plan beyond the demo?','Run on Google Kubernetes Engine using Google Cloud Logging and Trace, send results to Slack, add network faults with Chaos Mesh, and keep snapshots of the cluster so we can still investigate when Kubernetes itself is down.','GKE, Slack, more fault types, and working even when Kubernetes is down.','A long wishlist with no order.'],
+['x','What did real engineers say when you showed them?','Did you talk to users?','Kaushik\'s calls: quote what they actually said, including the criticism. If you couldn\'t reach anyone yet, say so and say who you\'re talking to next.','Here\'s what they said, including what they didn\'t like.','Inventing feedback.']
+];
+
+/* ---------- picture: F8 ---------- */
+const F=document.getElementById('f8');
+const draw=()=>{
+ const W=F.clientWidth,H=F.clientHeight,ink=css('--ink'),mut=css('--mut'),card=css('--card'),br='#c8371e',am='#d99100';
+ const nw=Math.min(150,W*0.3),nh=46;
+ const N=[['customer',.5,.09,mut,'Customer'],['frontend',.5,.31,am,'frontend'],['checkout',.2,.55,ink,'checkout'],['cart',.5,.55,br,'cart'],['payment',.8,.55,ink,'payment'],['redis',.5,.85,ink,'redis-cart']];
+ const P={};N.forEach(n=>P[n[0]]=[Math.max(nw/2+8,Math.min(W-nw/2-8,n[1]*W)),n[2]*H]);
+ let s='';
+ const ln=(a,b,c,w,d)=>`<path d="M${P[a][0]} ${P[a][1]+nh/2}L${P[b][0]} ${P[b][1]-nh/2}" stroke="${c}" stroke-width="${w}" ${d?'stroke-dasharray="6 6"':''} fill="none"/>`;
+ s+=ln('customer','frontend',mut,2)+ln('frontend','checkout',mut,2)+ln('frontend','cart',br,3)+ln('frontend','payment',mut,2)+ln('cart','redis',br,3,1);
+ N.forEach(n=>{const [x,y]=P[n[0]];const isCause=n[0]==='cart';
+  s+=`<rect x="${x-nw/2}" y="${y-nh/2}" width="${nw}" height="${nh}" rx="9" fill="${card}" stroke="${n[3]}" stroke-width="${isCause?4:2}"/>`;
+  s+=`<text x="${x}" y="${y+(n[0]==='customer'?6:-2)}" text-anchor="middle" font-size="16" font-weight="800" fill="${ink}">${esc(n[4])}</text>`;
+  if(n[0]!=='customer')s+=`<text x="${x}" y="${y+16}" text-anchor="middle" font-size="13" fill="${mut}">Running ✓</text>`;});
+ const fr=P.frontend,ca=P.cart,re=P.redis;
+ if(W>=420){
+  s+=`<text x="${fr[0]+nw/2+10}" y="${fr[1]+5}" font-size="14" font-weight="700" fill="${am}">error 500</text>`;
+ }
+ s+=`<text x="${ca[0]+10}" y="${(ca[1]+re[1])/2+5}" font-size="14" font-weight="700" fill="${br}">dials redis-cartt ✗</text>`;
+ s+=`<text x="${W/2}" y="${H-10}" text-anchor="middle" font-size="13" fill="${mut}">Every box says Running. Only the red path is broken.</text>`;
+ F.innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${s}</svg>`;
+};
+const roF=new ResizeObserver(draw);roF.observe(F);
+
+/* ---------- words ---------- */
+const wl=document.getElementById('wl'),wq=document.getElementById('wq');
+const renderW=()=>{const q=wq.value.trim().toLowerCase();
+ const list=words.filter(w=>!q||w.join(' ').toLowerCase().includes(q));
+ wl.innerHTML=list.length?list.map(w=>`<div class="w"><b>${esc(w[0])}</b>${esc(w[1])}<i>${esc(w[2])}</i></div>`).join(''):`<div class="w">No word matches. Try a shorter search.</div>`;};
+wq.addEventListener('input',renderW);renderW();
+
+/* ---------- cards ---------- */
+let marks={};try{marks=JSON.parse(localStorage.getItem('tp-grill')||'{}')}catch(e){marks={}}
+const save=()=>{try{localStorage.setItem('tp-grill',JSON.stringify(marks))}catch(e){}};
+let round='all',show='all';const open=new Set();
+const rf=document.getElementById('rf'),sf=document.getElementById('sf'),deck=document.getElementById('deck');
+rf.innerHTML=[['all','All rounds'],...Object.entries(R)].map(([k,v])=>`<button class="chip" data-r="${k}" aria-pressed="${k==='all'}">${esc(v)}</button>`).join('');
+sf.innerHTML=[['all','Every card'],['todo','Not marked yet'],['shaky','Shaky only'],['got','Got it']].map(([k,v])=>`<button class="chip" data-s="${k}" aria-pressed="${k==='all'}">${esc(v)}</button>`).join('')+`<button class="chip" id="reset">Clear my marks</button>`;
+const prog=()=>{const g=Object.values(marks).filter(v=>v==='got').length,sh=Object.values(marks).filter(v=>v==='shaky').length,t=cards.length;
+ document.getElementById('pn').textContent=`${g} / ${t}`;
+ document.getElementById('pg').style.width=`${g/t*100}%`;document.getElementById('ps').style.width=`${sh/t*100}%`;
+ document.getElementById('pt').textContent=`cards marked Got it · ${sh} shaky · ${t-g-sh} not tried`;};
+const renderC=()=>{
+ const list=cards.map((c,i)=>({c,i})).filter(({c,i})=>(round==='all'||c[0]===round)&&(show==='all'||(show==='todo'?!marks[i]:marks[i]===show)));
+ deck.innerHTML=list.length?list.map(({c,i})=>{const m=marks[i]||'';return `<article class="c ${m} ${open.has(i)?'open':''}" data-i="${i}">
+<div class="hd"><span>Card ${i+1}</span><span>${esc(R[c[0]])}</span></div>
+<div class="q">${esc(c[1])}</div>
+<div class="why">Really asking: ${esc(c[2])}</div>
+<div class="ans"><p>${esc(c[3])}</p><div class="one">${esc(c[4])}</div><div class="trap">Avoid: ${esc(c[5])}</div></div>
+<div class="acts"><button class="btn" data-a="t">${open.has(i)?'Hide answer':'Show answer'}</button><button class="btn g" data-a="got" aria-pressed="${m==='got'}">Got it</button><button class="btn s" data-a="shaky" aria-pressed="${m==='shaky'}">Shaky</button></div>
+</article>`}).join(''):`<div class="empty">No cards here. ${show==='shaky'?'Nothing marked shaky yet.':'Try another filter.'}</div>`;
+ prog();};
+rf.addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;round=b.dataset.r;rf.querySelectorAll('[data-r]').forEach(x=>x.setAttribute('aria-pressed',x===b));renderC();});
+sf.addEventListener('click',e=>{if(e.target.id==='reset'){marks={};save();renderC();return;}const b=e.target.closest('[data-s]');if(!b)return;show=b.dataset.s;sf.querySelectorAll('[data-s]').forEach(x=>x.setAttribute('aria-pressed',x===b));renderC();});
+deck.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const i=+b.closest('.c').dataset.i;
+ if(b.dataset.a==='t'){open.has(i)?open.delete(i):open.add(i);}
+ else{marks[i]=marks[i]===b.dataset.a?undefined:b.dataset.a;if(!marks[i])delete marks[i];save();}
+ renderC();});
+renderC();
+}
+</script>
+</body>
+</html>
