@@ -21,3 +21,9 @@
 - *What if the AI is down?* The checks run in code and still name the cause.
 - *Is it safe?* Read-only account; writes only through Approve; dry run first; audit log.
 - *What is new?* Evidence-first RCA: the proof, not just an answer, plus a decoy test and a benchmark.
+
+## The four things that make it different
+1. **Guard** (`backend/guard.py`, `scripts/gk`): the same read-only evidence judges a change *before* it is applied. `./scripts/gk set env deploy/cartservice REDIS_ADDR=redis-cartt:6379` says BLOCKED and applies nothing.
+2. **Proven by the fix**: after Approve, if the errors stop the cause is labelled PROVEN (cause and effect, not just correlation). If they continue it says NOT PROVEN.
+3. **Judge mode**: "Surprise me" breaks the shop with a random fault nobody announced; after the verdict a REVEAL card says whether TraceProof was right. A stopwatch lets a human race it.
+4. **It refuses to guess**: on shops where nothing is broken (3 cases) it gave 0 false alarms; the Scoreboard shows this.

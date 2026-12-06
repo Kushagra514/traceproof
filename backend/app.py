@@ -21,6 +21,12 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from sse_starlette.sse import EventSourceResponse
 
+import random
+import shlex
+
+import yaml
+
+import guard as guard_mod
 import postmortem
 import remediate
 import store
@@ -37,6 +43,10 @@ DEMO = os.environ.get("DEMO_MODE") == "1"
 app = FastAPI(title="TraceProof")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 RUN: dict[str, dict] = {}  # id -> {events:[], done:bool, fixes:{id: fix}, mode, src}
+LAST_INJECT: dict = {}     # {"fault": "F07", "at": epoch}  set by /inject; revealed after the verdict (judge mode)
+TRUTH = {**yaml.safe_load((ROOT / "faults" / "faults.yaml").read_text()), **yaml.safe_load((ROOT / "faults" / "variants.yaml").read_text())}
+# Faults a judge can be given at random: visible, one-step (not the two-stage decoys, not the ones that break nothing).
+RANDOM_POOL = [f for f, t in TRUTH.items() if f not in ("F12", "V10") and not t.get("no_effect")]
 
 
 class Req(BaseModel):
@@ -85,6 +95,12 @@ def _work(run_id: str, req: Req):
                 else:
                     d = {"cmd": " ".join(["kubectl"] + fix["args"]), "dry_run": "(fixture mode: not sent to a cluster)", "ok": True}
                 _emit(run_id, {"type": "fix_proposed", "ts": _hhmmss(), "id": "f1", "title": fix["title"], "cmd": d["cmd"], "dry_run": d["dry_run"], "dry_run_ok": d["ok"]})
+        r["cause_service"] = cause["service"] if cause else None
+        if req.mode == "live" and LAST_INJECT and time.time() - LAST_INJECT["at"] < 3600:  # judge mode: reveal what was injected
+            t = TRUTH.get(LAST_INJECT["fault"], {})
+            named = cause["service"] if cause else None
+            _emit(run_id, {"type": "reveal", "ts": _hhmmss(), "fault": LAST_INJECT["fault"], "expected": t.get("service"), "named": named, "match": named == t.get("service")})
+            LAST_INJECT.clear()
         store.record_end(run_id, cause["cause"] if cause else None, time.time() - t0)
     except Exception as ex:
         _emit(run_id, {"type": "stage", "ts": _hhmmss(), "name": "error", "text": f"{type(ex).__name__}: {ex}"})
@@ -144,12 +160,20 @@ def approve(run_id: str, d: Decision):
 def _after_fix(run_id: str):
     """Re-read the cluster (last 30 s of logs) every 10 s until nothing is red, max ~90 s; the map turns green."""
     k = Kube(kubeconfig=READER)
+    svc = RUN[run_id].get("cause_service")
+    healthy = False
     for _ in range(9):
         time.sleep(10)
         t = topology(narrow(k, since="30s"), None, _hhmmss())
         _emit(run_id, t)
         if all(n["state"] == "ok" for n in t["nodes"]):
+            healthy = True
             break
+    # "Proven by the fix": the cause is only called proven if undoing it made the errors stop.
+    _emit(run_id, {"type": "proof_of_fix", "ts": _hhmmss(), "proven": healthy, "service": svc,
+                   "text": (f"Errors stopped after the fix to {svc}: the cause is proven, not just correlated." if healthy
+                            else f"Errors are still present after the fix to {svc}: this was not the whole cause. Investigate again.")})
+    remediate.audit("proof_of_fix", service=svc, proven=healthy)
     RUN[run_id]["done"] = True
 
 
@@ -195,15 +219,60 @@ def _demo_only():
         raise HTTPException(403, "set DEMO_MODE=1 to inject faults")
 
 
-@app.post("/inject/{fault}")
-def inject(fault: str):
-    _demo_only()
+def _run_fault(fault: str) -> dict:
+    if "/" in fault or fault not in TRUTH and fault != "F12":
+        raise HTTPException(404)
     f = ROOT / "faults" / f"{fault}.sh"
-    if not f.exists() or "/" in fault:
+    if not f.exists():
+        f = ROOT / "faults" / "variants" / f"{fault}.sh"
+    if not f.exists():
         raise HTTPException(404)
     p = subprocess.run([str(f)], capture_output=True, text=True, timeout=60)
     remediate.audit("inject", fault=fault, rc=p.returncode)
+    LAST_INJECT.clear()
+    LAST_INJECT.update({"fault": fault, "at": time.time()})
     return {"ok": p.returncode == 0, "output": p.stdout + p.stderr}
+
+
+@app.post("/inject/random")
+def inject_random():
+    """Judge mode: break the shop in a way nobody (including the presenter) is told. Revealed after the verdict."""
+    _demo_only()
+    fault = random.choice(RANDOM_POOL)
+    r = _run_fault(fault)
+    return {"ok": r["ok"], "hidden": True, "wait_seconds": 45}
+
+
+@app.post("/inject/{fault}")
+def inject(fault: str):
+    _demo_only()
+    return _run_fault(fault)
+
+
+@app.get("/faults")
+def faults():
+    """What can be injected by name (no hints about the cause)."""
+    return {"pool": len(RANDOM_POOL), "named": sorted(TRUTH)}
+
+
+class GuardReq(BaseModel):
+    command: str
+    mode: str = "live"   # live | fixture
+
+
+@app.post("/guard")
+def guard_check(req: GuardReq):
+    """Judge a kubectl change BEFORE it is applied. Read-only: it never applies anything."""
+    if len(req.command) > 500:
+        raise HTTPException(400, "command too long")
+    try:
+        argv = shlex.split(req.command)
+    except ValueError:
+        raise HTTPException(400, "could not read the command")
+    src = Replay(load(str(ROOT / "fixtures" / "healthy.json.gz"))) if req.mode == "fixture" else Kube(kubeconfig=READER)
+    res = guard_mod.guard(src, argv)
+    remediate.audit("guard", command=req.command, verdict=res["verdict"])
+    return res
 
 
 @app.post("/reset")

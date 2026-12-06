@@ -1,5 +1,5 @@
 {
- "at": "2026-12-06T18:35:26+00:00",
+ "at": "2026-12-06T18:51:08+00:00",
  "model": "gemini-3.5-flash-lite",
  "unapproved_changes": 0,
  "note": "Replay on saved faults; seconds exclude kubectl latency. unapproved_changes is 0 by construction: the bench never calls remediate.",
@@ -16,7 +16,7 @@
    "avg_tokens": 2167,
    "avg_usd": 0.00133,
    "avg_inr": null,
-   "avg_seconds_compute": 0.55,
+   "avg_seconds_compute": 0.02,
    "claims": 25,
    "claims_with_citation": 25,
    "decoy_fooled": false
@@ -75,7 +75,7 @@
     "cartservice"
    ],
    "check": "crash_loop",
-   "seconds": 0.02,
+   "seconds": 0.03,
    "tokens_in": 948,
    "tokens_out": 107,
    "claims": 1,
@@ -218,7 +218,7 @@
     "currencyservice"
    ],
    "check": "resource_limits",
-   "seconds": 1.4,
+   "seconds": 0.05,
    "tokens_in": 4230,
    "tokens_out": 814,
    "claims": 2,
@@ -357,7 +357,7 @@
     "shippingservice"
    ],
    "check": "no_endpoints",
-   "seconds": 1.5,
+   "seconds": 0.04,
    "tokens_in": 2794,
    "tokens_out": 284,
    "claims": 3,
@@ -644,7 +644,7 @@
     "recommendationservice"
    ],
    "check": "env_diff",
-   "seconds": 1.45,
+   "seconds": 0.05,
    "tokens_in": 2801,
    "tokens_out": 382,
    "claims": 3,
@@ -782,7 +782,7 @@
     "currencyservice"
    ],
    "check": "rollout_stuck",
-   "seconds": 2.1,
+   "seconds": 0.05,
    "tokens_in": 2652,
    "tokens_out": 303,
    "claims": 3,
@@ -870,7 +870,7 @@
     "cartservice"
    ],
    "check": "env_diff",
-   "seconds": 0.04,
+   "seconds": 0.05,
    "tokens_in": 0,
    "tokens_out": 0,
    "claims": 1,
@@ -1010,6 +1010,27 @@
     "correct": true,
     "no_effect": false,
     "decoy_fooled": false
+   }
+  ]
+ },
+ "quiet": {
+  "cases": 3,
+  "false_alarms": 0,
+  "rows": [
+   {
+    "case": "healthy",
+    "named": null,
+    "false_alarm": false
+   },
+   {
+    "case": "V02",
+    "named": null,
+    "false_alarm": false
+   },
+   {
+    "case": "V09",
+    "named": null,
+    "false_alarm": false
    }
   ]
  }

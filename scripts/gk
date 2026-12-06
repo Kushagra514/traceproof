@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Guarded kubectl: asks TraceProof Guard first; runs the real kubectl only if the change is not blocked.
+#   ./scripts/gk set env deploy/cartservice REDIS_ADDR=redis-cartt:6379   -> BLOCKED, nothing applied
+set -uo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$ROOT/backend" && "$ROOT/.venv/bin/python" -W ignore -m guard kubectl "$@"
+rc=$?
+if [ $rc -eq 2 ]; then echo "BLOCKED by TraceProof Guard. Nothing was applied."; exit 2; fi
+echo "Guard says OK, applying..."
+exec kubectl "$@"

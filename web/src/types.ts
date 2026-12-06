@@ -9,7 +9,7 @@ export type View = {
   nodes: Node[]; edges: Edge[]
   hyps: Hyp[]
   changes: Ev[]; k8s: Ev[]; alerts: Ev[]; stages: Ev[]
-  verdict?: Ev; fix?: Ev; decision?: Ev; usage?: Ev
+  verdict?: Ev; fix?: Ev; decision?: Ev; usage?: Ev; proof?: Ev; reveal?: Ev
   redacted: number
 }
 
@@ -28,6 +28,8 @@ export function reduce(events: Ev[]): View {
       case 'fix_proposed': v.fix = e; break
       case 'fix_decision': v.decision = e; break
       case 'usage': v.usage = e; break
+      case 'proof_of_fix': v.proof = e; break
+      case 'reveal': v.reveal = e; break
     }
   }
   return v

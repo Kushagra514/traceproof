@@ -7,6 +7,8 @@ import Verdict from './components/Verdict'
 import Timeline from './components/Timeline'
 import Scoreboard from './components/Scoreboard'
 import Postmortem from './components/Postmortem'
+import Guard from './components/Guard'
+import JudgePanel from './components/JudgePanel'
 
 export default function App() {
   const run = useRun()
@@ -16,7 +18,7 @@ export default function App() {
   const [ai, setAi] = useState(true)
   const [names, setNames] = useState<string[]>(['F08'])
   const [clock, setClock] = useState(0)
-  const [tab, setTab] = useState<'room' | 'score' | 'post'>('room')
+  const [tab, setTab] = useState<'room' | 'guard' | 'score' | 'post'>('room')
   useEffect(() => { fetch(`${API}/fixtures`).then(r => r.json()).then(n => n.length && mode === 'fixture' && setNames(n)).catch(() => {}) }, [mode])
   useEffect(() => { if (run.status !== 'running' || !run.t0) return; const i = setInterval(() => setClock(Date.now() - run.t0!), 200); return () => clearInterval(i) }, [run.status, run.t0])
   const cause = v.hyps.find(h => h.id === v.verdict?.cause)
@@ -27,7 +29,7 @@ export default function App() {
       <header className="flex items-center gap-3">
         <div className="text-xl font-extrabold tracking-tight">Trace<span className="text-bad">Proof</span></div>
         <nav className="ml-4 flex gap-1 text-sm">
-          {([['room', 'Incident Room'], ['score', 'Scoreboard'], ['post', 'Postmortem']] as const).map(([k, l]) => <button key={k} onClick={() => setTab(k)} className={`rounded-lg px-3 py-1.5 ${tab === k ? 'bg-panel text-ink' : 'text-mute hover:text-ink'}`}>{l}</button>)}
+          {([['room', 'Incident Room'], ['guard', 'Guard'], ['score', 'Scoreboard'], ['post', 'Postmortem']] as const).map(([k, l]) => <button key={k} onClick={() => setTab(k)} className={`rounded-lg px-3 py-1.5 ${tab === k ? 'bg-panel text-ink' : 'text-mute hover:text-ink'}`}>{l}</button>)}
         </nav>
         <div className="flex-1" />
         <select className={sel} value={mode} onChange={e => { setMode(e.target.value); setName(e.target.value === 'live' ? 'live' : e.target.value === 'replay' ? 'F08' : names[0]) }}>
@@ -41,13 +43,16 @@ export default function App() {
           <div>{v.usage ? `${v.usage.tokens_in + v.usage.tokens_out} tokens` : '— tokens'} · {v.redacted} redacted</div>
         </div>
       </header>
-      {tab === 'score' ? <main className="min-h-0 overflow-y-auto"><Scoreboard /></main> : tab === 'post' ? <main className="min-h-0 overflow-y-auto"><Postmortem runId={run.runId} ready={!!v.verdict} /></main> :
+      {tab === 'guard' ? <main className="min-h-0 overflow-y-auto"><Guard /></main> : tab === 'score' ? <main className="min-h-0 overflow-y-auto"><Scoreboard /></main> : tab === 'post' ? <main className="min-h-0 overflow-y-auto"><Postmortem runId={run.runId} ready={!!v.verdict} /></main> :
       <main className="grid min-h-0 grid-cols-[1.25fr_1fr] gap-4">
         <section className="grid min-h-0 grid-rows-[1fr_230px] gap-3">
           <div className="min-h-0 overflow-hidden rounded-2xl border border-line bg-panel"><ServiceMap nodes={v.nodes} edges={v.edges} /></div>
           <Timeline changes={v.changes} k8s={v.k8s} alerts={v.alerts} />
         </section>
         <section className="min-h-0 space-y-3 overflow-y-auto pr-1">
+          <JudgePanel busy={run.status === 'running'} traceproofSecs={run.tCause != null ? run.tCause / 1000 : null} onInvestigate={() => { setMode('live'); setName('live'); run.start('live', 'live', ai) }} />
+          {v.reveal && <div className={`rounded-xl border-2 px-4 py-3 text-sm ${v.reveal.match ? 'border-ok bg-ok/10' : 'border-bad bg-bad/10'}`}><b>{v.reveal.match ? '✔ REVEAL: correct.' : '✖ REVEAL: missed.'}</b> The injected fault was <span className="mono">{v.reveal.fault}</span> on <b>{v.reveal.expected}</b>; TraceProof named <b>{v.reveal.named ?? 'nothing'}</b>.</div>}
+          {v.proof && <div className={`rounded-xl border-2 px-4 py-3 text-sm ${v.proof.proven ? 'border-ok bg-ok/10 text-ok' : 'border-warn bg-warn/10 text-warn'}`}><b>{v.proof.proven ? '✔ PROVEN BY THE FIX' : '⚠ NOT PROVEN'}</b> · {v.proof.text}</div>}
           {v.alerts[0] && <div className="rounded-xl border border-bad/50 bg-bad/10 px-4 py-2 text-sm"><b className="text-bad">ALERT</b> · {v.alerts[0].title} <span className="mono text-mute">({v.alerts[0].service})</span></div>}
           <Verdict verdict={v.verdict} cause={cause} fix={v.fix} decision={v.decision} onDecide={run.approve} />
           <div className="text-[11px] font-bold tracking-widest text-mute">HYPOTHESES · Gemini proposes, code decides</div>

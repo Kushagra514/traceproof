@@ -84,6 +84,20 @@ def unseen():
     return {"faults": len(rows), "correct": sum(r["correct"] for r in rows), "rows": rows}
 
 
+def quiet():
+    """False-alarm test: shops where nothing is wrong (healthy, and two 'faults' that broke nothing).
+    A good investigator must say 'no cause'. B2 (error-rate rule) is shown for comparison."""
+    V = yaml.safe_load((ROOT / "faults" / "variants.yaml").read_text())
+    ids = ["healthy"] + sorted(v for v, t in V.items() if t.get("no_effect"))
+    rows = []
+    for fid in ids:
+        if not (ROOT / "fixtures" / f"{fid}.json.gz").exists():
+            continue
+        c = diagnose(fixture(fid))["cause"]
+        rows.append({"case": fid, "named": c.service if c else None, "false_alarm": c is not None})
+    return {"cases": len(rows), "false_alarms": sum(r["false_alarm"] for r in rows), "rows": rows}
+
+
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     ai = "--no-ai" not in sys.argv
@@ -123,7 +137,7 @@ def main():
     out = {"at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "model": __import__("llm").MODEL, "unapproved_changes": 0,
            "note": "Replay on saved faults; seconds exclude kubectl latency. unapproved_changes is 0 by construction: the bench never calls remediate.",
            "pricing_source": PRICING["source"], "human_baseline": json.loads(human.read_text()) if human.exists() else None,
-           "summary": summary, "rows": rows, "unseen": unseen()}
+           "summary": summary, "rows": rows, "unseen": unseen(), "quiet": quiet()}
     d = ROOT / "bench" / "results"
     d.mkdir(exist_ok=True)
     (d / f"{datetime.now().strftime('%Y%m%d-%H%M%S')}.json").write_text(json.dumps(out, indent=1))

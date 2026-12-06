@@ -65,3 +65,18 @@ def test_api_fixture_run_streams_and_approve_cannot_run_arbitrary_commands():
 def test_inject_is_disabled_without_demo_mode():
     import app
     assert TestClient(app.app).post("/inject/F08").status_code == 403
+
+
+def test_guard_endpoint_blocks_a_bad_change_in_fixture_mode():
+    import app
+    c = TestClient(app.app)
+    r = c.post("/guard", json={"command": "kubectl set env deploy/cartservice REDIS_ADDR=redis-cartt:6379", "mode": "fixture"})
+    assert r.status_code == 200 and r.json()["verdict"] == "block" and r.json()["evidence"]
+    assert c.post("/guard", json={"command": "x" * 600, "mode": "fixture"}).status_code == 400
+
+
+def test_random_fault_pool_is_fair_and_injection_needs_demo_mode():
+    import app
+    assert "F12" not in app.RANDOM_POOL and "V10" not in app.RANDOM_POOL and "V02" not in app.RANDOM_POOL and "V09" not in app.RANDOM_POOL
+    assert len(app.RANDOM_POOL) >= 15
+    assert TestClient(app.app).post("/inject/random").status_code == 403

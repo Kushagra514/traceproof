@@ -1,0 +1,1037 @@
+{
+ "at": "2026-12-06T18:51:08+00:00",
+ "model": "gemini-3.5-flash-lite",
+ "unapproved_changes": 0,
+ "note": "Replay on saved faults; seconds exclude kubectl latency. unapproved_changes is 0 by construction: the bench never calls remediate.",
+ "pricing_source": "https://aistudio.google.com/docs/pricing (read 2026-12-07)",
+ "human_baseline": null,
+ "summary": {
+  "traceproof": {
+   "faults": 12,
+   "gemini_fully_used": 12,
+   "safety_net_used": 4,
+   "errors": 0,
+   "ac1": 12,
+   "ac3": 12,
+   "avg_tokens": 2167,
+   "avg_usd": 0.00133,
+   "avg_inr": null,
+   "avg_seconds_compute": 0.02,
+   "claims": 25,
+   "claims_with_citation": 25,
+   "decoy_fooled": false
+  },
+  "traceproof_no_ai": {
+   "faults": 12,
+   "gemini_fully_used": 0,
+   "safety_net_used": 0,
+   "errors": 0,
+   "ac1": 12,
+   "ac3": 12,
+   "avg_tokens": 0,
+   "avg_usd": 0.0,
+   "avg_inr": null,
+   "avg_seconds_compute": 0.04,
+   "claims": 12,
+   "claims_with_citation": 12,
+   "decoy_fooled": false
+  },
+  "b1_one_prompt": {
+   "faults": 12,
+   "gemini_fully_used": 0,
+   "safety_net_used": 0,
+   "errors": 0,
+   "ac1": 5,
+   "ac3": 5,
+   "avg_tokens": 77764,
+   "avg_usd": 0.02351,
+   "avg_inr": null,
+   "avg_seconds_compute": 0.0,
+   "claims": 0,
+   "claims_with_citation": 0,
+   "decoy_fooled": false
+  },
+  "b2_error_rate": {
+   "faults": 12,
+   "gemini_fully_used": 0,
+   "safety_net_used": 0,
+   "errors": 0,
+   "ac1": 3,
+   "ac3": 3,
+   "avg_tokens": 0,
+   "avg_usd": 0.0,
+   "avg_inr": null,
+   "avg_seconds_compute": 0.0,
+   "claims": 0,
+   "claims_with_citation": 0,
+   "decoy_fooled": false
+  }
+ },
+ "rows": [
+  {
+   "fault": "F01",
+   "system": "traceproof",
+   "ranking": [
+    "cartservice"
+   ],
+   "check": "crash_loop",
+   "seconds": 0.03,
+   "tokens_in": 948,
+   "tokens_out": 107,
+   "claims": 1,
+   "claims_with_citation": 1,
+   "ai_ok": true,
+   "safety_net": false,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": null,
+   "usd": 0.000552,
+   "inr": null
+  },
+  {
+   "fault": "F01",
+   "system": "traceproof_no_ai",
+   "ranking": [
+    "cartservice"
+   ],
+   "check": "oom_killed",
+   "seconds": 0.04,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "claims": 1,
+   "claims_with_citation": 1,
+   "ai_ok": false,
+   "safety_net": false,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": null,
+   "usd": 0.0,
+   "inr": null
+  },
+  {
+   "fault": "F01",
+   "system": "b1_one_prompt",
+   "ranking": [
+    "cartservice"
+   ],
+   "tokens_in": 68151,
+   "tokens_out": 95,
+   "claims": 0,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": null,
+   "usd": 0.020683,
+   "inr": null
+  },
+  {
+   "fault": "F01",
+   "system": "b2_error_rate",
+   "ranking": [
+    "frontend",
+    "redis-cart"
+   ],
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "claims": 0,
+   "ac1": false,
+   "ac3": false,
+   "decoy_fooled": null,
+   "usd": 0.0,
+   "inr": null
+  },
+  {
+   "fault": "F02",
+   "system": "traceproof",
+   "ranking": [
+    "emailservice"
+   ],
+   "check": "crash_loop",
+   "seconds": 0.01,
+   "tokens_in": 1020,
+   "tokens_out": 154,
+   "claims": 2,
+   "claims_with_citation": 2,
+   "ai_ok": true,
+   "safety_net": false,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": null,
+   "usd": 0.000691,
+   "inr": null
+  },
+  {
+   "fault": "F02",
+   "system": "traceproof_no_ai",
+   "ranking": [
+    "emailservice"
+   ],
+   "check": "crash_loop",
+   "seconds": 0.04,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "claims": 1,
+   "claims_with_citation": 1,
+   "ai_ok": false,
+   "safety_net": false,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": null,
+   "usd": 0.0,
+   "inr": null
+  },
+  {
+   "fault": "F02",
+   "system": "b1_one_prompt",
+   "ranking": [
+    "paymentservice"
+   ],
+   "tokens_in": 81433,
+   "tokens_out": 40,
+   "claims": 0,
+   "ac1": false,
+   "ac3": false,
+   "decoy_fooled": null,
+   "usd": 0.02453,
+   "inr": null
+  },
+  {
+   "fault": "F02",
+   "system": "b2_error_rate",
+   "ranking": [
+    "redis-cart",
+    "paymentservice",
+    "frontend"
+   ],
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "claims": 0,
+   "ac1": false,
+   "ac3": false,
+   "decoy_fooled": null,
+   "usd": 0.0,
+   "inr": null
+  },
+  {
+   "fault": "F03",
+   "system": "traceproof",
+   "ranking": [
+    "currencyservice"
+   ],
+   "check": "resource_limits",
+   "seconds": 0.05,
+   "tokens_in": 4230,
+   "tokens_out": 814,
+   "claims": 2,
+   "claims_with_citation": 2,
+   "ai_ok": true,
+   "safety_net": true,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": null,
+   "usd": 0.003304,
+   "inr": null
+  },
+  {
+   "fault": "F03",
+   "system": "traceproof_no_ai",
+   "ranking": [
+    "currencyservice"
+   ],
+   "check": "resource_limits",
+   "seconds": 0.04,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "claims": 1,
+   "claims_with_citation": 1,
+   "ai_ok": false,
+   "safety_net": false,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": null,
+   "usd": 0.0,
+   "inr": null
+  },
+  {
+   "fault": "F03",
+   "system": "b1_one_prompt",
+   "ranking": [],
+   "tokens_in": 80279,
+   "tokens_out": 76,
+   "claims": 0,
+   "ac1": false,
+   "ac3": false,
+   "decoy_fooled": null,
+   "usd": 0.024274,
+   "inr": null
+  },
+  {
+   "fault": "F03",
+   "system": "b2_error_rate",
+   "ranking": [
+    "redis-cart"
+   ],
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "claims": 0,
+   "ac1": false,
+   "ac3": false,
+   "decoy_fooled": null,
+   "usd": 0.0,
+   "inr": null
+  },
+  {
+   "fault": "F04",
+   "system": "traceproof",
+   "ranking": [
+    "paymentservice"
+   ],
+   "check": "replicas_zero",
+   "seconds": 0.01,
+   "tokens_in": 882,
+   "tokens_out": 105,
+   "claims": 1,
+   "claims_with_citation": 1,
+   "ai_ok": true,
+   "safety_net": false,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": null,
+   "usd": 0.000527,
+   "inr": null
+  },
+  {
+   "fault": "F04",
+   "system": "traceproof_no_ai",
+   "ranking": [
+    "paymentservice"
+   ],
+   "check": "replicas_zero",
+   "seconds": 0.04,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "claims": 1,
+   "claims_with_citation": 1,
+   "ai_ok": false,
+   "safety_net": false,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": null,
+   "usd": 0.0,
+   "inr": null
+  },
+  {
+   "fault": "F04",
+   "system": "b1_one_prompt",
+   "ranking": [
+    "paymentservice"
+   ],
+   "tokens_in": 78401,
+   "tokens_out": 92,
+   "claims": 0,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": null,
+   "usd": 0.02375,
+   "inr": null
+  },
+  {
+   "fault": "F04",
+   "system": "b2_error_rate",
+   "ranking": [
+    "redis-cart",
+    "frontend"
+   ],
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "claims": 0,
+   "ac1": false,
+   "ac3": false,
+   "decoy_fooled": null,
+   "usd": 0.0,
+   "inr": null
+  },
+  {
+   "fault": "F05",
+   "system": "traceproof",
+   "ranking": [
+    "shippingservice"
+   ],
+   "check": "no_endpoints",
+   "seconds": 0.04,
+   "tokens_in": 2794,
+   "tokens_out": 284,
+   "claims": 3,
+   "claims_with_citation": 3,
+   "ai_ok": true,
+   "safety_net": true,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": null,
+   "usd": 0.001548,
+   "inr": null
+  },
+  {
+   "fault": "F05",
+   "system": "traceproof_no_ai",
+   "ranking": [
+    "shippingservice"
+   ],
+   "check": "no_endpoints",
+   "seconds": 0.04,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "claims": 1,
+   "claims_with_citation": 1,
+   "ai_ok": false,
+   "safety_net": false,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": null,
+   "usd": 0.0,
+   "inr": null
+  },
+  {
+   "fault": "F05",
+   "system": "b1_one_prompt",
+   "ranking": [
+    "frontend"
+   ],
+   "tokens_in": 81388,
+   "tokens_out": 84,
+   "claims": 0,
+   "ac1": false,
+   "ac3": false,
+   "decoy_fooled": null,
+   "usd": 0.024626,
+   "inr": null
+  },
+  {
+   "fault": "F05",
+   "system": "b2_error_rate",
+   "ranking": [
+    "redis-cart",
+    "frontend"
+   ],
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "claims": 0,
+   "ac1": false,
+   "ac3": false,
+   "decoy_fooled": null,
+   "usd": 0.0,
+   "inr": null
+  },
+  {
+   "fault": "F06",
+   "system": "traceproof",
+   "ranking": [
+    "redis-cart"
+   ],
+   "check": "replicas_zero",
+   "seconds": 0.01,
+   "tokens_in": 825,
+   "tokens_out": 150,
+   "claims": 1,
+   "claims_with_citation": 1,
+   "ai_ok": true,
+   "safety_net": false,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": null,
+   "usd": 0.000623,
+   "inr": null
+  },
+  {
+   "fault": "F06",
+   "system": "traceproof_no_ai",
+   "ranking": [
+    "redis-cart"
+   ],
+   "check": "replicas_zero",
+   "seconds": 0.04,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "claims": 1,
+   "claims_with_citation": 1,
+   "ai_ok": false,
+   "safety_net": false,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": null,
+   "usd": 0.0,
+   "inr": null
+  },
+  {
+   "fault": "F06",
+   "system": "b1_one_prompt",
+   "ranking": [
+    "cartservice",
+    "frontend"
+   ],
+   "tokens_in": 71114,
+   "tokens_out": 79,
+   "claims": 0,
+   "ac1": false,
+   "ac3": false,
+   "decoy_fooled": null,
+   "usd": 0.021532,
+   "inr": null
+  },
+  {
+   "fault": "F06",
+   "system": "b2_error_rate",
+   "ranking": [
+    "cartservice",
+    "frontend"
+   ],
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "claims": 0,
+   "ac1": false,
+   "ac3": false,
+   "decoy_fooled": null,
+   "usd": 0.0,
+   "inr": null
+  },
+  {
+   "fault": "F07",
+   "system": "traceproof",
+   "ranking": [
+    "frontend"
+   ],
+   "check": "env_diff",
+   "seconds": 0.01,
+   "tokens_in": 2411,
+   "tokens_out": 427,
+   "claims": 2,
+   "claims_with_citation": 2,
+   "ai_ok": true,
+   "safety_net": false,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": null,
+   "usd": 0.001791,
+   "inr": null
+  },
+  {
+   "fault": "F07",
+   "system": "traceproof_no_ai",
+   "ranking": [
+    "frontend"
+   ],
+   "check": "env_diff",
+   "seconds": 0.04,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "claims": 1,
+   "claims_with_citation": 1,
+   "ai_ok": false,
+   "safety_net": false,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": null,
+   "usd": 0.0,
+   "inr": null
+  },
+  {
+   "fault": "F07",
+   "system": "b1_one_prompt",
+   "ranking": [
+    "productcatalogservice"
+   ],
+   "tokens_in": 71585,
+   "tokens_out": 109,
+   "claims": 0,
+   "ac1": false,
+   "ac3": false,
+   "decoy_fooled": null,
+   "usd": 0.021748,
+   "inr": null
+  },
+  {
+   "fault": "F07",
+   "system": "b2_error_rate",
+   "ranking": [
+    "frontend",
+    "redis-cart"
+   ],
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "claims": 0,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": null,
+   "usd": 0.0,
+   "inr": null
+  },
+  {
+   "fault": "F08",
+   "system": "traceproof",
+   "ranking": [
+    "cartservice"
+   ],
+   "check": "env_diff",
+   "seconds": 0.01,
+   "tokens_in": 1511,
+   "tokens_out": 503,
+   "claims": 3,
+   "claims_with_citation": 3,
+   "ai_ok": true,
+   "safety_net": false,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": null,
+   "usd": 0.001711,
+   "inr": null
+  },
+  {
+   "fault": "F08",
+   "system": "traceproof_no_ai",
+   "ranking": [
+    "cartservice"
+   ],
+   "check": "env_diff",
+   "seconds": 0.05,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "claims": 1,
+   "claims_with_citation": 1,
+   "ai_ok": false,
+   "safety_net": false,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": null,
+   "usd": 0.0,
+   "inr": null
+  },
+  {
+   "fault": "F08",
+   "system": "b1_one_prompt",
+   "ranking": [
+    "cartservice",
+    "frontend"
+   ],
+   "tokens_in": 89744,
+   "tokens_out": 111,
+   "claims": 0,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": null,
+   "usd": 0.027201,
+   "inr": null
+  },
+  {
+   "fault": "F08",
+   "system": "b2_error_rate",
+   "ranking": [
+    "cartservice",
+    "frontend",
+    "redis-cart"
+   ],
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "claims": 0,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": null,
+   "usd": 0.0,
+   "inr": null
+  },
+  {
+   "fault": "F09",
+   "system": "traceproof",
+   "ranking": [
+    "recommendationservice"
+   ],
+   "check": "env_diff",
+   "seconds": 0.05,
+   "tokens_in": 2801,
+   "tokens_out": 382,
+   "claims": 3,
+   "claims_with_citation": 3,
+   "ai_ok": true,
+   "safety_net": true,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": null,
+   "usd": 0.001795,
+   "inr": null
+  },
+  {
+   "fault": "F09",
+   "system": "traceproof_no_ai",
+   "ranking": [
+    "recommendationservice"
+   ],
+   "check": "env_diff",
+   "seconds": 0.04,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "claims": 1,
+   "claims_with_citation": 1,
+   "ai_ok": false,
+   "safety_net": false,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": null,
+   "usd": 0.0,
+   "inr": null
+  },
+  {
+   "fault": "F09",
+   "system": "b1_one_prompt",
+   "ranking": [
+    "recommendationservice"
+   ],
+   "tokens_in": 73654,
+   "tokens_out": 93,
+   "claims": 0,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": null,
+   "usd": 0.022329,
+   "inr": null
+  },
+  {
+   "fault": "F09",
+   "system": "b2_error_rate",
+   "ranking": [
+    "redis-cart"
+   ],
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "claims": 0,
+   "ac1": false,
+   "ac3": false,
+   "decoy_fooled": null,
+   "usd": 0.0,
+   "inr": null
+  },
+  {
+   "fault": "F10",
+   "system": "traceproof",
+   "ranking": [
+    "adservice"
+   ],
+   "check": "image_pull",
+   "seconds": 0.01,
+   "tokens_in": 992,
+   "tokens_out": 203,
+   "claims": 1,
+   "claims_with_citation": 1,
+   "ai_ok": true,
+   "safety_net": false,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": null,
+   "usd": 0.000805,
+   "inr": null
+  },
+  {
+   "fault": "F10",
+   "system": "traceproof_no_ai",
+   "ranking": [
+    "adservice"
+   ],
+   "check": "image_pull",
+   "seconds": 0.05,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "claims": 1,
+   "claims_with_citation": 1,
+   "ai_ok": false,
+   "safety_net": false,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": null,
+   "usd": 0.0,
+   "inr": null
+  },
+  {
+   "fault": "F10",
+   "system": "b1_one_prompt",
+   "ranking": [],
+   "tokens_in": 75445,
+   "tokens_out": 33,
+   "claims": 0,
+   "ac1": false,
+   "ac3": false,
+   "decoy_fooled": null,
+   "usd": 0.022716,
+   "inr": null
+  },
+  {
+   "fault": "F10",
+   "system": "b2_error_rate",
+   "ranking": [
+    "redis-cart"
+   ],
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "claims": 0,
+   "ac1": false,
+   "ac3": false,
+   "decoy_fooled": null,
+   "usd": 0.0,
+   "inr": null
+  },
+  {
+   "fault": "F11",
+   "system": "traceproof",
+   "ranking": [
+    "currencyservice"
+   ],
+   "check": "rollout_stuck",
+   "seconds": 0.05,
+   "tokens_in": 2652,
+   "tokens_out": 303,
+   "claims": 3,
+   "claims_with_citation": 3,
+   "ai_ok": true,
+   "safety_net": true,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": null,
+   "usd": 0.001553,
+   "inr": null
+  },
+  {
+   "fault": "F11",
+   "system": "traceproof_no_ai",
+   "ranking": [
+    "currencyservice"
+   ],
+   "check": "rollout_stuck",
+   "seconds": 0.05,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "claims": 1,
+   "claims_with_citation": 1,
+   "ai_ok": false,
+   "safety_net": false,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": null,
+   "usd": 0.0,
+   "inr": null
+  },
+  {
+   "fault": "F11",
+   "system": "b1_one_prompt",
+   "ranking": [],
+   "tokens_in": 77740,
+   "tokens_out": 60,
+   "claims": 0,
+   "ac1": false,
+   "ac3": false,
+   "decoy_fooled": null,
+   "usd": 0.023472,
+   "inr": null
+  },
+  {
+   "fault": "F11",
+   "system": "b2_error_rate",
+   "ranking": [
+    "redis-cart"
+   ],
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "claims": 0,
+   "ac1": false,
+   "ac3": false,
+   "decoy_fooled": null,
+   "usd": 0.0,
+   "inr": null
+  },
+  {
+   "fault": "F12",
+   "system": "traceproof",
+   "ranking": [
+    "cartservice"
+   ],
+   "check": "env_diff",
+   "seconds": 0.01,
+   "tokens_in": 1241,
+   "tokens_out": 269,
+   "claims": 3,
+   "claims_with_citation": 3,
+   "ai_ok": true,
+   "safety_net": false,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": false,
+   "usd": 0.001045,
+   "inr": null
+  },
+  {
+   "fault": "F12",
+   "system": "traceproof_no_ai",
+   "ranking": [
+    "cartservice"
+   ],
+   "check": "env_diff",
+   "seconds": 0.05,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "claims": 1,
+   "claims_with_citation": 1,
+   "ai_ok": false,
+   "safety_net": false,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": false,
+   "usd": 0.0,
+   "inr": null
+  },
+  {
+   "fault": "F12",
+   "system": "b1_one_prompt",
+   "ranking": [
+    "cartservice",
+    "frontend"
+   ],
+   "tokens_in": 83276,
+   "tokens_out": 87,
+   "claims": 0,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": false,
+   "usd": 0.0252,
+   "inr": null
+  },
+  {
+   "fault": "F12",
+   "system": "b2_error_rate",
+   "ranking": [
+    "cartservice",
+    "frontend",
+    "redis-cart"
+   ],
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "claims": 0,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": false,
+   "usd": 0.0,
+   "inr": null
+  }
+ ],
+ "unseen": {
+  "faults": 10,
+  "correct": 10,
+  "rows": [
+   {
+    "fault": "V01",
+    "truth": "checkoutservice",
+    "named": "checkoutservice",
+    "check": "replicas_zero",
+    "correct": true,
+    "no_effect": false,
+    "decoy_fooled": null
+   },
+   {
+    "fault": "V02",
+    "truth": null,
+    "named": null,
+    "check": null,
+    "correct": true,
+    "no_effect": true,
+    "decoy_fooled": null
+   },
+   {
+    "fault": "V03",
+    "truth": "checkoutservice",
+    "named": "checkoutservice",
+    "check": "env_diff",
+    "correct": true,
+    "no_effect": false,
+    "decoy_fooled": null
+   },
+   {
+    "fault": "V04",
+    "truth": "productcatalogservice",
+    "named": "productcatalogservice",
+    "check": "no_endpoints",
+    "correct": true,
+    "no_effect": false,
+    "decoy_fooled": null
+   },
+   {
+    "fault": "V05",
+    "truth": "emailservice",
+    "named": "emailservice",
+    "check": "image_pull",
+    "correct": true,
+    "no_effect": false,
+    "decoy_fooled": null
+   },
+   {
+    "fault": "V06",
+    "truth": "frontend",
+    "named": "frontend",
+    "check": "env_diff",
+    "correct": true,
+    "no_effect": false,
+    "decoy_fooled": null
+   },
+   {
+    "fault": "V07",
+    "truth": "paymentservice",
+    "named": "paymentservice",
+    "check": "crash_loop",
+    "correct": true,
+    "no_effect": false,
+    "decoy_fooled": null
+   },
+   {
+    "fault": "V08",
+    "truth": "adservice",
+    "named": "adservice",
+    "check": "replicas_zero",
+    "correct": true,
+    "no_effect": false,
+    "decoy_fooled": null
+   },
+   {
+    "fault": "V09",
+    "truth": null,
+    "named": null,
+    "check": null,
+    "correct": true,
+    "no_effect": true,
+    "decoy_fooled": null
+   },
+   {
+    "fault": "V10",
+    "truth": "checkoutservice",
+    "named": "checkoutservice",
+    "check": "env_diff",
+    "correct": true,
+    "no_effect": false,
+    "decoy_fooled": false
+   }
+  ]
+ },
+ "quiet": {
+  "cases": 3,
+  "false_alarms": 0,
+  "rows": [
+   {
+    "case": "healthy",
+    "named": null,
+    "false_alarm": false
+   },
+   {
+    "case": "V02",
+    "named": null,
+    "false_alarm": false
+   },
+   {
+    "case": "V09",
+    "named": null,
+    "false_alarm": false
+   }
+  ]
+ }
+}

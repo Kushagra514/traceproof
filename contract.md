@@ -19,6 +19,8 @@ Common: every event has `type` and `ts` (UTC `HH:MM:SS`). Extra unknown fields m
 | `verdict` | final answer | `cause` (hypothesis id), `summary`, `claims[{text,evidence[ids]}]` |
 | `fix_proposed` | dry-run fix waiting for a human | `id`, `title`, `cmd`, `dry_run`, `diff` |
 | `fix_decision` | the human's answer | `id`, `decision` (`approved`/`rejected`), `by` |
+| `proof_of_fix` | after Approve: did the errors stop? | `proven` (bool), `service`, `text` |
+| `reveal` | judge mode: what was secretly injected | `fault`, `expected`, `named`, `match` |
 | `usage` | Gemini cost so far | `calls`, `tokens_in`, `tokens_out` |
 
 Values:
@@ -32,3 +34,7 @@ Rules the UI can rely on:
 3. `highlight` is a substring of `excerpt`; mark it in the UI.
 4. `fix_proposed` always comes with a dry-run result; nothing changes until `fix_decision` is `approved`.
 5. Numbers in `usage` come from real Gemini `usage_metadata`; the benchmark screen reads `bench/results/*.json` only.
+
+## Extra endpoints
+- `POST /guard {"command": "kubectl ...", "mode": "live"|"fixture"}` -> `{verdict: allow|warn|block, summary, reasons, evidence[]}`. Read-only; judges a change before it is applied.
+- `POST /inject/random` (DEMO_MODE=1): injects a random fault and tells nobody; a `reveal` event follows the next live verdict.

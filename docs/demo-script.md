@@ -18,8 +18,12 @@ Incident Room tab, mode "Live cluster", nothing running. Open the shop in anothe
 3. Click **Investigate** (Live cluster, Gemini on). Point at: the map (cart turns red, frontend amber), the hypotheses appearing, CONFIRMED on the env change, the cause card with the before/after diff (`redis-cart` to `redis-cartt`), the copy button on each proof command.
 4. Point at the **ruled out** hypotheses: "Redis is fine. The payment restart is later than the first error, so it cannot be the cause." (Run `./faults/F12.sh` 2 minutes after F08 beforehand to show the decoy.)
 
+## Optional wow moments (30 s each)
+- **Guard:** in a terminal run `./scripts/gk set env deploy/cartservice REDIS_ADDR=redis-cartt:6379`: BLOCKED, nothing applied. "Same engine, before the incident." (Or the Guard tab.)
+- **Judge mode:** click **Surprise me** and let a judge watch. After about a minute the screen investigates, then a REVEAL card says what was injected and whether we were right. Start the **stopwatch** first if a teammate races it with kubectl.
+
 ## Minute 5-6: the safe fix
-Show the proposed fix and its dry-run output. "Nothing has changed yet." Click **Approve & apply**. The map turns green. Show `audit.log`.
+Show the proposed fix and its dry-run output. "Nothing has changed yet." Click **Approve & apply**. The map turns green and a green banner says **PROVEN BY THE FIX**: the errors stopped, so the cause is proven, not just correlated. Show `audit.log`.
 
 ## Minute 6-7: the proof it works
 Scoreboard tab: "12 faults. Checks alone name the right service 12/12; a simple error-rate rule gets 3/12; one Gemini prompt over raw logs gets X/12." (Only read numbers that are on screen.) Say what Gemini adds: it chooses what to check and writes the summary; it cannot set a label.
