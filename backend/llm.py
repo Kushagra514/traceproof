@@ -19,7 +19,7 @@ _client = None
 def client():
     global _client
     if _client is None:
-        _client = genai.Client()
+        _client = genai.Client(http_options=types.HttpOptions(timeout=int(os.environ.get('GEMINI_TIMEOUT_MS', '60000'))))
     return _client
 
 
@@ -28,7 +28,9 @@ def generate(contents, config: types.GenerateContentConfig, tries: int = 4):
     key = hashlib.sha256((MODEL + repr(contents) + repr(config)).encode()).hexdigest()
     f = CACHE / f"{key}.json"
     if f.exists():
-        return types.GenerateContentResponse.model_validate_json(f.read_text()), {"in": 0, "out": 0, "cached": True}
+        r = types.GenerateContentResponse.model_validate_json(f.read_text())
+        u = r.usage_metadata  # tokens the original call used (a cache hit costs nothing now, but the incident did need them)
+        return r, {"in": (u.prompt_token_count or 0) if u else 0, "out": (u.candidates_token_count or 0) if u else 0, "cached": True}
     for i in range(tries):
         try:
             r = client().models.generate_content(model=MODEL, contents=contents, config=config)
@@ -37,7 +39,8 @@ def generate(contents, config: types.GenerateContentConfig, tries: int = 4):
             u = r.usage_metadata
             return r, {"in": u.prompt_token_count or 0, "out": u.candidates_token_count or 0, "cached": False}
         except errors.APIError as e:
-            if getattr(e, "code", None) in (429, 503) and i < tries - 1:
+            daily = "per day" in str(e).lower()  # free-tier daily quota: waiting seconds will not help
+            if getattr(e, "code", None) in (429, 503) and i < tries - 1 and not daily:
                 time.sleep(2 ** (i + 1))
                 continue
             raise

@@ -1,0 +1,795 @@
+{
+ "at": "2026-12-06T17:38:33+00:00",
+ "model": "gemini-3.5-flash",
+ "unapproved_changes": 0,
+ "note": "Replay on saved faults; seconds exclude kubectl latency. unapproved_changes is 0 by construction: the bench never calls remediate.",
+ "pricing_verified": false,
+ "human_baseline": null,
+ "summary": {
+  "traceproof": {
+   "faults": 12,
+   "gemini_fully_used": 3,
+   "errors": 0,
+   "ac1": 12,
+   "ac3": 12,
+   "avg_tokens": 466,
+   "avg_inr": null,
+   "avg_seconds_compute": 0.45,
+   "claims": 20,
+   "claims_with_citation": 20,
+   "decoy_fooled": false
+  },
+  "traceproof_no_ai": {
+   "faults": 12,
+   "gemini_fully_used": 0,
+   "errors": 0,
+   "ac1": 12,
+   "ac3": 12,
+   "avg_tokens": 0,
+   "avg_inr": null,
+   "avg_seconds_compute": 0.05,
+   "claims": 12,
+   "claims_with_citation": 12,
+   "decoy_fooled": false
+  },
+  "b1_one_prompt": {
+   "faults": 12,
+   "gemini_fully_used": 0,
+   "errors": 9,
+   "ac1": 2,
+   "ac3": 2,
+   "avg_tokens": 19024,
+   "avg_inr": null,
+   "avg_seconds_compute": 0.0,
+   "claims": 0,
+   "claims_with_citation": 0,
+   "decoy_fooled": null
+  },
+  "b2_error_rate": {
+   "faults": 12,
+   "gemini_fully_used": 0,
+   "errors": 0,
+   "ac1": 3,
+   "ac3": 3,
+   "avg_tokens": 0,
+   "avg_inr": null,
+   "avg_seconds_compute": 0.0,
+   "claims": 0,
+   "claims_with_citation": 0,
+   "decoy_fooled": false
+  }
+ },
+ "rows": [
+  {
+   "fault": "F01",
+   "system": "traceproof",
+   "ranking": [
+    "cartservice"
+   ],
+   "check": "oom_killed",
+   "seconds": 0.03,
+   "tokens_in": 1291,
+   "tokens_out": 455,
+   "claims": 5,
+   "claims_with_citation": 5,
+   "ai_ok": true,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": null,
+   "inr": null
+  },
+  {
+   "fault": "F01",
+   "system": "traceproof_no_ai",
+   "ranking": [
+    "cartservice"
+   ],
+   "check": "oom_killed",
+   "seconds": 0.05,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "claims": 1,
+   "claims_with_citation": 1,
+   "ai_ok": false,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": null,
+   "inr": null
+  },
+  {
+   "fault": "F01",
+   "system": "b1_one_prompt",
+   "ranking": [
+    "cartservice",
+    "frontend",
+    "checkoutservice"
+   ],
+   "tokens_in": 68151,
+   "tokens_out": 103,
+   "claims": 0,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": null,
+   "inr": null
+  },
+  {
+   "fault": "F01",
+   "system": "b2_error_rate",
+   "ranking": [
+    "frontend",
+    "redis-cart"
+   ],
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "claims": 0,
+   "ac1": false,
+   "ac3": false,
+   "decoy_fooled": null,
+   "inr": null
+  },
+  {
+   "fault": "F02",
+   "system": "traceproof",
+   "ranking": [
+    "emailservice"
+   ],
+   "check": "crash_loop",
+   "seconds": 0.01,
+   "tokens_in": 1309,
+   "tokens_out": 451,
+   "claims": 5,
+   "claims_with_citation": 5,
+   "ai_ok": true,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": null,
+   "inr": null
+  },
+  {
+   "fault": "F02",
+   "system": "traceproof_no_ai",
+   "ranking": [
+    "emailservice"
+   ],
+   "check": "crash_loop",
+   "seconds": 0.05,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "claims": 1,
+   "claims_with_citation": 1,
+   "ai_ok": false,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": null,
+   "inr": null
+  },
+  {
+   "fault": "F02",
+   "system": "b1_one_prompt",
+   "ranking": [
+    "paymentservice",
+    "checkoutservice",
+    "frontend"
+   ],
+   "tokens_in": 81433,
+   "tokens_out": 89,
+   "claims": 0,
+   "ac1": false,
+   "ac3": false,
+   "decoy_fooled": null,
+   "inr": null
+  },
+  {
+   "fault": "F02",
+   "system": "b2_error_rate",
+   "ranking": [
+    "redis-cart",
+    "paymentservice",
+    "frontend"
+   ],
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "claims": 0,
+   "ac1": false,
+   "ac3": false,
+   "decoy_fooled": null,
+   "inr": null
+  },
+  {
+   "fault": "F03",
+   "system": "traceproof",
+   "ranking": [
+    "currencyservice"
+   ],
+   "check": "resource_limits",
+   "seconds": 1.28,
+   "tokens_in": 710,
+   "tokens_out": 245,
+   "claims": 1,
+   "claims_with_citation": 1,
+   "ai_ok": false,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": null,
+   "inr": null
+  },
+  {
+   "fault": "F03",
+   "system": "traceproof_no_ai",
+   "ranking": [
+    "currencyservice"
+   ],
+   "check": "resource_limits",
+   "seconds": 0.05,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "claims": 1,
+   "claims_with_citation": 1,
+   "ai_ok": false,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": null,
+   "inr": null
+  },
+  {
+   "fault": "F03",
+   "system": "b1_one_prompt",
+   "error": "ClientError: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3.6-flash, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\\nPlease retry in 14h21m35.096876256s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://aistudio.google.com/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'description': 'Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.', 'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-3.6-flash'}, 'quotaValue': '20'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '51695s'}]}}",
+   "ac1": false,
+   "ac3": false,
+   "ranking": []
+  },
+  {
+   "fault": "F03",
+   "system": "b2_error_rate",
+   "ranking": [
+    "redis-cart"
+   ],
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "claims": 0,
+   "ac1": false,
+   "ac3": false,
+   "decoy_fooled": null,
+   "inr": null
+  },
+  {
+   "fault": "F04",
+   "system": "traceproof",
+   "ranking": [
+    "paymentservice"
+   ],
+   "check": "replicas_zero",
+   "seconds": 0.01,
+   "tokens_in": 882,
+   "tokens_out": 98,
+   "claims": 1,
+   "claims_with_citation": 1,
+   "ai_ok": true,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": null,
+   "inr": null
+  },
+  {
+   "fault": "F04",
+   "system": "traceproof_no_ai",
+   "ranking": [
+    "paymentservice"
+   ],
+   "check": "replicas_zero",
+   "seconds": 0.04,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "claims": 1,
+   "claims_with_citation": 1,
+   "ai_ok": false,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": null,
+   "inr": null
+  },
+  {
+   "fault": "F04",
+   "system": "b1_one_prompt",
+   "ranking": [
+    "paymentservice",
+    "checkoutservice",
+    "frontend"
+   ],
+   "tokens_in": 78401,
+   "tokens_out": 107,
+   "claims": 0,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": null,
+   "inr": null
+  },
+  {
+   "fault": "F04",
+   "system": "b2_error_rate",
+   "ranking": [
+    "redis-cart",
+    "frontend"
+   ],
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "claims": 0,
+   "ac1": false,
+   "ac3": false,
+   "decoy_fooled": null,
+   "inr": null
+  },
+  {
+   "fault": "F05",
+   "system": "traceproof",
+   "ranking": [
+    "shippingservice"
+   ],
+   "check": "no_endpoints",
+   "seconds": 0.4,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "claims": 1,
+   "claims_with_citation": 1,
+   "ai_ok": false,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": null,
+   "inr": null
+  },
+  {
+   "fault": "F05",
+   "system": "traceproof_no_ai",
+   "ranking": [
+    "shippingservice"
+   ],
+   "check": "no_endpoints",
+   "seconds": 0.05,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "claims": 1,
+   "claims_with_citation": 1,
+   "ai_ok": false,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": null,
+   "inr": null
+  },
+  {
+   "fault": "F05",
+   "system": "b1_one_prompt",
+   "error": "ClientError: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3.6-flash, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\\nPlease retry in 14h21m34.151620409s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://aistudio.google.com/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'description': 'Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.', 'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-3.6-flash'}, 'quotaValue': '20'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '51694s'}]}}",
+   "ac1": false,
+   "ac3": false,
+   "ranking": []
+  },
+  {
+   "fault": "F05",
+   "system": "b2_error_rate",
+   "ranking": [
+    "redis-cart",
+    "frontend"
+   ],
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "claims": 0,
+   "ac1": false,
+   "ac3": false,
+   "decoy_fooled": null,
+   "inr": null
+  },
+  {
+   "fault": "F06",
+   "system": "traceproof",
+   "ranking": [
+    "redis-cart"
+   ],
+   "check": "replicas_zero",
+   "seconds": 0.24,
+   "tokens_in": 100,
+   "tokens_out": 54,
+   "claims": 1,
+   "claims_with_citation": 1,
+   "ai_ok": false,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": null,
+   "inr": null
+  },
+  {
+   "fault": "F06",
+   "system": "traceproof_no_ai",
+   "ranking": [
+    "redis-cart"
+   ],
+   "check": "replicas_zero",
+   "seconds": 0.05,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "claims": 1,
+   "claims_with_citation": 1,
+   "ai_ok": false,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": null,
+   "inr": null
+  },
+  {
+   "fault": "F06",
+   "system": "b1_one_prompt",
+   "error": "ClientError: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3.6-flash, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\\nPlease retry in 14h21m33.502057573s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://aistudio.google.com/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'description': 'Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.', 'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-3.6-flash'}, 'quotaValue': '20'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '51693s'}]}}",
+   "ac1": false,
+   "ac3": false,
+   "ranking": []
+  },
+  {
+   "fault": "F06",
+   "system": "b2_error_rate",
+   "ranking": [
+    "cartservice",
+    "frontend"
+   ],
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "claims": 0,
+   "ac1": false,
+   "ac3": false,
+   "decoy_fooled": null,
+   "inr": null
+  },
+  {
+   "fault": "F07",
+   "system": "traceproof",
+   "ranking": [
+    "frontend"
+   ],
+   "check": "env_diff",
+   "seconds": 0.35,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "claims": 1,
+   "claims_with_citation": 1,
+   "ai_ok": false,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": null,
+   "inr": null
+  },
+  {
+   "fault": "F07",
+   "system": "traceproof_no_ai",
+   "ranking": [
+    "frontend"
+   ],
+   "check": "env_diff",
+   "seconds": 0.05,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "claims": 1,
+   "claims_with_citation": 1,
+   "ai_ok": false,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": null,
+   "inr": null
+  },
+  {
+   "fault": "F07",
+   "system": "b1_one_prompt",
+   "error": "ClientError: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3.6-flash, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\\nPlease retry in 14h21m32.680639509s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://aistudio.google.com/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'description': 'Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.', 'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'model': 'gemini-3.6-flash', 'location': 'global'}, 'quotaValue': '20'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '51692s'}]}}",
+   "ac1": false,
+   "ac3": false,
+   "ranking": []
+  },
+  {
+   "fault": "F07",
+   "system": "b2_error_rate",
+   "ranking": [
+    "frontend",
+    "redis-cart"
+   ],
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "claims": 0,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": null,
+   "inr": null
+  },
+  {
+   "fault": "F08",
+   "system": "traceproof",
+   "ranking": [
+    "cartservice"
+   ],
+   "check": "env_diff",
+   "seconds": 0.61,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "claims": 1,
+   "claims_with_citation": 1,
+   "ai_ok": false,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": null,
+   "inr": null
+  },
+  {
+   "fault": "F08",
+   "system": "traceproof_no_ai",
+   "ranking": [
+    "cartservice"
+   ],
+   "check": "env_diff",
+   "seconds": 0.05,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "claims": 1,
+   "claims_with_citation": 1,
+   "ai_ok": false,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": null,
+   "inr": null
+  },
+  {
+   "fault": "F08",
+   "system": "b1_one_prompt",
+   "error": "ClientError: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3.6-flash, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\\nPlease retry in 14h21m31.354588822s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://aistudio.google.com/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'description': 'Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.', 'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'model': 'gemini-3.6-flash', 'location': 'global'}, 'quotaValue': '20'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '51691s'}]}}",
+   "ac1": false,
+   "ac3": false,
+   "ranking": []
+  },
+  {
+   "fault": "F08",
+   "system": "b2_error_rate",
+   "ranking": [
+    "cartservice",
+    "frontend",
+    "redis-cart"
+   ],
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "claims": 0,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": null,
+   "inr": null
+  },
+  {
+   "fault": "F09",
+   "system": "traceproof",
+   "ranking": [
+    "recommendationservice"
+   ],
+   "check": "env_diff",
+   "seconds": 0.59,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "claims": 1,
+   "claims_with_citation": 1,
+   "ai_ok": false,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": null,
+   "inr": null
+  },
+  {
+   "fault": "F09",
+   "system": "traceproof_no_ai",
+   "ranking": [
+    "recommendationservice"
+   ],
+   "check": "env_diff",
+   "seconds": 0.05,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "claims": 1,
+   "claims_with_citation": 1,
+   "ai_ok": false,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": null,
+   "inr": null
+  },
+  {
+   "fault": "F09",
+   "system": "b1_one_prompt",
+   "error": "ClientError: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3.6-flash, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\\nPlease retry in 14h21m30.028180615s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://aistudio.google.com/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'description': 'Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.', 'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'model': 'gemini-3.6-flash', 'location': 'global'}, 'quotaValue': '20'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '51690s'}]}}",
+   "ac1": false,
+   "ac3": false,
+   "ranking": []
+  },
+  {
+   "fault": "F09",
+   "system": "b2_error_rate",
+   "ranking": [
+    "redis-cart"
+   ],
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "claims": 0,
+   "ac1": false,
+   "ac3": false,
+   "decoy_fooled": null,
+   "inr": null
+  },
+  {
+   "fault": "F10",
+   "system": "traceproof",
+   "ranking": [
+    "adservice"
+   ],
+   "check": "image_pull",
+   "seconds": 0.69,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "claims": 1,
+   "claims_with_citation": 1,
+   "ai_ok": false,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": null,
+   "inr": null
+  },
+  {
+   "fault": "F10",
+   "system": "traceproof_no_ai",
+   "ranking": [
+    "adservice"
+   ],
+   "check": "image_pull",
+   "seconds": 0.06,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "claims": 1,
+   "claims_with_citation": 1,
+   "ai_ok": false,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": null,
+   "inr": null
+  },
+  {
+   "fault": "F10",
+   "system": "b1_one_prompt",
+   "error": "ClientError: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3.6-flash, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\\nPlease retry in 14h21m28.830975312s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://aistudio.google.com/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'description': 'Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.', 'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-3.6-flash'}, 'quotaValue': '20'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '51688s'}]}}",
+   "ac1": false,
+   "ac3": false,
+   "ranking": []
+  },
+  {
+   "fault": "F10",
+   "system": "b2_error_rate",
+   "ranking": [
+    "redis-cart"
+   ],
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "claims": 0,
+   "ac1": false,
+   "ac3": false,
+   "decoy_fooled": null,
+   "inr": null
+  },
+  {
+   "fault": "F11",
+   "system": "traceproof",
+   "ranking": [
+    "currencyservice"
+   ],
+   "check": "rollout_stuck",
+   "seconds": 0.8,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "claims": 1,
+   "claims_with_citation": 1,
+   "ai_ok": false,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": null,
+   "inr": null
+  },
+  {
+   "fault": "F11",
+   "system": "traceproof_no_ai",
+   "ranking": [
+    "currencyservice"
+   ],
+   "check": "rollout_stuck",
+   "seconds": 0.05,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "claims": 1,
+   "claims_with_citation": 1,
+   "ai_ok": false,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": null,
+   "inr": null
+  },
+  {
+   "fault": "F11",
+   "system": "b1_one_prompt",
+   "error": "ClientError: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3.6-flash, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\\nPlease retry in 14h21m27.409083344s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://aistudio.google.com/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'description': 'Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.', 'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'model': 'gemini-3.6-flash', 'location': 'global'}, 'quotaValue': '20'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '51687s'}]}}",
+   "ac1": false,
+   "ac3": false,
+   "ranking": []
+  },
+  {
+   "fault": "F11",
+   "system": "b2_error_rate",
+   "ranking": [
+    "redis-cart"
+   ],
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "claims": 0,
+   "ac1": false,
+   "ac3": false,
+   "decoy_fooled": null,
+   "inr": null
+  },
+  {
+   "fault": "F12",
+   "system": "traceproof",
+   "ranking": [
+    "cartservice"
+   ],
+   "check": "env_diff",
+   "seconds": 0.39,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "claims": 1,
+   "claims_with_citation": 1,
+   "ai_ok": false,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": false,
+   "inr": null
+  },
+  {
+   "fault": "F12",
+   "system": "traceproof_no_ai",
+   "ranking": [
+    "cartservice"
+   ],
+   "check": "env_diff",
+   "seconds": 0.05,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "claims": 1,
+   "claims_with_citation": 1,
+   "ai_ok": false,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": false,
+   "inr": null
+  },
+  {
+   "fault": "F12",
+   "system": "b1_one_prompt",
+   "error": "ClientError: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3.6-flash, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\\nPlease retry in 14h21m26.313060924s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://aistudio.google.com/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'description': 'Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.', 'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'model': 'gemini-3.6-flash', 'location': 'global'}, 'quotaValue': '20'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '51686s'}]}}",
+   "ac1": false,
+   "ac3": false,
+   "ranking": []
+  },
+  {
+   "fault": "F12",
+   "system": "b2_error_rate",
+   "ranking": [
+    "cartservice",
+    "frontend",
+    "redis-cart"
+   ],
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "claims": 0,
+   "ac1": true,
+   "ac3": true,
+   "decoy_fooled": false,
+   "inr": null
+  }
+ ]
+}

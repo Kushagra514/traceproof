@@ -34,6 +34,9 @@ shadcn/ui is added with its own command when the app is scaffolded (it copies co
 - **Online Boutique has tracing switched off in its manifest.** `scripts/build_manifest.py` adds `ENABLE_TRACING`, `COLLECTOR_SERVICE_ADDR` and `OTEL_SERVICE_NAME` (without the last one every span is called `unknown_service`).
 - **Only 7 of 11 services send traces** (checked 2026-12-06 on kind, Linux): frontend, checkoutservice, productcatalogservice, recommendationservice, emailservice, currencyservice, paymentservice. **cartservice, shippingservice and adservice send none**, and redis-cart is not traced. Calls seen: frontend to checkout, productcatalog, recommendation; checkout to email, productcatalog; recommendation to productcatalog. For F1, F5, F6, F8, F10 (cart, shipping, redis, ad) the evidence must come from logs, events and the change history, not traces.
 - **Jaeger 2 query API is `/api/v3/...`** (for example `/api/v3/services`). The old `/api/services` returns 404.
+- **F1 and F3 as written in the plan are rejected by Kubernetes**: the memory/CPU limit must not be below the request. The scripts also lower the request (`--requests=memory=16Mi`, `--requests=cpu=5m`).
+- **`kubectl apply` does not undo a fault** (scale, added command, new env are not in the original file). `faults/reset.sh` deletes the shop's deployments and re-creates them, so every fault starts at revision 1 (about 50 s).
+- **Throttling is not visible through kubectl** (no throttled-time counter). The CPU check uses: a pod at 80% or more of its own limit, or a rollout that cut the limit to half or less with an unhealthy new pod.
 - **The Gemini model id is not pinned here.** Choose one current Flash model on Day 1 and put it in `.env`.
 
 ## What we actually write

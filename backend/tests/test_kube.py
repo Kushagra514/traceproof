@@ -89,8 +89,9 @@ def test_blocked_command_is_not_executed_or_counted():
 
 
 def test_big_output_is_truncated():
-    e = Kube(runner=fake_runner("x" * 300_000)).run("get", "pods")
-    assert e.truncated and len(e.stdout) == 200_000
+    from collect.kube import MAX_BYTES
+    e = Kube(runner=fake_runner("x" * (MAX_BYTES + 100))).run("get", "pods")
+    assert e.truncated and len(e.stdout) == MAX_BYTES
 
 
 def test_timeout_becomes_evidence_not_a_crash():

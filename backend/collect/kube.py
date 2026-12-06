@@ -25,7 +25,7 @@ BLOCKED_FLAGS = {
     "--certificate-authority", "--client-certificate", "--client-key",
 }
 BLOCKED_RESOURCES = {"secret", "secrets"}
-MAX_BYTES = 200_000
+MAX_BYTES = 2_000_000
 TIMEOUT_S = 30
 
 

@@ -81,6 +81,7 @@ def investigate(src, use_ai: bool = True):
     if n["first_error"]:
         yield {"type": "alert", "ts": _ts(), "title": "Errors detected", "service": max(n["services"], key=lambda s: n["services"][s]["errors"]), "err": 1.0, "source": "logs"}
     results, tin, tout, h_n, ncalls = {}, 0, 0, 0, 0
+    ai_ok = use_ai
     hyps: dict[str, dict] = {}
     try:
         if not use_ai:
@@ -114,7 +115,8 @@ def investigate(src, use_ai: bool = True):
             contents.append(types.Content(role="user", parts=replies))
             if any(r.label == CONFIRMED and r.check != "change_before_errors" for r in results.values()):
                 break
-    except Exception as ex:  # Gemini unavailable -> deterministic fallback, still correct
+    except Exception as ex:  # Gemini unavailable
+        ai_ok = False  # deterministic fallback below, still correct
         yield {"type": "stage", "ts": _ts(), "name": "fallback", "text": f"AI step skipped ({type(ex).__name__}); running all checks in code"}
         d = diagnose(src)
         top = d["confirmed"][:3]
@@ -150,6 +152,7 @@ def investigate(src, use_ai: bool = True):
             if dropped:
                 yield {"type": "stage", "ts": _ts(), "name": "explain", "text": f"{len(dropped)} claim(s) without evidence removed", "not_checked": dropped}
         except Exception:
+            ai_ok = False
             r = results[cause_id]
             summary = r.summary
             claims = [{"text": r.summary, "evidence": [e["id"] for e in r.evidence]}]
@@ -157,4 +160,4 @@ def investigate(src, use_ai: bool = True):
             r = results[cause_id]
             claims = [{"text": r.summary, "evidence": [e["id"] for e in r.evidence]}]
     yield {"type": "verdict", "ts": _ts(), "cause": cause_id, "service": cause_svc, "summary": summary, "claims": claims}
-    yield {"type": "usage", "ts": _ts(), "calls": ncalls, "tokens_in": tin, "tokens_out": tout}
+    yield {"type": "usage", "ts": _ts(), "calls": ncalls, "tokens_in": tin, "tokens_out": tout, "ai_ok": ai_ok}

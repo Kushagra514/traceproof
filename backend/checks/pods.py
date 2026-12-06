@@ -51,7 +51,7 @@ def image_pull(src, service: str, ctx=None) -> CheckResult:
             w = cs.get("state", {}).get("waiting", {})
             if w.get("reason") in ("ImagePullBackOff", "ErrImagePull"):
                 evid = [ev(ep, f"{p['metadata']['name']}: {w['reason']}, image {cs.get('image')}", w["reason"])]
-                ee = src.run("get", "events", "-o", "json")
+                ee = src.run("get", "events", "--field-selector=type=Warning", "-o", "json")
                 try:
                     import json
                     items = json.loads(ee.stdout).get("items", [])
@@ -67,7 +67,7 @@ def image_pull(src, service: str, ctx=None) -> CheckResult:
 
 def rollout_stuck(src, service: str, ctx=None) -> CheckResult:
     ep, pods = pods_of(src, service)
-    ee, events = get_json(src, "get", "events", "-o", "json")
+    ee, events = get_json(src, "get", "events", "--field-selector=type=Warning", "-o", "json")
     for p in pods:
         if p["metadata"].get("deletionTimestamp"):
             continue

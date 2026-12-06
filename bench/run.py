@@ -54,7 +54,7 @@ def traceproof(fid, ai):
             good += 1
     check = next((hyp[v["cause"]]["check"] for _ in [0] if v.get("cause")), None)
     return {"ranking": ranking, "check": check, "seconds": round(secs, 2), "tokens_in": u["tokens_in"], "tokens_out": u["tokens_out"],
-            "claims": len(cites), "claims_with_citation": good}
+            "claims": len(cites), "claims_with_citation": good, "ai_ok": u.get("ai_ok", False)}
 
 
 def score(fid, out):
@@ -91,12 +91,12 @@ def main():
             continue
         cl = sum(x.get("claims", 0) for x in r)
         summary[name] = {
-            "faults": len(r), "ac1": sum(x["ac1"] for x in r), "ac3": sum(x["ac3"] for x in r),
+            "faults": len(r), "gemini_fully_used": sum(1 for x in r if x.get("ai_ok")), "errors": sum(1 for x in r if "error" in x), "ac1": sum(x["ac1"] for x in r), "ac3": sum(x["ac3"] for x in r),
             "avg_tokens": round(sum(x.get("tokens_in", 0) + x.get("tokens_out", 0) for x in r) / len(r)),
             "avg_inr": (None if any(x.get("inr") is None for x in r) else round(sum(x["inr"] for x in r) / len(r), 4)),
             "avg_seconds_compute": round(sum(x.get("seconds", 0) for x in r) / len(r), 2),
             "claims": cl, "claims_with_citation": sum(x.get("claims_with_citation", 0) for x in r),
-            "decoy_fooled": next((x["decoy_fooled"] for x in r if x["fault"] == "F12"), None),
+            "decoy_fooled": next((x.get("decoy_fooled") for x in r if x["fault"] == "F12"), None),
         }
     human = ROOT / "bench" / "human.json"
     out = {"at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "model": __import__("llm").MODEL, "unapproved_changes": 0,
