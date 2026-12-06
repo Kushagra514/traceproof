@@ -142,10 +142,14 @@ def approve(run_id: str, d: Decision):
 
 
 def _after_fix(run_id: str):
-    time.sleep(25)  # let the rollout finish and new logs accumulate
+    """Re-read the cluster (last 30 s of logs) every 10 s until nothing is red, max ~90 s; the map turns green."""
     k = Kube(kubeconfig=READER)
-    n = narrow(k, since="30s")
-    _emit(run_id, topology(n, None, _hhmmss()))
+    for _ in range(9):
+        time.sleep(10)
+        t = topology(narrow(k, since="30s"), None, _hhmmss())
+        _emit(run_id, t)
+        if all(n["state"] == "ok" for n in t["nodes"]):
+            break
     RUN[run_id]["done"] = True
 
 

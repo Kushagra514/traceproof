@@ -70,6 +70,9 @@ class Kube:
     def __init__(self, kubeconfig: str | None = None, context: str | None = None, runner=subprocess.run):
         self.kubeconfig, self.context, self._run, self._n = kubeconfig, context, runner, 0
 
+    def now(self) -> datetime:
+        return datetime.now(timezone.utc)
+
     def run(self, *args: str) -> Evidence:
         args = list(args)
         validate(args)

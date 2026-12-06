@@ -9,9 +9,13 @@ from collect.logs import analyse
 from redact import redact
 
 
+# Observability and traffic tooling are not suspects: an incident in the shop is never 'caused by' them.
+TOOLING = {"jaeger", "loadgenerator"}
+
+
 def narrow(src, since: str = "10m") -> dict:
     _, dep = get_json(src, "get", "deploy", "-o", "json")
-    names = sorted(i["metadata"]["name"] for i in dep.get("items", []))
+    names = sorted(i["metadata"]["name"] for i in dep.get("items", []) if i["metadata"]["name"] not in TOOLING)
     svcs, changes = {}, []
     for n in names:
         lg = src.run("logs", f"deploy/{n}", f"--since={since}", "--tail=300")

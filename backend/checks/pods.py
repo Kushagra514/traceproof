@@ -3,9 +3,19 @@ from __future__ import annotations
 from checks.base import CONFIRMED, INCONCLUSIVE, RULED_OUT, CheckResult, container_statuses, deploy_of, ev, get_json, pods_of
 
 
-def _terminated(cs):
-    """Most recent termination of a container: dict or None."""
-    return (cs.get("lastState", {}).get("terminated") or cs.get("state", {}).get("terminated"))
+RECENT_MIN = 15
+
+
+def _terminated(cs, src=None):
+    """Most recent termination of a container: dict or None. With src, ignore terminations older than
+    RECENT_MIN minutes (an old OOM must not be blamed for a new incident)."""
+    t = cs.get("lastState", {}).get("terminated") or cs.get("state", {}).get("terminated")
+    if t and src is not None and t.get("finishedAt"):
+        from datetime import datetime, timedelta, timezone
+        fin = datetime.strptime(t["finishedAt"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+        if src.now() - fin > timedelta(minutes=RECENT_MIN):
+            return None
+    return t
 
 
 def oom_killed(src, service: str, ctx=None) -> CheckResult:
@@ -14,7 +24,7 @@ def oom_killed(src, service: str, ctx=None) -> CheckResult:
         return CheckResult("oom_killed", service, INCONCLUSIVE, "No pods found.", [ev(ep, "no pods with app=" + service)])
     for p in pods:
         for cs in container_statuses(p):
-            t = _terminated(cs)
+            t = _terminated(cs, src)
             if t and t.get("reason") == "OOMKilled":
                 ed, d = deploy_of(src, service)
                 lim = (d or {}).get("spec", {}).get("template", {}).get("spec", {}).get("containers", [{}])[0].get("resources", {}).get("limits", {})
@@ -32,7 +42,7 @@ def crash_loop(src, service: str, ctx=None) -> CheckResult:
     for p in pods:
         for cs in container_statuses(p):
             w = cs.get("state", {}).get("waiting", {})
-            t = _terminated(cs)
+            t = _terminated(cs, src)
             if w.get("reason") == "CrashLoopBackOff" or (cs.get("restartCount", 0) >= 3 and t and t.get("exitCode", 0) != 0):
                 code = t.get("exitCode") if t else "?"
                 evid = [ev(ep, f"{p['metadata']['name']}: {w.get('reason') or 'restarting'}, exitCode={code}, restarts={cs.get('restartCount')}", w.get("reason") or "restarting")]

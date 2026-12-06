@@ -49,3 +49,14 @@ def test_decoy_is_ruled_out_and_real_cause_found():
     assert d["cause"].service == "cartservice" and d["cause"].check == "env_diff"
     decoy = CHECKS["change_before_errors"](bundle("F12"), "paymentservice", {"first_error": d["narrow"]["first_error"]})
     assert decoy.label == "ruled_out", decoy.summary
+
+
+def test_old_oom_is_not_blamed_for_a_new_incident():
+    import json
+    pods = {"items": [{"metadata": {"name": "x-1", "labels": {"app": "x"}}, "status": {"containerStatuses": [
+        {"name": "server", "restartCount": 1, "lastState": {"terminated": {"reason": "OOMKilled", "exitCode": 137, "finishedAt": "2026-12-06T10:00:00Z"}}}]}}]}
+    b = Replay({"meta": {"taken_at": "2026-12-06T13:00:00Z"}, "cmds": {"kubectl get pods -o json": {"stdout": json.dumps(pods), "stderr": "", "rc": 0, "ts": ""}}})
+    assert CHECKS["oom_killed"](b, "x").label == "ruled_out"
+    pods["items"][0]["status"]["containerStatuses"][0]["lastState"]["terminated"]["finishedAt"] = "2026-12-06T12:55:00Z"
+    b = Replay({"meta": {"taken_at": "2026-12-06T13:00:00Z"}, "cmds": {"kubectl get pods -o json": {"stdout": json.dumps(pods), "stderr": "", "rc": 0, "ts": ""}}})
+    assert CHECKS["oom_killed"](b, "x").label == "confirmed"

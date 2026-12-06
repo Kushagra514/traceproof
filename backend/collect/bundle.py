@@ -33,6 +33,10 @@ class Replay:
             return Evidence(id=f"e{self._n}", cmd=cmd, stdout="", stderr="not in fixture", rc=127, ts="", args=list(args))
         return Evidence(id=f"e{self._n}", cmd=cmd, stdout=r["stdout"], stderr=r["stderr"], rc=r["rc"], ts=r["ts"], args=list(args))
 
+    def now(self) -> datetime:
+        """The moment the bundle was taken: 'recent' is judged against this, not against today."""
+        return datetime.strptime(self.bundle["meta"]["taken_at"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+
     def json(self, *args: str) -> dict:
         e = self.run(*args)
         return json.loads(e.stdout) if e.rc == 0 and e.stdout.strip() else {}
