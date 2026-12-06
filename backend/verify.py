@@ -24,7 +24,8 @@ def verify(kube: Kube, cmd: str, excerpt: str = "", highlight: str = "") -> dict
     except (BlockedCommand, ValueError) as ex:
         return {"ok": False, "status": "blocked", "text": f"Refused: {ex}"}
     if e.rc != 0:
-        return {"ok": False, "status": "error", "cmd": e.cmd, "ts": e.ts, "text": (e.stderr or "command failed")[:300]}
+        return {"ok": False, "status": "error", "cmd": e.cmd, "ts": e.ts,
+                "text": "This command does not work on today's cluster (it was probably reset or fixed since): " + (e.stderr or "command failed").strip()[:200]}
     key = highlight or excerpt
     found = bool(key) and _norm(key) in _norm(e.stdout)
     # show the line(s) around the fact, or the first lines
