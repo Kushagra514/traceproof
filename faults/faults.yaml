@@ -1,0 +1,14 @@
+# Ground truth. Never read by checks; only by tests and the benchmark scorer.
+# check = the check that should confirm it. visible = does the shop visibly fail?
+F01: {service: cartservice, kind: oom, check: oom_killed, visible: true}
+F02: {service: emailservice, kind: crashloop, check: crash_loop, visible: true}
+F03: {service: currencyservice, kind: cpu_throttle, check: resource_limits, visible: true}
+F04: {service: paymentservice, kind: zero_replicas, check: replicas_zero, visible: true}
+F05: {service: shippingservice, kind: selector_mismatch, check: no_endpoints, visible: true}
+F06: {service: redis-cart, kind: zero_replicas, check: replicas_zero, visible: true}
+F07: {service: frontend, kind: bad_env, check: env_diff, visible: true}
+F08: {service: cartservice, kind: bad_env, check: env_diff, visible: true}
+F09: {service: recommendationservice, kind: bad_env, check: env_diff, visible: true}
+F10: {service: adservice, kind: bad_image, check: image_pull, visible: false}   # old pod keeps serving
+F11: {service: currencyservice, kind: bad_probe, check: rollout_stuck, visible: false}
+F12: {service: paymentservice, kind: decoy, check: change_before_errors, real_cause: cartservice, real_check: env_diff, visible: false}  # F08 + a later restart of paymentservice; naming paymentservice = fooled

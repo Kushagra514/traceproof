@@ -19,6 +19,9 @@
     "vis-timeline": "8.5.6"
   },
   "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "latest",
     "tailwindcss": "4.3.5",
     "typescript": "latest",

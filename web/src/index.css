@@ -1,0 +1,18 @@
+@import "tailwindcss";
+@theme {
+  --color-bg: #0a0e16; --color-panel: #111826; --color-line: #1e2a3d; --color-ink: #e6edf7; --color-mute: #8394ad;
+  --color-ok: #34d399; --color-warn: #fbbf24; --color-bad: #fb4d6d; --color-info: #60a5fa;
+}
+html, body, #root { height: 100%; margin: 0; }
+body { background: var(--color-bg); color: var(--color-ink); font-family: Inter, ui-sans-serif, system-ui, sans-serif; }
+code, .mono { font-family: ui-monospace, "JetBrains Mono", Menlo, monospace; }
+.vis-timeline { border: 1px solid var(--color-line) !important; background: var(--color-panel); border-radius: 12px; color: var(--color-mute); font-size: 11px; }
+.vis-item { background: #1e3a5f; border-color: #60a5fa; color: #e6edf7; font-size: 11px; }
+.vis-item.change { background: #5b2a14; border-color: #fb923c; }
+.vis-item.error { background: #5b1426; border-color: #fb4d6d; }
+.vis-item.k8s { background: #1d3a2f; border-color: #34d399; }
+.vis-panel.vis-left, .vis-label, .vis-time-axis .vis-text { color: #8394ad !important; }
+.vis-panel .vis-inner, .vis-panel.vis-center, .vis-panel.vis-left, .vis-panel.vis-top, .vis-panel.vis-bottom { border-color: #1e2a3d !important; }
+.vis-grid.vis-minor, .vis-grid.vis-major { border-color: #18233a !important; }
+.react-flow__attribution { display: none; }
+.react-flow__edge-path { stroke-width: 1.5; }

@@ -11,3 +11,7 @@ faults/sealed/
 .DS_Store
 !fixtures/runs/
 !fixtures/runs/*.jsonl
+audit.log
+.cache/
+fixtures/*.json
+.kube/
