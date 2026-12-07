@@ -302,6 +302,7 @@ def bench_latest():
     out["blind_rounds"] = [json.loads(f.read_text()) for f in rounds]
     rs = sorted(f.parent.glob("blind-r[0-9]-rescore.json"))
     out["blind_rescores"] = [json.loads(f.read_text()) for f in rs]
+    out["blind_ai"] = [json.loads(f.read_text()) for f in sorted(f.parent.glob("blind-r[0-9]-ai.json"))]
     return out
 
 

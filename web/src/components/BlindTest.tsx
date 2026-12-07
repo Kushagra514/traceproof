@@ -5,7 +5,7 @@ const OUT: Record<string, [string, string]> = {
 }
 
 // Every blind round side by side: measure, add checks for the gaps, freeze again, measure on NEW faults.
-export function BlindRounds({ rounds, rescores }: { rounds?: any[]; rescores?: any[] }) {
+export function BlindRounds({ rounds, rescores, ai }: { rounds?: any[]; rescores?: any[]; ai?: any[] }) {
   if (!rounds || rounds.length < 2) return null
   const pick = (b: any) => b.summary.traceproof_ai ?? b.summary.traceproof_checks
   const real = (b: any) => b.rows.filter((r: any) => r.system === 'traceproof_checks' && r.truth).length
@@ -18,6 +18,9 @@ export function BlindRounds({ rounds, rescores }: { rounds?: any[]; rescores?: a
         <tbody>{rounds.map(b => { const s = pick(b); return (
           <tr key={b.round} className="border-t border-line"><td className="p-2 font-semibold">Round {b.round} (blind)</td><td className="mono p-2 text-xs">{b.frozen_tag} · {b.frozen_commit}</td>
             <td className="p-2 text-ok">{s.correct}/{s.faults}</td><td className="p-2">{found(b)}/{real(b)}</td><td className="p-2 text-warn">{s.abstained}</td><td className={`p-2 ${s.wrong ? 'text-bad' : 'text-ok'}`}>{s.wrong}</td><td className={`p-2 ${s.false_alarm ? 'text-bad' : 'text-ok'}`}>{s.false_alarm}</td><td className="p-2 text-info">{s.risk_flagged ?? '—'}{s.outage_called_risk ? <span className="text-warn"> ({s.outage_called_risk} real outage called risk)</span> : null}</td></tr>) })}
+          {(ai ?? []).map(b => { const s = b.summary.traceproof_ai; const named = b.rows.filter((r: any) => r.named).length; const byAi = b.rows.filter((r: any) => r.named && r.ai_ok && !r.safety_net).length; return (
+            <tr key={'a' + b.round} className="border-t border-line"><td className="p-2">Round {b.round} with Gemini <span className="mono text-xs text-mute">({b.model})</span></td><td className="mono p-2 text-xs">{b.frozen_tag} · {b.frozen_commit}</td>
+              <td className="p-2 text-ok">{s.correct}/{s.faults}</td><td className="p-2 text-xs text-mute">Gemini's own guess found {byAi}/{named}; code sweep the rest · ~{s.avg_tokens} tokens</td><td className="p-2 text-warn">{s.abstained}</td><td className={`p-2 ${s.wrong ? 'text-bad' : 'text-ok'}`}>{s.wrong}</td><td className={`p-2 ${s.false_alarm ? 'text-bad' : 'text-ok'}`}>{s.false_alarm}</td><td className="p-2 text-info">{s.risk_flagged ?? '—'}</td></tr>) })}
           {(rescores ?? []).map(b => { const s = pick(b); return (
             <tr key={'r' + b.round} className="border-t border-line text-mute"><td className="p-2">Round {b.round} re-scored with later code (not blind)</td><td className="p-2 text-xs">—</td><td className="p-2">{s.correct}/{s.faults}</td><td className="p-2" /><td className="p-2">{s.abstained}</td><td className="p-2">{s.wrong}</td><td className="p-2">{s.false_alarm}</td><td className="p-2">{s.risk_flagged ?? '—'}</td></tr>) })}</tbody>
       </table>

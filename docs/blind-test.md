@@ -16,6 +16,19 @@ Three rounds. Each time: freeze the code, have an independent author who can't s
 
 Round 1 re-scored with the round 2 code gives 20/24, but that is **not** a blind number (we wrote the checks after seeing those faults), so it is shown greyed out and never quoted as a result.
 
+## With Gemini on (same blind faults, same frozen code)
+`bench/blind_ai.py` runs the full Gemini loop on each round's frozen code (a separate checkout of its tag), on `gemini-3.5-flash-lite` (the `flash` free tier allows 20 requests a day). Results: `bench/results/blind-r{1,2,3}-ai.json`.
+
+| | Round 1 | Round 2 | Round 3 |
+|---|---|---|---|
+| Right (Gemini + checks) | 15 / 24 | 16 / 24 | 17 / 24 |
+| Right (checks only) | 15 / 24 | 16 / 24 | 17 / 24 |
+| Wrong service | 0 | 0 | 0 |
+| Gemini's own guess found the cause | 7 of 9 named | 8 of 13 | 7 of 15 |
+| Avg tokens per incident | ~2,360 | ~2,510 | ~2,850 |
+
+The answers are **identical to checks-only on all 72 faults**. That is by design: Gemini only chooses which checks to run and writes the summary, and code sets every label. Gemini's guesses found the cause directly in 22 of 37 cases; the code sweep (run every check) caught the rest. Gemini never made an answer wrong, but it also never found something the checks couldn't. Honest pitch line: *accuracy comes from the checks; Gemini makes the investigation faster to read, never less correct.* Gemini didn't answer on 2 faults (B15, B21); the code sweep covered those too.
+
 # Round 1
 
 Every number here comes from `bench/results/blind-r1.json`. Re-run with:

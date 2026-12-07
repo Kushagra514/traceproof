@@ -18,7 +18,7 @@ export default function Scoreboard() {
   const cell = (f: string, sys: string) => { const r = d.rows.find((x: any) => x.fault === f && x.system === sys); return r ? (r.ac1 ? '✓' : '✗') : '–' }
   return (
     <div className="space-y-5 overflow-y-auto p-2">
-      <BlindRounds rounds={d.blind_rounds} rescores={d.blind_rescores} />
+      <BlindRounds rounds={d.blind_rounds} rescores={d.blind_rescores} ai={d.blind_ai} />
       <BlindTest b={d.blind} />
       <div className="text-sm text-mute">Every number comes from <code>bench/results/latest.json</code> (run {d.at}, model {d.model}). {d.note}</div>
       <div className="h-72 rounded-2xl border border-line bg-panel p-4">
