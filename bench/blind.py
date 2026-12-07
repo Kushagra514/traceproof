@@ -33,8 +33,15 @@ def arg(name, default=None):
     return a[a.index(name) + 1] if name in a and a.index(name) + 1 < len(a) else default
 
 
+def folder(rnd):
+    return "blind" if str(rnd) == "1" else f"blind{rnd}"
+
+
+RND = arg("--round", "1")
+
+
 def src(fid):
-    return Replay(load(str(ROOT / "fixtures" / "blind" / f"{fid}.json.gz")))
+    return Replay(load(str(ROOT / "fixtures" / folder(RND) / f"{fid}.json.gz")))
 
 
 def checks_only(fid):
@@ -66,8 +73,8 @@ def outcome(t, named):
 
 
 def main():
-    truth = yaml.safe_load((ROOT / "faults" / "blind.yaml").read_text())
-    rnd = arg("--round", "1")
+    rnd = RND
+    truth = yaml.safe_load((ROOT / "faults" / f"{folder(rnd)}.yaml").read_text())
     tag = arg("--tag", f"blind-freeze-{rnd}")
     commit = subprocess.run(["git", "rev-parse", "--short", f"{tag}^{{commit}}"], cwd=ROOT, capture_output=True, text=True).stdout.strip() or None
     systems = {"traceproof_checks": checks_only, "b2_error_rate": b2}
@@ -75,7 +82,7 @@ def main():
         systems = {"traceproof_ai": with_ai, **systems}
     rows = []
     for fid, t in sorted(truth.items()):
-        if not (ROOT / "fixtures" / "blind" / f"{fid}.json.gz").exists():
+        if not (ROOT / "fixtures" / folder(rnd) / f"{fid}.json.gz").exists():
             continue
         for name, fn in systems.items():
             try:
@@ -105,7 +112,7 @@ def main():
                          "decoys": sum(1 for x in r if "decoy_fooled" in x), "decoy_fooled": sum(1 for x in r if x.get("decoy_fooled")),
                          "by_category": dict(sorted(cats.items()))}
     out = {"at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "round": int(rnd), "frozen_tag": tag, "frozen_commit": commit,
-           "note": "Faults written and injected by an independent author who did not read the detection code, after the code was frozen at the tag above. Ground truth (faults/blind.yaml) was written before scoring.",
+           "note": "Faults written and injected by an independent author who did not read the detection code, after the code was frozen at the tag above. Ground truth (faults/" + folder(rnd) + ".yaml) was written before scoring.",
            "summary": summary, "rows": rows}
     d = ROOT / "bench" / "results"
     first = d / f"blind-r{rnd}.json"

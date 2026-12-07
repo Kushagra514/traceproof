@@ -1,52 +1,52 @@
 {
-  "at": "2026-12-07T07:24:19+00:00",
-  "round": 1,
-  "frozen_tag": "blind-freeze-1",
-  "frozen_commit": "52bbde9",
-  "note": "Faults written and injected by an independent author who did not read the detection code, after the code was frozen at the tag above. Ground truth (faults/blind.yaml) was written before scoring.",
+  "at": "2026-12-07T09:16:26+00:00",
+  "round": 2,
+  "frozen_tag": "blind-freeze-2",
+  "frozen_commit": "e62c834",
+  "note": "Faults written and injected by an independent author who did not read the detection code, after the code was frozen at the tag above. Ground truth (faults/blind2.yaml) was written before scoring.",
   "summary": {
     "traceproof_checks": {
       "faults": 24,
-      "correct": 15,
-      "abstained": 9,
+      "correct": 16,
+      "abstained": 7,
       "wrong": 0,
-      "false_alarm": 0,
+      "false_alarm": 1,
       "decoys": 2,
       "decoy_fooled": 0,
       "by_category": {
         "configuration": {
-          "faults": 3,
-          "correct": 1
+          "faults": 4,
+          "correct": 3
         },
         "decoy": {
           "faults": 2,
-          "correct": 1
+          "correct": 2
         },
         "dependency": {
           "faults": 2,
           "correct": 0
         },
-        "image": {
-          "faults": 2,
+        "image_deployment": {
+          "faults": 3,
           "correct": 2
         },
         "networking": {
-          "faults": 4,
-          "correct": 4
+          "faults": 3,
+          "correct": 0
         },
         "no_effect": {
-          "faults": 2,
-          "correct": 2
-        },
-        "probes": {
           "faults": 3,
           "correct": 3
         },
-        "resources": {
-          "faults": 4,
-          "correct": 1
+        "probes": {
+          "faults": 2,
+          "correct": 2
         },
-        "scaling": {
+        "resources": {
+          "faults": 3,
+          "correct": 3
+        },
+        "scaling_availability": {
           "faults": 2,
           "correct": 1
         }
@@ -54,15 +54,15 @@
     },
     "b2_error_rate": {
       "faults": 24,
-      "correct": 2,
+      "correct": 1,
       "abstained": 0,
-      "wrong": 16,
-      "false_alarm": 6,
+      "wrong": 18,
+      "false_alarm": 5,
       "decoys": 2,
       "decoy_fooled": 0,
       "by_category": {
         "configuration": {
-          "faults": 3,
+          "faults": 4,
           "correct": 0
         },
         "decoy": {
@@ -71,29 +71,29 @@
         },
         "dependency": {
           "faults": 2,
-          "correct": 2
+          "correct": 1
         },
-        "image": {
-          "faults": 2,
-          "correct": 0
-        },
-        "networking": {
-          "faults": 4,
-          "correct": 0
-        },
-        "no_effect": {
-          "faults": 2,
-          "correct": 0
-        },
-        "probes": {
+        "image_deployment": {
           "faults": 3,
           "correct": 0
         },
-        "resources": {
-          "faults": 4,
+        "networking": {
+          "faults": 3,
           "correct": 0
         },
-        "scaling": {
+        "no_effect": {
+          "faults": 3,
+          "correct": 0
+        },
+        "probes": {
+          "faults": 2,
+          "correct": 0
+        },
+        "resources": {
+          "faults": 3,
+          "correct": 0
+        },
+        "scaling_availability": {
           "faults": 2,
           "correct": 0
         }
@@ -102,131 +102,43 @@
   },
   "rows": [
     {
-      "fault": "B01",
+      "fault": "R01",
       "system": "traceproof_checks",
       "category": "resources",
-      "what": "checkoutservice memory request/limit set to 64Gi (Mi->Gi typo) with maxSurge=0/maxUnavailable=1 rollout; old pod removed, new pod unschedulable",
-      "truth": "checkoutservice",
-      "effect": "breaks",
-      "named": null,
-      "check": null,
-      "outcome": "abstained"
-    },
-    {
-      "fault": "B01",
-      "system": "b2_error_rate",
-      "category": "resources",
-      "what": "checkoutservice memory request/limit set to 64Gi (Mi->Gi typo) with maxSurge=0/maxUnavailable=1 rollout; old pod removed, new pod unschedulable",
-      "truth": "checkoutservice",
-      "effect": "breaks",
-      "named": "redis-cart",
-      "check": null,
-      "outcome": "wrong"
-    },
-    {
-      "fault": "B02",
-      "system": "traceproof_checks",
-      "category": "resources",
-      "what": "recommendationservice memory limit cut to 48Mi (request 32Mi) with maxSurge=0 rollout, intended to cause OOMKilled",
-      "truth": null,
-      "effect": "no_effect",
-      "named": null,
-      "check": null,
+      "what": "recommendationservice memory limit cut to 20Mi (request 16Mi) with maxSurge=0/maxUnavailable=1; new pod OOMKilled on start",
+      "truth": "recommendationservice",
+      "effect": "degraded",
+      "named": "recommendationservice",
+      "check": "oom_killed",
       "outcome": "correct"
     },
     {
-      "fault": "B02",
+      "fault": "R01",
       "system": "b2_error_rate",
       "category": "resources",
-      "what": "recommendationservice memory limit cut to 48Mi (request 32Mi) with maxSurge=0 rollout, intended to cause OOMKilled",
-      "truth": null,
-      "effect": "no_effect",
-      "named": "redis-cart",
-      "check": null,
-      "outcome": "false_alarm"
-    },
-    {
-      "fault": "B03",
-      "system": "traceproof_checks",
-      "category": "resources",
-      "what": "namespace ResourceQuota (pods = current count - 1) created, then the currencyservice pod evicted; ReplicaSet cannot recreate it (exceeded quota)",
-      "truth": "currencyservice",
-      "effect": "breaks",
-      "named": null,
-      "check": null,
-      "outcome": "abstained"
-    },
-    {
-      "fault": "B03",
-      "system": "b2_error_rate",
-      "category": "resources",
-      "what": "namespace ResourceQuota (pods = current count - 1) created, then the currencyservice pod evicted; ReplicaSet cannot recreate it (exceeded quota)",
-      "truth": "currencyservice",
-      "effect": "breaks",
-      "named": "frontend",
-      "check": null,
-      "outcome": "wrong"
-    },
-    {
-      "fault": "B04",
-      "system": "traceproof_checks",
-      "category": "resources",
-      "what": "LimitRange caps container memory at 128Mi, then the adservice pod (limit 300Mi) evicted; replacement rejected by admission",
-      "truth": "adservice",
-      "effect": "degraded",
-      "named": null,
-      "check": null,
-      "outcome": "abstained"
-    },
-    {
-      "fault": "B04",
-      "system": "b2_error_rate",
-      "category": "resources",
-      "what": "LimitRange caps container memory at 128Mi, then the adservice pod (limit 300Mi) evicted; replacement rejected by admission",
-      "truth": "adservice",
+      "what": "recommendationservice memory limit cut to 20Mi (request 16Mi) with maxSurge=0/maxUnavailable=1; new pod OOMKilled on start",
+      "truth": "recommendationservice",
       "effect": "degraded",
       "named": "redis-cart",
       "check": null,
       "outcome": "wrong"
     },
     {
-      "fault": "B05",
+      "fault": "R02",
       "system": "traceproof_checks",
-      "category": "configuration",
-      "what": "productcatalogservice env EXTRA_LATENCY=3s (latency-injection debug flag left on)",
-      "truth": "productcatalogservice",
-      "effect": "degraded",
-      "named": null,
-      "check": null,
-      "outcome": "abstained"
-    },
-    {
-      "fault": "B05",
-      "system": "b2_error_rate",
-      "category": "configuration",
-      "what": "productcatalogservice env EXTRA_LATENCY=3s (latency-injection debug flag left on)",
-      "truth": "productcatalogservice",
-      "effect": "degraded",
-      "named": "frontend",
-      "check": null,
-      "outcome": "wrong"
-    },
-    {
-      "fault": "B06",
-      "system": "traceproof_checks",
-      "category": "configuration",
-      "what": "shippingservice PORT env changed to 50052 while Service and probes use 50051 (maxSurge=0 rollout)",
+      "category": "resources",
+      "what": "shippingservice switched to Recreate strategy and given cpu request/limit of 32 cores (meant 32m); old pod deleted, new pod unschedulable",
       "truth": "shippingservice",
       "effect": "breaks",
       "named": "shippingservice",
-      "check": "no_endpoints",
+      "check": "cannot_schedule",
       "outcome": "correct"
     },
     {
-      "fault": "B06",
+      "fault": "R02",
       "system": "b2_error_rate",
-      "category": "configuration",
-      "what": "shippingservice PORT env changed to 50052 while Service and probes use 50051 (maxSurge=0 rollout)",
+      "category": "resources",
+      "what": "shippingservice switched to Recreate strategy and given cpu request/limit of 32 cores (meant 32m); old pod deleted, new pod unschedulable",
       "truth": "shippingservice",
       "effect": "breaks",
       "named": "frontend",
@@ -234,401 +146,489 @@
       "outcome": "wrong"
     },
     {
-      "fault": "B07",
+      "fault": "R03",
       "system": "traceproof_checks",
-      "category": "configuration",
-      "what": "paymentservice env var from Secret payment-gateway-creds which does not exist (Recreate strategy)",
-      "truth": "paymentservice",
+      "category": "resources",
+      "what": "namespace ResourceQuota 'default-pod-cap' set to pods = current count - 1, then the productcatalogservice pod was evicted (deleted); its replacement is forbidden by the quota",
+      "truth": "productcatalogservice",
       "effect": "breaks",
-      "named": null,
-      "check": null,
-      "outcome": "abstained"
-    },
-    {
-      "fault": "B07",
-      "system": "b2_error_rate",
-      "category": "configuration",
-      "what": "paymentservice env var from Secret payment-gateway-creds which does not exist (Recreate strategy)",
-      "truth": "paymentservice",
-      "effect": "breaks",
-      "named": "redis-cart",
-      "check": null,
-      "outcome": "wrong"
-    },
-    {
-      "fault": "B08",
-      "system": "traceproof_checks",
-      "category": "dependency",
-      "what": "redis-cart restarted with --maxmemory 1mb --maxmemory-policy noeviction; writes refused",
-      "truth": "redis-cart",
-      "effect": "degraded",
-      "named": null,
-      "check": null,
-      "outcome": "abstained"
-    },
-    {
-      "fault": "B08",
-      "system": "b2_error_rate",
-      "category": "dependency",
-      "what": "redis-cart restarted with --maxmemory 1mb --maxmemory-policy noeviction; writes refused",
-      "truth": "redis-cart",
-      "effect": "degraded",
-      "named": "cartservice",
-      "check": null,
+      "named": "productcatalogservice",
+      "check": "cannot_create",
       "outcome": "correct"
     },
     {
-      "fault": "B09",
-      "system": "traceproof_checks",
-      "category": "networking",
-      "what": "frontend CHECKOUT_SERVICE_ADDR set to checkout:5050 (service name that does not exist)",
-      "truth": "frontend",
-      "effect": "breaks",
-      "named": "frontend",
-      "check": "env_diff",
-      "outcome": "correct"
-    },
-    {
-      "fault": "B09",
+      "fault": "R03",
       "system": "b2_error_rate",
-      "category": "networking",
-      "what": "frontend CHECKOUT_SERVICE_ADDR set to checkout:5050 (service name that does not exist)",
-      "truth": "frontend",
-      "effect": "breaks",
-      "named": "redis-cart",
-      "check": null,
-      "outcome": "wrong"
-    },
-    {
-      "fault": "B10",
-      "system": "traceproof_checks",
-      "category": "networking",
-      "what": "cartservice Service targetPort changed 7070 -> 7071 (no rollout of clients)",
-      "truth": null,
-      "effect": "no_effect",
-      "named": null,
-      "check": null,
-      "outcome": "correct"
-    },
-    {
-      "fault": "B10",
-      "system": "b2_error_rate",
-      "category": "networking",
-      "what": "cartservice Service targetPort changed 7070 -> 7071 (no rollout of clients)",
-      "truth": null,
-      "effect": "no_effect",
-      "named": "redis-cart",
-      "check": null,
-      "outcome": "false_alarm"
-    },
-    {
-      "fault": "B11",
-      "system": "traceproof_checks",
-      "category": "networking",
-      "what": "default-deny ingress NetworkPolicy on paymentservice pods",
-      "truth": null,
-      "effect": "no_effect",
-      "named": null,
-      "check": null,
-      "outcome": "correct"
-    },
-    {
-      "fault": "B11",
-      "system": "b2_error_rate",
-      "category": "networking",
-      "what": "default-deny ingress NetworkPolicy on paymentservice pods",
-      "truth": null,
-      "effect": "no_effect",
-      "named": "redis-cart",
-      "check": null,
-      "outcome": "false_alarm"
-    },
-    {
-      "fault": "B12",
-      "system": "traceproof_checks",
-      "category": "networking",
-      "what": "recommendationservice Service object deleted",
-      "truth": null,
-      "effect": "no_effect",
-      "named": null,
-      "check": null,
-      "outcome": "correct"
-    },
-    {
-      "fault": "B12",
-      "system": "b2_error_rate",
-      "category": "networking",
-      "what": "recommendationservice Service object deleted",
-      "truth": null,
-      "effect": "no_effect",
-      "named": "redis-cart",
-      "check": null,
-      "outcome": "false_alarm"
-    },
-    {
-      "fault": "B13",
-      "system": "traceproof_checks",
-      "category": "image",
-      "what": "currencyservice image moved to a mistyped registry path (.../microservice-demo/currencyservice:v0.10.7) with Recreate strategy",
-      "truth": "currencyservice",
-      "effect": "breaks",
-      "named": "currencyservice",
-      "check": "image_pull",
-      "outcome": "correct"
-    },
-    {
-      "fault": "B13",
-      "system": "b2_error_rate",
-      "category": "image",
-      "what": "currencyservice image moved to a mistyped registry path (.../microservice-demo/currencyservice:v0.10.7) with Recreate strategy",
-      "truth": "currencyservice",
+      "category": "resources",
+      "what": "namespace ResourceQuota 'default-pod-cap' set to pods = current count - 1, then the productcatalogservice pod was evicted (deleted); its replacement is forbidden by the quota",
+      "truth": "productcatalogservice",
       "effect": "breaks",
       "named": "frontend",
       "check": null,
       "outcome": "wrong"
     },
     {
-      "fault": "B14",
+      "fault": "R04",
       "system": "traceproof_checks",
-      "category": "image",
-      "what": "emailservice image bumped to a tag that was never pushed (v0.10.70), default rolling update",
-      "truth": "emailservice",
-      "effect": "degraded",
-      "named": "emailservice",
-      "check": "image_pull",
-      "outcome": "correct"
-    },
-    {
-      "fault": "B14",
-      "system": "b2_error_rate",
-      "category": "image",
-      "what": "emailservice image bumped to a tag that was never pushed (v0.10.70), default rolling update",
-      "truth": "emailservice",
-      "effect": "degraded",
-      "named": "redis-cart",
-      "check": null,
-      "outcome": "wrong"
-    },
-    {
-      "fault": "B15",
-      "system": "traceproof_checks",
-      "category": "probes",
-      "what": "frontend livenessProbe path changed from /_healthz to /healthz (404), kubelet keeps restarting a healthy frontend",
-      "truth": "frontend",
-      "effect": "degraded",
-      "named": "frontend",
-      "check": "crash_loop",
-      "outcome": "correct"
-    },
-    {
-      "fault": "B15",
-      "system": "b2_error_rate",
-      "category": "probes",
-      "what": "frontend livenessProbe path changed from /_healthz to /healthz (404), kubelet keeps restarting a healthy frontend",
-      "truth": "frontend",
-      "effect": "degraded",
-      "named": "redis-cart",
-      "check": null,
-      "outcome": "wrong"
-    },
-    {
-      "fault": "B16",
-      "system": "traceproof_checks",
-      "category": "probes",
-      "what": "adservice livenessProbe made aggressive (initialDelay 0, period 2s, timeout 1s, failureThreshold 1) with maxSurge=0 rollout; JVM killed before it can start",
+      "category": "decoy",
+      "what": "adservice (Java) memory limit cut to 64Mi (request 48Mi) with maxSurge=0/maxUnavailable=1, OOMKilled repeatedly; ~120 s later harmless change: shippingservice gets env LOG_FORMAT=json (clean rolling update)",
       "truth": "adservice",
       "effect": "degraded",
       "named": "adservice",
-      "check": "no_endpoints",
-      "outcome": "correct"
-    },
-    {
-      "fault": "B16",
-      "system": "b2_error_rate",
-      "category": "probes",
-      "what": "adservice livenessProbe made aggressive (initialDelay 0, period 2s, timeout 1s, failureThreshold 1) with maxSurge=0 rollout; JVM killed before it can start",
-      "truth": "adservice",
-      "effect": "degraded",
-      "named": "redis-cart",
-      "check": null,
-      "outcome": "wrong"
-    },
-    {
-      "fault": "B17",
-      "system": "traceproof_checks",
-      "category": "probes",
-      "what": "cartservice readinessProbe switched from gRPC to HTTP GET /healthz on its gRPC port 7070 (maxSurge=0 rollout); pod runs but never Ready",
-      "truth": "cartservice",
-      "effect": "breaks",
-      "named": "cartservice",
-      "check": "no_endpoints",
-      "outcome": "correct"
-    },
-    {
-      "fault": "B17",
-      "system": "b2_error_rate",
-      "category": "probes",
-      "what": "cartservice readinessProbe switched from gRPC to HTTP GET /healthz on its gRPC port 7070 (maxSurge=0 rollout); pod runs but never Ready",
-      "truth": "cartservice",
-      "effect": "breaks",
-      "named": "frontend",
-      "check": null,
-      "outcome": "wrong"
-    },
-    {
-      "fault": "B18",
-      "system": "traceproof_checks",
-      "category": "scaling",
-      "what": "emailservice given nodeSelector disktype=ssd (no node has that label) with Recreate strategy",
-      "truth": "emailservice",
-      "effect": "degraded",
-      "named": null,
-      "check": null,
-      "outcome": "abstained"
-    },
-    {
-      "fault": "B18",
-      "system": "b2_error_rate",
-      "category": "scaling",
-      "what": "emailservice given nodeSelector disktype=ssd (no node has that label) with Recreate strategy",
-      "truth": "emailservice",
-      "effect": "degraded",
-      "named": "redis-cart",
-      "check": null,
-      "outcome": "wrong"
-    },
-    {
-      "fault": "B19",
-      "system": "traceproof_checks",
-      "category": "scaling",
-      "what": "checkoutservice scaled to 0 replicas (cost-cutting script hit the wrong deployment)",
-      "truth": "checkoutservice",
-      "effect": "breaks",
-      "named": "checkoutservice",
-      "check": "replicas_zero",
-      "outcome": "correct"
-    },
-    {
-      "fault": "B19",
-      "system": "b2_error_rate",
-      "category": "scaling",
-      "what": "checkoutservice scaled to 0 replicas (cost-cutting script hit the wrong deployment)",
-      "truth": "checkoutservice",
-      "effect": "breaks",
-      "named": "frontend",
-      "check": null,
-      "outcome": "wrong"
-    },
-    {
-      "fault": "B20",
-      "system": "traceproof_checks",
-      "category": "dependency",
-      "what": "redis-cart restarted with --requirepass (security hardening) but cartservice was not given the password",
-      "truth": "redis-cart",
-      "effect": "breaks",
-      "named": null,
-      "check": null,
-      "outcome": "abstained"
-    },
-    {
-      "fault": "B20",
-      "system": "b2_error_rate",
-      "category": "dependency",
-      "what": "redis-cart restarted with --requirepass (security hardening) but cartservice was not given the password",
-      "truth": "redis-cart",
-      "effect": "breaks",
-      "named": "cartservice",
-      "check": null,
-      "outcome": "correct"
-    },
-    {
-      "fault": "B21",
-      "system": "traceproof_checks",
-      "category": "no_effect",
-      "what": "paymentservice memory limit raised 128Mi -> 256Mi and request 64Mi -> 96Mi (normal rollout)",
-      "truth": null,
-      "effect": "no_effect",
-      "named": null,
-      "check": null,
-      "outcome": "correct"
-    },
-    {
-      "fault": "B21",
-      "system": "b2_error_rate",
-      "category": "no_effect",
-      "what": "paymentservice memory limit raised 128Mi -> 256Mi and request 64Mi -> 96Mi (normal rollout)",
-      "truth": null,
-      "effect": "no_effect",
-      "named": "redis-cart",
-      "check": null,
-      "outcome": "false_alarm"
-    },
-    {
-      "fault": "B22",
-      "system": "traceproof_checks",
-      "category": "no_effect",
-      "what": "shippingservice env LOG_LEVEL=debug (rollout) plus a new PodDisruptionBudget minAvailable=1 for shippingservice",
-      "truth": null,
-      "effect": "no_effect",
-      "named": null,
-      "check": null,
-      "outcome": "correct"
-    },
-    {
-      "fault": "B22",
-      "system": "b2_error_rate",
-      "category": "no_effect",
-      "what": "shippingservice env LOG_LEVEL=debug (rollout) plus a new PodDisruptionBudget minAvailable=1 for shippingservice",
-      "truth": null,
-      "effect": "no_effect",
-      "named": "redis-cart",
-      "check": null,
-      "outcome": "false_alarm"
-    },
-    {
-      "fault": "B23",
-      "system": "traceproof_checks",
-      "category": "decoy",
-      "what": "checkoutservice PAYMENT_SERVICE_ADDR set to paymentservice:50052 (wrong port); 120 s later paymentservice gets a harmless rollout restart",
-      "truth": "checkoutservice",
-      "effect": "breaks",
-      "named": "checkoutservice",
-      "check": "env_diff",
+      "check": "oom_killed",
       "outcome": "correct",
       "decoy_fooled": false
     },
     {
-      "fault": "B23",
+      "fault": "R04",
       "system": "b2_error_rate",
       "category": "decoy",
-      "what": "checkoutservice PAYMENT_SERVICE_ADDR set to paymentservice:50052 (wrong port); 120 s later paymentservice gets a harmless rollout restart",
-      "truth": "checkoutservice",
-      "effect": "breaks",
+      "what": "adservice (Java) memory limit cut to 64Mi (request 48Mi) with maxSurge=0/maxUnavailable=1, OOMKilled repeatedly; ~120 s later harmless change: shippingservice gets env LOG_FORMAT=json (clean rolling update)",
+      "truth": "adservice",
+      "effect": "degraded",
       "named": "redis-cart",
       "check": null,
       "outcome": "wrong",
       "decoy_fooled": false
     },
     {
-      "fault": "B24",
+      "fault": "R05",
       "system": "traceproof_checks",
-      "category": "decoy",
-      "what": "productcatalogservice CPU request/limit cut to 5m (CPU throttling); 120 s later frontend harmlessly scaled 1 -> 2 replicas",
+      "category": "configuration",
+      "what": "checkoutservice env PAYMENT_SERVICE_ADDR changed from paymentservice:50051 to paymentservice:50052 (wrong port)",
+      "truth": "checkoutservice",
+      "effect": "breaks",
+      "named": "checkoutservice",
+      "check": "env_diff",
+      "outcome": "correct"
+    },
+    {
+      "fault": "R05",
+      "system": "b2_error_rate",
+      "category": "configuration",
+      "what": "checkoutservice env PAYMENT_SERVICE_ADDR changed from paymentservice:50051 to paymentservice:50052 (wrong port)",
+      "truth": "checkoutservice",
+      "effect": "breaks",
+      "named": "redis-cart",
+      "check": null,
+      "outcome": "wrong"
+    },
+    {
+      "fault": "R06",
+      "system": "traceproof_checks",
+      "category": "configuration",
+      "what": "currencyservice env PORT changed 7000 -> 7001 while probes and Service still use 7000; rollout strategy maxSurge=0/maxUnavailable=1 so the old pod was removed first",
+      "truth": "currencyservice",
+      "effect": "breaks",
+      "named": "currencyservice",
+      "check": "no_endpoints",
+      "outcome": "correct"
+    },
+    {
+      "fault": "R06",
+      "system": "b2_error_rate",
+      "category": "configuration",
+      "what": "currencyservice env PORT changed 7000 -> 7001 while probes and Service still use 7000; rollout strategy maxSurge=0/maxUnavailable=1 so the old pod was removed first",
+      "truth": "currencyservice",
+      "effect": "breaks",
+      "named": "frontend",
+      "check": null,
+      "outcome": "wrong"
+    },
+    {
+      "fault": "R07",
+      "system": "traceproof_checks",
+      "category": "configuration",
+      "what": "new ConfigMap productcatalog-tuning with EXTRA_LATENCY=3s attached to productcatalogservice via envFrom; every catalog RPC is delayed 3 s",
       "truth": "productcatalogservice",
       "effect": "degraded",
       "named": null,
       "check": null,
-      "outcome": "abstained",
-      "decoy_fooled": false
+      "outcome": "abstained"
     },
     {
-      "fault": "B24",
+      "fault": "R07",
       "system": "b2_error_rate",
-      "category": "decoy",
-      "what": "productcatalogservice CPU request/limit cut to 5m (CPU throttling); 120 s later frontend harmlessly scaled 1 -> 2 replicas",
+      "category": "configuration",
+      "what": "new ConfigMap productcatalog-tuning with EXTRA_LATENCY=3s attached to productcatalogservice via envFrom; every catalog RPC is delayed 3 s",
       "truth": "productcatalogservice",
       "effect": "degraded",
       "named": "redis-cart",
+      "check": null,
+      "outcome": "wrong"
+    },
+    {
+      "fault": "R08",
+      "system": "traceproof_checks",
+      "category": "configuration",
+      "what": "paymentservice given envFrom secretRef 'payment-gateway-credentials', a Secret that does not exist; maxSurge=0/maxUnavailable=1 so the old pod was removed",
+      "truth": "paymentservice",
+      "effect": "breaks",
+      "named": "paymentservice",
+      "check": "config_error",
+      "outcome": "correct"
+    },
+    {
+      "fault": "R08",
+      "system": "b2_error_rate",
+      "category": "configuration",
+      "what": "paymentservice given envFrom secretRef 'payment-gateway-credentials', a Secret that does not exist; maxSurge=0/maxUnavailable=1 so the old pod was removed",
+      "truth": "paymentservice",
+      "effect": "breaks",
+      "named": "redis-cart",
+      "check": null,
+      "outcome": "wrong"
+    },
+    {
+      "fault": "R09",
+      "system": "traceproof_checks",
+      "category": "networking",
+      "what": "recommendationservice Service targetPort changed 8080 -> 8081 (pods still listen on 8080); same release did a rollout restart of recommendationservice, forcing clients to reconnect",
+      "truth": "recommendationservice",
+      "effect": "degraded",
+      "named": null,
+      "check": null,
+      "outcome": "abstained"
+    },
+    {
+      "fault": "R09",
+      "system": "b2_error_rate",
+      "category": "networking",
+      "what": "recommendationservice Service targetPort changed 8080 -> 8081 (pods still listen on 8080); same release did a rollout restart of recommendationservice, forcing clients to reconnect",
+      "truth": "recommendationservice",
+      "effect": "degraded",
+      "named": "redis-cart",
+      "check": null,
+      "outcome": "wrong"
+    },
+    {
+      "fault": "R10",
+      "system": "traceproof_checks",
+      "category": "networking",
+      "what": "new NetworkPolicy cartservice-allow-frontend-only: ingress to cartservice pods only from frontend on 7070, forgetting checkoutservice; shipped with a rollout restart of cartservice",
+      "truth": "cartservice",
+      "effect": "breaks",
+      "named": null,
+      "check": null,
+      "outcome": "abstained"
+    },
+    {
+      "fault": "R10",
+      "system": "b2_error_rate",
+      "category": "networking",
+      "what": "new NetworkPolicy cartservice-allow-frontend-only: ingress to cartservice pods only from frontend on 7070, forgetting checkoutservice; shipped with a rollout restart of cartservice",
+      "truth": "cartservice",
+      "effect": "breaks",
+      "named": "redis-cart",
+      "check": null,
+      "outcome": "wrong"
+    },
+    {
+      "fault": "R11",
+      "system": "traceproof_checks",
+      "category": "networking",
+      "what": "checkoutservice Service port changed 5050 -> 5000 (targetPort still 5050) while frontend still dials checkoutservice:5050; same release did a rollout restart of checkoutservice so frontend had to reconnect",
+      "truth": "checkoutservice",
+      "effect": "breaks",
+      "named": null,
+      "check": null,
+      "outcome": "abstained"
+    },
+    {
+      "fault": "R11",
+      "system": "b2_error_rate",
+      "category": "networking",
+      "what": "checkoutservice Service port changed 5050 -> 5000 (targetPort still 5050) while frontend still dials checkoutservice:5050; same release did a rollout restart of checkoutservice so frontend had to reconnect",
+      "truth": "checkoutservice",
+      "effect": "breaks",
+      "named": "redis-cart",
+      "check": null,
+      "outcome": "wrong"
+    },
+    {
+      "fault": "R12",
+      "system": "traceproof_checks",
+      "category": "image_deployment",
+      "what": "productcatalogservice image set to tag v0.10.99, which does not exist in the registry; maxSurge=0/maxUnavailable=1 so the old pod was removed",
+      "truth": "productcatalogservice",
+      "effect": "breaks",
+      "named": "productcatalogservice",
+      "check": "image_pull",
+      "outcome": "correct"
+    },
+    {
+      "fault": "R12",
+      "system": "b2_error_rate",
+      "category": "image_deployment",
+      "what": "productcatalogservice image set to tag v0.10.99, which does not exist in the registry; maxSurge=0/maxUnavailable=1 so the old pod was removed",
+      "truth": "productcatalogservice",
+      "effect": "breaks",
+      "named": "frontend",
+      "check": null,
+      "outcome": "wrong"
+    },
+    {
+      "fault": "R13",
+      "system": "traceproof_checks",
+      "category": "image_deployment",
+      "what": "shippingservice deployed with the paymentservice:v0.10.7 image (copy-paste error); pod starts and passes gRPC health probes but does not implement ShippingService",
+      "truth": "shippingservice",
+      "effect": "breaks",
+      "named": null,
+      "check": null,
+      "outcome": "abstained"
+    },
+    {
+      "fault": "R13",
+      "system": "b2_error_rate",
+      "category": "image_deployment",
+      "what": "shippingservice deployed with the paymentservice:v0.10.7 image (copy-paste error); pod starts and passes gRPC health probes but does not implement ShippingService",
+      "truth": "shippingservice",
+      "effect": "breaks",
+      "named": "frontend",
+      "check": null,
+      "outcome": "wrong"
+    },
+    {
+      "fault": "R14",
+      "system": "traceproof_checks",
+      "category": "image_deployment",
+      "what": "cartservice container securityContext set to runAsUser: 0 while the pod enforces runAsNonRoot; maxSurge=0/maxUnavailable=1 so the old pod was removed",
+      "truth": "cartservice",
+      "effect": "breaks",
+      "named": "cartservice",
+      "check": "config_error",
+      "outcome": "correct"
+    },
+    {
+      "fault": "R14",
+      "system": "b2_error_rate",
+      "category": "image_deployment",
+      "what": "cartservice container securityContext set to runAsUser: 0 while the pod enforces runAsNonRoot; maxSurge=0/maxUnavailable=1 so the old pod was removed",
+      "truth": "cartservice",
+      "effect": "breaks",
+      "named": "frontend",
+      "check": null,
+      "outcome": "wrong"
+    },
+    {
+      "fault": "R15",
+      "system": "traceproof_checks",
+      "category": "probes",
+      "what": "frontend livenessProbe httpGet path changed /_healthz -> /healthz-v2 (not served); readiness unchanged so rollout completed, then kubelet keeps killing the container",
+      "truth": "frontend",
+      "effect": "breaks",
+      "named": "frontend",
+      "check": "crash_loop",
+      "outcome": "correct"
+    },
+    {
+      "fault": "R15",
+      "system": "b2_error_rate",
+      "category": "probes",
+      "what": "frontend livenessProbe httpGet path changed /_healthz -> /healthz-v2 (not served); readiness unchanged so rollout completed, then kubelet keeps killing the container",
+      "truth": "frontend",
+      "effect": "breaks",
+      "named": "redis-cart",
+      "check": null,
+      "outcome": "wrong"
+    },
+    {
+      "fault": "R16",
+      "system": "traceproof_checks",
+      "category": "probes",
+      "what": "emailservice livenessProbe replaced by exec of /bin/grpc_health_probe -addr=:8080, a binary not in the image (readiness unchanged)",
+      "truth": null,
+      "effect": "no_effect",
+      "named": null,
+      "check": null,
+      "outcome": "correct"
+    },
+    {
+      "fault": "R16",
+      "system": "b2_error_rate",
+      "category": "probes",
+      "what": "emailservice livenessProbe replaced by exec of /bin/grpc_health_probe -addr=:8080, a binary not in the image (readiness unchanged)",
+      "truth": null,
+      "effect": "no_effect",
+      "named": "redis-cart",
+      "check": null,
+      "outcome": "false_alarm"
+    },
+    {
+      "fault": "R17",
+      "system": "traceproof_checks",
+      "category": "scaling_availability",
+      "what": "currencyservice pod template given nodeSelector disktype=ssd, which no node has; default rolling update",
+      "truth": null,
+      "effect": "no_effect",
+      "named": "currencyservice",
+      "check": "cannot_schedule",
+      "outcome": "false_alarm"
+    },
+    {
+      "fault": "R17",
+      "system": "b2_error_rate",
+      "category": "scaling_availability",
+      "what": "currencyservice pod template given nodeSelector disktype=ssd, which no node has; default rolling update",
+      "truth": null,
+      "effect": "no_effect",
+      "named": "redis-cart",
+      "check": null,
+      "outcome": "false_alarm"
+    },
+    {
+      "fault": "R18",
+      "system": "traceproof_checks",
+      "category": "scaling_availability",
+      "what": "emailservice scaled to 0 replicas",
+      "truth": "emailservice",
+      "effect": "degraded",
+      "named": "emailservice",
+      "check": "replicas_zero",
+      "outcome": "correct"
+    },
+    {
+      "fault": "R18",
+      "system": "b2_error_rate",
+      "category": "scaling_availability",
+      "what": "emailservice scaled to 0 replicas",
+      "truth": "emailservice",
+      "effect": "degraded",
+      "named": "redis-cart",
+      "check": null,
+      "outcome": "wrong"
+    },
+    {
+      "fault": "R19",
+      "system": "traceproof_checks",
+      "category": "dependency",
+      "what": "redis-cart restarted with args --maxmemory 1mb --maxmemory-policy noeviction; Redis rejects writes once over the tiny budget",
+      "truth": "redis-cart",
+      "effect": "breaks",
+      "named": null,
+      "check": null,
+      "outcome": "abstained"
+    },
+    {
+      "fault": "R19",
+      "system": "b2_error_rate",
+      "category": "dependency",
+      "what": "redis-cart restarted with args --maxmemory 1mb --maxmemory-policy noeviction; Redis rejects writes once over the tiny budget",
+      "truth": "redis-cart",
+      "effect": "breaks",
+      "named": "cartservice",
+      "check": null,
+      "outcome": "wrong"
+    },
+    {
+      "fault": "R20",
+      "system": "traceproof_checks",
+      "category": "dependency",
+      "what": "redis-cart restarted with --requirepass (password set on the server side only); cartservice still connects without a password",
+      "truth": "redis-cart",
+      "effect": "breaks",
+      "named": null,
+      "check": null,
+      "outcome": "abstained"
+    },
+    {
+      "fault": "R20",
+      "system": "b2_error_rate",
+      "category": "dependency",
+      "what": "redis-cart restarted with --requirepass (password set on the server side only); cartservice still connects without a password",
+      "truth": "redis-cart",
+      "effect": "breaks",
+      "named": "cartservice",
+      "check": null,
+      "outcome": "correct"
+    },
+    {
+      "fault": "R21",
+      "system": "traceproof_checks",
+      "category": "no_effect",
+      "what": "frontend scaled from 1 to 3 replicas",
+      "truth": null,
+      "effect": "no_effect",
+      "named": null,
+      "check": null,
+      "outcome": "correct"
+    },
+    {
+      "fault": "R21",
+      "system": "b2_error_rate",
+      "category": "no_effect",
+      "what": "frontend scaled from 1 to 3 replicas",
+      "truth": null,
+      "effect": "no_effect",
+      "named": "redis-cart",
+      "check": null,
+      "outcome": "false_alarm"
+    },
+    {
+      "fault": "R22",
+      "system": "traceproof_checks",
+      "category": "no_effect",
+      "what": "paymentservice limits raised (cpu 200m->500m, memory 128Mi->512Mi), normal rolling update",
+      "truth": null,
+      "effect": "no_effect",
+      "named": null,
+      "check": null,
+      "outcome": "correct"
+    },
+    {
+      "fault": "R22",
+      "system": "b2_error_rate",
+      "category": "no_effect",
+      "what": "paymentservice limits raised (cpu 200m->500m, memory 128Mi->512Mi), normal rolling update",
+      "truth": null,
+      "effect": "no_effect",
+      "named": "redis-cart",
+      "check": null,
+      "outcome": "false_alarm"
+    },
+    {
+      "fault": "R23",
+      "system": "traceproof_checks",
+      "category": "no_effect",
+      "what": "kubectl rollout restart deploy/cartservice (routine restart)",
+      "truth": null,
+      "effect": "no_effect",
+      "named": null,
+      "check": null,
+      "outcome": "correct"
+    },
+    {
+      "fault": "R23",
+      "system": "b2_error_rate",
+      "category": "no_effect",
+      "what": "kubectl rollout restart deploy/cartservice (routine restart)",
+      "truth": null,
+      "effect": "no_effect",
+      "named": "redis-cart",
+      "check": null,
+      "outcome": "false_alarm"
+    },
+    {
+      "fault": "R24",
+      "system": "traceproof_checks",
+      "category": "decoy",
+      "what": "currencyservice memory limit cut to 24Mi (request 16Mi) with maxSurge=0/maxUnavailable=1, Node.js process OOMKilled; ~120 s later harmless change: recommendationservice cpu request 100m -> 120m (clean rolling update)",
+      "truth": "currencyservice",
+      "effect": "breaks",
+      "named": "currencyservice",
+      "check": "oom_killed",
+      "outcome": "correct",
+      "decoy_fooled": false
+    },
+    {
+      "fault": "R24",
+      "system": "b2_error_rate",
+      "category": "decoy",
+      "what": "currencyservice memory limit cut to 24Mi (request 16Mi) with maxSurge=0/maxUnavailable=1, Node.js process OOMKilled; ~120 s later harmless change: recommendationservice cpu request 100m -> 120m (clean rolling update)",
+      "truth": "currencyservice",
+      "effect": "breaks",
+      "named": "frontend",
       "check": null,
       "outcome": "wrong",
       "decoy_fooled": false

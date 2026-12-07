@@ -292,6 +292,10 @@ def bench_latest():
     out = json.loads(f.read_text())
     b = f.parent / "blind.json"
     out["blind"] = json.loads(b.read_text()) if b.exists() else None
+    rounds = sorted(f.parent.glob("blind-r[0-9].json"))
+    out["blind_rounds"] = [json.loads(f.read_text()) for f in rounds]
+    rs = sorted(f.parent.glob("blind-r[0-9]-rescore.json"))
+    out["blind_rescores"] = [json.loads(f.read_text()) for f in rs]
     return out
 
 

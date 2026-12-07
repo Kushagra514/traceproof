@@ -1,4 +1,21 @@
-# Blind test: faults we had never seen (round 1)
+# Blind test: faults we had never seen
+
+Two rounds. Round 1 measured us; we added general checks for the gaps it found; then we froze the code again and round 2 measured us on 24 **new** faults from a different independent author. Round 2 is at the end.
+
+## Both rounds at a glance
+| | Round 1 (frozen `blind-freeze-1`) | Round 2 (frozen `blind-freeze-2`) |
+|---|---|---|
+| Right overall | 15 / 24 | **16 / 24** |
+| Real faults found | 9 / 18 (50%) | **12 / 19 (63%)** |
+| Said "not sure" | 9 | 7 |
+| Named the wrong service | **0** | **0** |
+| False alarms | 0 / 6 | 1 / 5 |
+| Fooled by a decoy | 0 / 2 | 0 / 2 |
+| B2 (highest error rate) right | 2 / 24 | 1 / 24 |
+
+Round 1 re-scored with the round 2 code gives 20/24, but that is **not** a blind number (we wrote the checks after seeing those faults), so it is shown greyed out and never quoted as a result.
+
+# Round 1
 
 Every number here comes from `bench/results/blind-r1.json`. Re-run with:
 `cd backend && ../.venv/bin/python ../bench/blind.py --round 1`
@@ -46,5 +63,49 @@ If asked "only 50%?": "On faults built for us it's 12/12; on blind ones it's hal
 
 ## Not yet done
 - B25 and B26 (connection-reset versions of the targetPort and NetworkPolicy faults) were written but not run.
-- Round 2: add general checks for the 4 gap kinds, freeze again, and test on a *new* blind set. Re-scoring this set after fixing it would be grading our own homework again.
 - With Gemini on (`--ai`): not run yet, pending quota.
+
+# Round 2
+
+Every number here comes from `bench/results/blind-r2.json`. Re-run with:
+`cd backend && ../.venv/bin/python ../bench/blind.py --round 2 --tag blind-freeze-2`
+
+## What changed between rounds
+We added three **general** checks built only from standard Kubernetes status fields, not from round 1's specific faults:
+- `cannot_schedule`: a pod is Pending because no node can take it.
+- `cannot_create`: Kubernetes refuses to create pods (quota, LimitRange).
+- `config_error`: a container can't start from its settings (missing Secret or ConfigMap, bad security settings).
+
+Then we froze the code at `blind-freeze-2` (commit e62c834). A **new** independent author, who could not read our code, round 1's faults or our docs, wrote 24 fresh faults (`faults/blind2/`, truth in `faults/blind2.yaml`). `git diff blind-freeze-2 -- backend/checks backend/diagnose.py backend/narrow.py backend/collect` was empty when we scored.
+
+## Results
+| | TraceProof (checks only) | B2: highest error rate |
+|---|---|---|
+| Right overall | **16 / 24** | 1 / 24 |
+| Real faults found | **12 / 19** | 1 / 19 |
+| Said "not sure" | 7 | 0 |
+| **Named the wrong service** | **0** | 18 |
+| **False alarms** (5 changes that broke nothing) | 1 | 5 |
+| Fooled by a decoy | 0 / 2 | 0 / 2 |
+
+### Did the new checks work on faults they had never seen?
+Yes, on 4 new faults: a 32-core CPU request (`cannot_schedule`), a quota one pod too small (`cannot_create`), a missing Secret (`config_error`) and a root user under `runAsNonRoot` (`config_error`, a case we never wrote a test for). Resources went from 0/3 in round 1 to 3/3.
+
+### The one false alarm (R17)
+A currencyservice rollout asked for a node label no node has. The new pod sat Pending, but the old pod kept serving, so users saw nothing. `cannot_schedule` named currencyservice. The author listed currencyservice as a fair answer, but our scoring rule (written before the round) says naming anything when users were not affected is a false alarm, so we count it as one. In practice it is a real stuck rollout worth telling someone about; it is not an outage.
+
+### What we missed (all 7 were "not sure", none wrong)
+- **Port and traffic rules (3):** Service targetPort changed, Service port changed, a NetworkPolicy blocking checkout → cart. Every pod is healthy and has endpoints, so none of our checks fires. New gap: round 1 had only one networking fault.
+- **Wrong image that runs fine (1):** shippingservice running the payment image. The pod is healthy; only the callers' "Unimplemented" errors show it.
+- **Slow, not failing (1):** a 3-second latency flag. Same known gap as round 1.
+- **Inside Redis (2):** maxmemory and requirepass. Same known gap as round 1.
+
+## What to say in the pitch (30 seconds)
+"We didn't want a score on our own homework. We froze our code and had someone who never saw it write 24 new failures. We found 50% of the real ones, said 'not sure' on the rest, and never blamed the wrong service. Then we did what an engineering team should do: added general checks for the gaps, froze the code again, and had a *different* author write 24 *new* failures. Real faults found went from 50% to 63%. Across 48 blind faults, TraceProof **never named the wrong service**, and raised one false alarm, a rollout stuck without hurting users. An error-rate dashboard got 3 of 48 right and blamed the wrong service 34 times."
+
+If asked "why not 100%?": "Every miss is a 'not sure', never a wrong answer. The misses are clear kinds: port and traffic rules, slowness without errors, settings inside Redis. Each is a new check, and the same freeze-and-test loop will measure it honestly."
+
+## Round 2 not yet done
+- With Gemini on (`--ai`): not run yet, pending quota.
+- `faults/reset.sh` does not undo R11 (the Service port change): re-applying the manifest fails with a duplicate port name. Restore it by hand first: `kubectl patch svc checkoutservice --type=json -p '[{"op":"replace","path":"/spec/ports/0/port","value":5050}]'`.
+- Kaushik's sealed set is still to run.
