@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { Ev } from '../types'
+import { btn } from './ui'
 
 // "Many error signals, one cause": the alert storm an on-call engineer sees, sorted by TraceProof.
 export default function Grouping({ g }: { g?: Ev }) {
@@ -7,14 +8,17 @@ export default function Grouping({ g }: { g?: Ev }) {
   if (!g || !g.signals) return null
   const role: Record<string, string> = { cause: 'text-bad', symptom: 'text-warn', unrelated: 'text-mute' }
   return (
-    <div className="rounded-xl border border-line bg-panel p-3">
-      <button className="flex w-full items-center gap-3 text-left" onClick={() => setOpen(!open)}>
-        <span className="text-2xl font-extrabold">{g.signals}</span>
-        <span className="text-sm">error signals from <b>{g.services}</b> services <span className="text-mute">→</span> <b className="text-bad">1 root cause{g.cause ? ` (${g.cause})` : ''}</b>
-          <span className="block text-xs text-mute">{g.symptom_services.length ? `${g.symptom_services.join(', ')} only suffer because they call it` : 'no other service affected'}{g.unrelated_services.length ? ` · not related: ${g.unrelated_services.join(', ')}` : ''}</span></span>
-        <span className="ml-auto text-xs text-mute">{open ? 'hide' : 'show all'}</span>
-      </button>
-      {open && <ul className="mono mt-2 max-h-48 space-y-0.5 overflow-y-auto text-[11px]">{g.items.map((s: any, i: number) => <li key={i}><span className={role[s.role]}>{s.role.padEnd(9)}</span> {s.service} · {s.kind}: {s.text}</li>)}</ul>}
-    </div>
+    <section className="rounded-lg border border-line bg-panel px-4 py-3">
+      <div className="flex items-center gap-4">
+        <div className="text-center"><div className="text-3xl font-semibold tabular-nums leading-none">{g.signals}</div><div className="mt-1 text-[11px] text-mute">error signals</div></div>
+        <svg width="28" height="12" viewBox="0 0 28 12" className="text-mute" aria-hidden><path d="M1 6h24M20 1l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="1.5" /></svg>
+        <div className="flex-1 text-sm">
+          <div>One root cause{g.cause ? <>: <b className="text-bad">{g.cause}</b></> : null}, across {g.services} services</div>
+          <div className="text-xs text-mute">{g.symptom_services.length ? `${g.symptom_services.join(', ')} only suffer because they call it.` : 'No other service is affected.'}{g.unrelated_services.length ? ` Not related: ${g.unrelated_services.join(', ')}.` : ''}</div>
+        </div>
+        <button className={btn.quiet} onClick={() => setOpen(!open)} aria-expanded={open}>{open ? 'Hide signals' : 'Show signals'}</button>
+      </div>
+      {open && <ul className="mono mt-3 max-h-48 space-y-0.5 overflow-y-auto border-t border-line pt-2 text-xs">{g.items.map((s: any, i: number) => <li key={i}><span className={`inline-block w-20 ${role[s.role]}`}>{s.role}</span>{s.service}, {s.kind}: {s.text}</li>)}</ul>}
+    </section>
   )
 }

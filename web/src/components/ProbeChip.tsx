@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { API } from '../useRun'
+import { Dot } from './ui'
 
-// Shows the shop as a customer sees it (the synthetic probe) and lets the probe start investigations by itself.
+// The shop as a customer sees it (the synthetic probe). When it fails twice, an investigation starts by itself.
 export default function ProbeChip({ onAutoRun }: { onAutoRun: (id: string) => void }) {
   const [p, setP] = useState<any>(null)
   useEffect(() => {
@@ -12,10 +13,12 @@ export default function ProbeChip({ onAutoRun }: { onAutoRun: (id: string) => vo
   }, [onAutoRun])
   const toggle = () => fetch(`${API}/probe`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ on: !p?.enabled }) })
   const up = p?.ok
-  const col = !p?.enabled ? 'border-line text-mute' : up ? 'border-ok/60 text-ok' : 'border-bad text-bad animate-pulse'
+  const tone = !p || !p.enabled ? 'mute' : p.status == null ? 'info' : up ? 'ok' : 'bad'
+  const text = !p ? 'API offline' : !p.enabled ? 'Shop watch off' : p.status == null ? 'Shop watch starting' : up ? `Shop up, ${p.ms} ms` : `Shop failing: ${p.path ?? ''} ${p.status || 'no answer'}`
   return (
-    <button onClick={toggle} title="Click to switch the automatic shop check on or off" className={`mono rounded-lg border px-2.5 py-1 text-xs ${col}`}>
-      {!p ? 'probe: API offline' : !p.enabled ? 'auto-detect: off' : p.status == null ? 'auto-detect: starting…' : up ? `shop OK · ${p.status} · ${p.ms}ms` : `shop FAILING · ${p.status || 'no answer'} ${p.path ?? ''} (${p.fails}x)`}
+    <button onClick={toggle} title="Loads the shop like a customer every 5 s and starts an investigation by itself when it fails. Click to switch on or off."
+      className={`flex items-center gap-2 rounded-md border px-2.5 py-1.5 text-sm ${tone === 'bad' ? 'border-bad/60 bg-bad/10 text-bad' : 'border-line text-ink/85 hover:bg-raised'}`}>
+      <Dot tone={tone as any} pulse={tone === 'bad' || tone === 'ok'} />{text}
     </button>
   )
 }

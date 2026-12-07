@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { API } from '../useRun'
+import { Panel, btn } from './ui'
 
 // Judge mode: break the shop in a way nobody announced, wait for it to fail, investigate, then reveal.
 // Plus a stopwatch so a human can race TraceProof on the same fault.
@@ -31,24 +32,22 @@ export default function JudgePanel({ onInvestigate, traceproofSecs, busy }: { on
     setPhase('idle')
   }
   const fmt = (ms: number) => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}`
-  const btn = 'rounded-lg border border-line px-3 py-1.5 text-sm hover:text-ink disabled:opacity-40'
   return (
-    <div className="rounded-xl border border-line bg-panel p-3">
-      <div className="mb-2 text-[11px] font-bold tracking-widest text-mute">JUDGE MODE · break it live, nobody is told what</div>
+    <Panel title="Break the shop live" aside="Nobody is told what breaks">
       <div className="flex flex-wrap items-center gap-2">
-        <button disabled={phase !== 'idle' || busy} onClick={surprise} className="rounded-lg bg-warn px-4 py-1.5 text-sm font-bold text-black disabled:opacity-40">🎲 Surprise me</button>
-        <button disabled={phase !== 'idle' || busy} onClick={reset} className={btn}>{phase === 'resetting' ? 'Repairing (about 50 s)…' : 'Reset shop'}</button>
+        <button disabled={phase !== 'idle' || busy} onClick={surprise} className="inline-flex items-center gap-2 rounded-md bg-warn px-4 py-2 text-sm font-semibold text-bg hover:brightness-110 disabled:opacity-40">Break something at random</button>
+        <button disabled={phase !== 'idle' || busy} onClick={reset} className={btn.ghost}>{phase === 'resetting' ? 'Repairing the shop (about 50 s)…' : 'Repair the shop'}</button>
         {phase === 'breaking' && <span className="text-sm text-mute">Breaking something…</span>}
-        {phase === 'waiting' && <span className="text-sm text-warn">The shop is failing. Investigating in {left}s…</span>}
+        {phase === 'waiting' && <span className="text-sm text-warn">The shop is failing. Investigation starts in {left} s.</span>}
       </div>
-      <div className="mt-2 flex items-center gap-2 text-sm">
-        <span className="text-mute">Race a human:</span>
-        {t0 == null ? <button className={btn} onClick={() => { setHuman(null); setT0(Date.now()); setNow(0) }}>Start stopwatch</button>
-          : <button className={btn} onClick={() => { setHuman(now); setT0(null) }}>Human found it</button>}
-        <span className="mono">{t0 != null ? fmt(now) : human != null ? fmt(human) : '0:00'}</span>
-        {human != null && traceproofSecs != null && <span className="mono text-ok">TraceProof {traceproofSecs.toFixed(1)}s vs human {(human / 1000).toFixed(0)}s</span>}
+      <div className="mt-3 flex flex-wrap items-center gap-3 border-t border-line pt-3 text-sm">
+        <span className="text-mute">Race a person with kubectl</span>
+        {t0 == null ? <button className={btn.ghost} onClick={() => { setHuman(null); setT0(Date.now()); setNow(0) }}>Start stopwatch</button>
+          : <button className={btn.ghost} onClick={() => { setHuman(now); setT0(null) }}>They found it</button>}
+        <span className="mono text-lg tabular-nums">{t0 != null ? fmt(now) : human != null ? fmt(human) : '0:00'}</span>
+        {human != null && traceproofSecs != null && <span className="text-ok">TraceProof {traceproofSecs.toFixed(1)} s, person {(human / 1000).toFixed(0)} s</span>}
       </div>
-      {err && <div className="mt-2 text-xs text-bad">{err} (start the API with DEMO_MODE=1)</div>}
-    </div>
+      {err && <p className="mt-2 text-sm text-bad">{err}. Start the API with DEMO_MODE=1 to allow breaking the shop.</p>}
+    </Panel>
   )
 }
