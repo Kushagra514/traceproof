@@ -29,7 +29,7 @@ import yaml
 import guard as guard_mod
 import verify as verify_mod
 from collect.changes import Watcher
-from probe import PROBE_URL, Probe, check_once
+from probe import PROBE_URL, Probe, journey
 import postmortem
 import remediate
 import store
@@ -93,7 +93,7 @@ def _work(run_id: str, req: Req):
         probe_now = None
         if req.mode == "live":  # is a customer hurting right now? splits "outage cause" from "risk"
             try:
-                probe_now = req.probe if req.probe and "ok" in req.probe else check_once()
+                probe_now = req.probe if req.probe and req.probe.get("ok") is False else journey()
             except Exception:
                 probe_now = None
         for ev in investigate(src, use_ai=req.ai, probe_failures=pf, probe=probe_now):

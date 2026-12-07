@@ -79,8 +79,13 @@ def validate_claims(claims: list[dict], known_ids: set[str]):
 
 
 def investigate(src, use_ai: bool = True, probe_failures: int = 0, probe: dict | None = None):
+    pre = src.run("get", "pods", "-o", "json")
+    if pre.rc != 0:  # e.g. the reader token expired: every check would read nothing and quietly rule things out
+        why = (pre.stderr or "error").strip()[:200]
+        yield {"type": "stage", "ts": _ts(), "name": "error", "text": f"Cannot read the cluster: {why}. Renew access with cluster/reader-kubeconfig.sh."}
+        yield {"type": "verdict", "ts": _ts(), "cause": None, "service": None, "summary": f"Not investigated: cannot read the cluster ({why}).", "claims": [], "kind": None, "impact": None}
+        return
     n = narrow(src)
-    imp = user_impact(src, probe)
     ctx = {"first_error": n["first_error"]}
     yield {"type": "stage", "ts": _ts(), "name": "collect", "text": f"Read {len(n['services'])} services"}
     yield topology(n, None, _ts())
@@ -183,6 +188,7 @@ def investigate(src, use_ai: bool = True, probe_failures: int = 0, probe: dict |
         if not claims:  # Gemini cited nothing valid: fall back to the check's own summary
             r = results[cause_id]
             claims = [{"text": r.summary, "evidence": [e["id"] for e in r.evidence]}]
+    imp = user_impact(src, probe, cause_svc)
     yield {"type": "verdict", "ts": _ts(), "cause": cause_id, "service": cause_svc, "summary": summary, "claims": claims,
            "kind": kind(imp) if cause_id else None, "impact": imp}
     yield {**group(n, cause_svc, probe_failures), "ts": _ts()}

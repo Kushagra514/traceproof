@@ -154,6 +154,14 @@ Wins from checks added after round 2, on faults they never saw: T08 (Service tar
 - **Wrong on 8 real outages:** T03, T05, T06, T08, T14, T15, T23, T24 were labelled "risk · no outage seen", though the service named was right in every one. The page check only loads `/` and `/cart`. Checkout failures (T05, T06, T08, T15, T24), a missing ad block (T03, T14) and slow pages (T23) all pass it.
 - So right now, "risk" means "the home and cart pages work", not "nobody is hurt". Fix (round 4): the page check must also load a product page, add to cart and check out, and a service with **zero available pods** should never be called a risk, whatever the page check says.
 
+## Fix after round 3 (NOT blind yet)
+1. **A service with no serving pods is never a "risk".** If the named service has zero available pods, whatever calls it is failing.
+2. **The probe now walks the whole customer journey once per investigation:** home, a product page, add to cart, cart, checkout (the shop's own demo card on the local test shop).
+
+Re-scored on round 3 (`blind-r3-rescore.json`, not blind): real outages called "risk" drop from **8 to 3**, and both latent faults stay correctly flagged as risks. The 3 left (T06, T08, T23) had serving pods. Their snapshots only hold the old `/`+`/cart` probe, so rule 2 can't be replayed on them. Live, T06 (checkout's shipping port typo) is now a **cause** (checkout returns 500), and the cart Service port mistake is still a **risk** (journey completes). T23 (slow but no errors) would still be called a risk: slowness isn't measured yet.
+
+Found while testing: the read-only access token (24 h) had expired, and env_diff turned the failed read into "ruled out". Now a failed read is "not checked", and an investigation stops with "cannot read the cluster" instead of guessing. Renew with `cluster/reader-kubeconfig.sh`.
+
 ## What we missed (all 5 "not sure", none wrong)
 - **DNS and host overrides (2):** T07 (stale hostAliases in frontend), T09 (cartservice with a broken DNS server). New kind.
 - **Wrong image that runs fine (1):** T10, same gap as R13.

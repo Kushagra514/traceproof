@@ -83,8 +83,8 @@ if __name__ == "__main__":
     except Exception as ex:  # Jaeger is optional
         jg = {"error": str(ex)}
     try:  # what a customer saw at this moment: lets scoring tell an outage from a latent risk
-        from probe import check_once
-        pr = check_once()
+        from probe import journey
+        pr = journey()
     except Exception as ex:
         pr = {"error": str(ex)}
     b = collect(Kube(), {"fault": fault, "probe": pr}, jg)

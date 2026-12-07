@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import re
 
-from checks.base import CONFIRMED, INCONCLUSIVE, RULED_OUT, CheckResult, ev, get_json
+from checks.base import CONFIRMED, INCONCLUSIVE, NOT_CHECKED, RULED_OUT, CheckResult, ev, get_json
 
 
 def parse_env(text: str) -> dict:
@@ -38,6 +38,8 @@ def env_diff(src, service: str, ctx=None) -> CheckResult:
     """Did the last rollout change an environment variable to something that cannot work?"""
     h = src.run("rollout", "history", f"deploy/{service}")
     revs = sorted(int(r) for r in re.findall(r"^(\d+)\s", h.stdout, re.M))
+    if h.rc != 0:  # a failed read proves nothing: never turn it into "ruled out"
+        return CheckResult("env_diff", service, NOT_CHECKED, f"Could not read the rollout history: {(h.stderr or 'error').strip()[:120]}", [ev(h, (h.stderr or "error").strip())])
     if len(revs) < 2:
         return CheckResult("env_diff", service, RULED_OUT, "Only one revision: the settings never changed.",
                            [ev(h, f"revisions: {revs or 'none'}")])

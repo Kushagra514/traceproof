@@ -20,7 +20,7 @@ def diagnose(src, probe: dict | None = None) -> dict:
             results.append(fn(src, svc, ctx))
     confirmed = [r for r in results if r.label == CONFIRMED]
     confirmed.sort(key=lambda r: PRIORITY.index(r.check) if r.check in PRIORITY else 99)
-    imp = user_impact(src, probe)
+    imp = user_impact(src, probe, confirmed[0].service if confirmed else None)
     # kind: "cause" of an outage, or "risk" when the customer probe shows nobody is hurting (see impact.py)
     return {"cause": confirmed[0] if confirmed else None, "kind": kind(imp) if confirmed else None, "impact": imp,
             "confirmed": confirmed, "results": results, "narrow": n}

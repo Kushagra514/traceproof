@@ -34,6 +34,48 @@ def check_once(base: str = PROBE_URL, timeout: float = 8.0) -> dict:
     return last
 
 
+def journey(base: str = PROBE_URL, timeout: float = 8.0) -> dict:
+    """One full customer journey: home, a product page, add to cart, cart, checkout (the demo shop's own test card).
+    Returns {ok, status, path, ms, journey: True, steps}; on failure path/status are the first failing step.
+    Used once per snapshot/investigation (it places a test order), not in the 5 s loop."""
+    import http.cookiejar
+    import re
+    import urllib.parse
+    op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+    steps, pid = [], None
+
+    def go(path, data=None):
+        t = time.time()
+        body = ""
+        try:
+            req = urllib.request.Request(base + path, data=urllib.parse.urlencode(data).encode() if data else None)
+            with op.open(req, timeout=timeout) as r:
+                status, body = r.status, r.read().decode(errors="ignore")
+        except urllib.error.HTTPError as e:
+            status = e.code
+        except Exception:
+            status = 0
+        st = {"ok": 200 <= status < 400, "status": status, "path": path, "ms": int((time.time() - t) * 1000)}
+        steps.append(st)
+        return st, body
+
+    st, home = go("/")
+    if st["ok"]:
+        m = re.search(r'href="/product/([A-Z0-9]+)"', home)
+        pid = m.group(1) if m else None
+    plan = ([("/product/" + pid, None), ("/cart", {"product_id": pid, "quantity": "1"})] if pid else []) + [("/cart", None), ("/cart/checkout", {
+        "email": "someone@example.com", "street_address": "1600 Amphitheatre Parkway", "zip_code": "94043", "city": "Mountain View",
+        "state": "CA", "country": "United States", "credit_card_number": "4432801561520454", "credit_card_expiration_month": "1",
+        "credit_card_expiration_year": "2030", "credit_card_cvv": "672"})]
+    for path, data in plan:
+        if not steps[-1]["ok"]:
+            break
+        go(path, data)
+    bad = next((x for x in steps if not x["ok"]), None)
+    last = bad or steps[-1]
+    return {**last, "ok": bad is None and pid is not None, "journey": True, "steps": steps}
+
+
 class Probe:
     """Runs in a thread. `on_incident(failures)` is called once per incident (with a cool-down)."""
 
