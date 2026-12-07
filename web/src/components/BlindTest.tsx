@@ -9,16 +9,17 @@ export function BlindRounds({ rounds, rescores }: { rounds?: any[]; rescores?: a
   if (!rounds || rounds.length < 2) return null
   const pick = (b: any) => b.summary.traceproof_ai ?? b.summary.traceproof_checks
   const real = (b: any) => b.rows.filter((r: any) => r.system === 'traceproof_checks' && r.truth).length
+  const found = (b: any) => b.rows.filter((r: any) => r.system === 'traceproof_checks' && r.truth && r.outcome === 'correct').length
   return (
     <div className="rounded-2xl border border-line bg-panel p-4">
       <div className="mb-2 text-[11px] font-bold tracking-widest text-mute">BLIND ROUNDS · MEASURE → ADD CHECKS → FREEZE → MEASURE ON NEW FAULTS</div>
       <table className="w-full text-sm">
-        <thead className="text-left text-mute"><tr><th className="p-2">Round</th><th className="p-2">Code frozen at</th><th className="p-2">Right overall</th><th className="p-2">Real faults found</th><th className="p-2">Not sure</th><th className="p-2">Wrong</th><th className="p-2">False alarms</th></tr></thead>
+        <thead className="text-left text-mute"><tr><th className="p-2">Round</th><th className="p-2">Code frozen at</th><th className="p-2">Right overall</th><th className="p-2">Real faults found</th><th className="p-2">Not sure</th><th className="p-2">Wrong</th><th className="p-2">False alarms</th><th className="p-2">Flagged as risk</th></tr></thead>
         <tbody>{rounds.map(b => { const s = pick(b); return (
           <tr key={b.round} className="border-t border-line"><td className="p-2 font-semibold">Round {b.round} (blind)</td><td className="mono p-2 text-xs">{b.frozen_tag} · {b.frozen_commit}</td>
-            <td className="p-2 text-ok">{s.correct}/{s.faults}</td><td className="p-2">{s.correct - (s.faults - real(b) - s.false_alarm)}/{real(b)}</td><td className="p-2 text-warn">{s.abstained}</td><td className={`p-2 ${s.wrong ? 'text-bad' : 'text-ok'}`}>{s.wrong}</td><td className={`p-2 ${s.false_alarm ? 'text-bad' : 'text-ok'}`}>{s.false_alarm}</td></tr>) })}
+            <td className="p-2 text-ok">{s.correct}/{s.faults}</td><td className="p-2">{found(b)}/{real(b)}</td><td className="p-2 text-warn">{s.abstained}</td><td className={`p-2 ${s.wrong ? 'text-bad' : 'text-ok'}`}>{s.wrong}</td><td className={`p-2 ${s.false_alarm ? 'text-bad' : 'text-ok'}`}>{s.false_alarm}</td><td className="p-2 text-info">{s.risk_flagged ?? '—'}{s.outage_called_risk ? <span className="text-warn"> ({s.outage_called_risk} real outage called risk)</span> : null}</td></tr>) })}
           {(rescores ?? []).map(b => { const s = pick(b); return (
-            <tr key={'r' + b.round} className="border-t border-line text-mute"><td className="p-2">Round {b.round} re-scored with later code (not blind)</td><td className="p-2 text-xs">—</td><td className="p-2">{s.correct}/{s.faults}</td><td className="p-2" /><td className="p-2">{s.abstained}</td><td className="p-2">{s.wrong}</td><td className="p-2">{s.false_alarm}</td></tr>) })}</tbody>
+            <tr key={'r' + b.round} className="border-t border-line text-mute"><td className="p-2">Round {b.round} re-scored with later code (not blind)</td><td className="p-2 text-xs">—</td><td className="p-2">{s.correct}/{s.faults}</td><td className="p-2" /><td className="p-2">{s.abstained}</td><td className="p-2">{s.wrong}</td><td className="p-2">{s.false_alarm}</td><td className="p-2">{s.risk_flagged ?? '—'}</td></tr>) })}</tbody>
       </table>
     </div>
   )
