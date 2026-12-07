@@ -111,6 +111,16 @@ If asked "why not 100%?": "Every miss is a 'not sure', never a wrong answer. The
 
 Re-scored with this code (greyed out on the Scoreboard, never quoted as blind): round 2 is 18/24 (R09, R11 now found), round 1 is 19/24. Round 1's B10 is now a **false alarm**: the cart Service's targetPort really was wrong, but existing connections kept working so users saw nothing. As with R17, TraceProof reports a real but not-yet-hurting misconfiguration as the cause. We count it against us rather than tune the check. The proper fix is to show "latent risk" apart from "cause of this outage". A round 3 blind set is needed to measure these checks honestly.
 
+## Outage cause vs latent risk (added after round 2)
+B10 and R17 were real mistakes that hurt nobody yet. A snapshot of pods, Services and logs can't tell those apart from real outages: B10 (harmless) and R09 (outage) look the same, and so do R17 and B14. So the split uses the one direct signal, the **customer probe** (loads `/` and `/cart`):
+- probe fails → **ROOT CAUSE** of an outage (red card)
+- probe loads fine → **RISK · NO OUTAGE SEEN** (amber card): still named, with the fix proposed, but nobody is told the shop is down
+- no probe result → as before
+
+Live check: changing the cart Service's targetPort (the B10 mistake) while the shop loads gives cartservice as a **risk**.
+Scoring rule, fixed now before any snapshot has probe data: naming a service as a *risk* when nothing broke is `risk_flagged`, not a false alarm. A real outage labelled as a risk is counted as `outage_called_risk`. Snapshots now save the probe result, so this is measurable from round 3 on. Older snapshots have no probe data, so none of the blind numbers above change.
+Limit: the probe only loads `/` and `/cart`, so a broken page section (R09's recommendations) would be filed as a risk.
+
 ## Round 2 not yet done
 - With Gemini on (`--ai`): not run yet, pending quota.
 - `faults/reset.sh` does not undo R11 (the Service port change): re-applying the manifest fails with a duplicate port name. Restore it by hand first: `kubectl patch svc checkoutservice --type=json -p '[{"op":"replace","path":"/spec/ports/0/port","value":5050}]'`.

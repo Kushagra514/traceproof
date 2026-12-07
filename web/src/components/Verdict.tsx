@@ -5,12 +5,14 @@ import type { Ev, Hyp } from '../types'
 export default function Verdict({ verdict, cause, fix, decision, onDecide }: { verdict?: Ev; cause?: Hyp; fix?: Ev; decision?: Ev; onDecide: (d: 'approved' | 'rejected') => void }) {
   if (!verdict) return null
   if (!verdict.cause) return <div className="rounded-xl border border-warn/40 bg-warn/10 p-4 text-warn">No check confirmed a cause. Nothing is proposed.<div className="mt-1 text-sm text-mute">{verdict.summary}</div></div>
+  const risk = verdict.kind === 'risk'
   const ev = cause?.evidence ?? []
   const diff = cause?.check === 'env_diff' && ev.length >= 2 ? { before: ev[1].excerpt, after: ev[0].excerpt } : fix?.diff
   return (
-    <motion.div initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} className="rounded-2xl border-2 border-bad/70 bg-panel p-5 shadow-[0_0_40px_#fb4d6d33]">
-      <div className="text-[11px] font-bold tracking-widest text-bad">ROOT CAUSE</div>
+    <motion.div initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} className={`rounded-2xl border-2 bg-panel p-5 ${risk ? 'border-warn/70 shadow-[0_0_40px_#fbbf2433]' : 'border-bad/70 shadow-[0_0_40px_#fb4d6d33]'}`}>
+      <div className={`text-[11px] font-bold tracking-widest ${risk ? 'text-warn' : 'text-bad'}`}>{risk ? 'RISK · NO OUTAGE SEEN' : 'ROOT CAUSE'}</div>
       <div className="mt-1 text-2xl font-bold">{verdict.service}</div>
+      {verdict.impact && verdict.impact.state !== 'unknown' && <div className={`mt-1 text-xs ${risk ? 'text-warn' : 'text-mute'}`}>{verdict.impact.why}{risk ? ' This is misconfigured and will likely break later; nobody is down now.' : ''}</div>}
       <p className="mt-2 text-sm leading-relaxed">{verdict.summary}</p>
       <ul className="mt-3 space-y-1.5">
         {(verdict.claims ?? []).map((c: any, i: number) => (

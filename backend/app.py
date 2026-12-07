@@ -29,7 +29,7 @@ import yaml
 import guard as guard_mod
 import verify as verify_mod
 from collect.changes import Watcher
-from probe import PROBE_URL, Probe
+from probe import PROBE_URL, Probe, check_once
 import postmortem
 import remediate
 import store
@@ -90,7 +90,13 @@ def _work(run_id: str, req: Req):
             pf = req.probe.get("fails", 0)
             _emit(run_id, {"type": "alert", "ts": _hhmmss(), "title": f"Shop page {req.probe.get('path')} returned {req.probe.get('status') or 'no answer'} ({pf} checks in a row). Investigation started by itself.",
                            "service": "frontend", "err": 1.0, "source": "synthetic probe"})
-        for ev in investigate(src, use_ai=req.ai, probe_failures=pf):
+        probe_now = None
+        if req.mode == "live":  # is a customer hurting right now? splits "outage cause" from "risk"
+            try:
+                probe_now = req.probe if req.probe and "ok" in req.probe else check_once()
+            except Exception:
+                probe_now = None
+        for ev in investigate(src, use_ai=req.ai, probe_failures=pf, probe=probe_now):
             _emit(run_id, ev)
             if ev["type"] == "verdict" and ev.get("cause") and ev.get("service"):
                 cause = ev

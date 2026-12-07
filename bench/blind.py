@@ -6,7 +6,9 @@ Each fault ends in one of four outcomes, so "I don't know" is never hidden insid
   correct      named the true service (or one the fault author listed as also fair)
   abstained    named nothing ("inconclusive") although something was broken: honest miss
   wrong        named a different service: the bad kind of miss
-  false_alarm  named a service when the change broke nothing
+  false_alarm  named a service as an outage cause when the change broke nothing
+  risk_flagged named a service but labelled it a RISK (customer probe fine) when nothing broke: not an alarm.
+               (Rule set 2026-12-07, before any snapshot carried probe data; older snapshots can't produce it.)
 Rule 8: nothing here (or anywhere) is tuned to these answers. Misses are reported as misses."""
 from __future__ import annotations
 
@@ -44,8 +46,13 @@ def src(fid):
     return Replay(load(str(ROOT / "fixtures" / folder(RND) / f"{fid}.json.gz")))
 
 
+KIND = {}
+
+
 def checks_only(fid):
-    c = diagnose(src(fid))["cause"]
+    d = diagnose(src(fid))
+    c = d["cause"]
+    KIND[fid] = d["kind"]
     return (c.service, c.check) if c else (None, None)
 
 
@@ -63,10 +70,10 @@ def with_ai(fid):
     return (h["service"], h["check"]) if h else (None, None)
 
 
-def outcome(t, named):
+def outcome(t, named, kind=None):
     broke = t.get("effect") in ("breaks", "degraded") and t.get("service")
     if not broke:
-        return "correct" if named is None else "false_alarm"
+        return "correct" if named is None else ("risk_flagged" if kind == "risk" else "false_alarm")
     if named is None:
         return "abstained"
     return "correct" if named in [t["service"], *(t.get("also_ok") or [])] else "wrong"
@@ -91,7 +98,9 @@ def main():
             except Exception as ex:
                 named, check, err = None, None, f"{type(ex).__name__}: {ex}"
             row = {"fault": fid, "system": name, "category": t.get("category"), "what": t.get("what"), "truth": t.get("service"),
-                   "effect": t.get("effect"), "named": named, "check": check, "outcome": outcome(t, named)}
+                   "effect": t.get("effect"), "named": named, "check": check,
+                   "kind": KIND.get(fid) if name == "traceproof_checks" else None,
+                   "outcome": outcome(t, named, KIND.get(fid) if name == "traceproof_checks" else None)}
             if t.get("decoy"):
                 row["decoy_fooled"] = named == t["decoy"]
             if err:
@@ -108,7 +117,8 @@ def main():
         for x in r:
             cats[x["category"]]["faults"] += 1
             cats[x["category"]]["correct"] += x["outcome"] == "correct"
-        summary[name] = {"faults": len(r), **{k: o[k] for k in ("correct", "abstained", "wrong", "false_alarm")},
+        summary[name] = {"faults": len(r), **{k: o[k] for k in ("correct", "abstained", "wrong", "false_alarm", "risk_flagged")},
+                         "outage_called_risk": sum(1 for x in r if x.get("kind") == "risk" and x["effect"] in ("breaks", "degraded")),
                          "decoys": sum(1 for x in r if "decoy_fooled" in x), "decoy_fooled": sum(1 for x in r if x.get("decoy_fooled")),
                          "by_category": dict(sorted(cats.items()))}
     out = {"at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "round": int(rnd), "frozen_tag": tag, "frozen_commit": commit,

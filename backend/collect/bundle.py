@@ -82,7 +82,12 @@ if __name__ == "__main__":
         jg = error_summary()
     except Exception as ex:  # Jaeger is optional
         jg = {"error": str(ex)}
-    b = collect(Kube(), {"fault": fault}, jg)
+    try:  # what a customer saw at this moment: lets scoring tell an outage from a latent risk
+        from probe import check_once
+        pr = check_once()
+    except Exception as ex:
+        pr = {"error": str(ex)}
+    b = collect(Kube(), {"fault": fault, "probe": pr}, jg)
     import gzip
     with (gzip.open(out, "wt") if out.endswith(".gz") else open(out, "w")) as f:
         json.dump(b, f)

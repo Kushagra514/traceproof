@@ -1,7 +1,7 @@
 // Blind test: faults written by someone who never saw the checks, after the code was frozen at a git tag.
 const LABEL: Record<string, string> = { traceproof_ai: 'TraceProof (Gemini + checks)', traceproof_checks: 'TraceProof checks only', b2_error_rate: 'B2 highest error rate' }
 const OUT: Record<string, [string, string]> = {
-  correct: ['right', 'text-ok'], abstained: ['said "not sure"', 'text-warn'], wrong: ['wrong service', 'text-bad'], false_alarm: ['false alarm', 'text-bad'],
+  correct: ['right', 'text-ok'], abstained: ['said "not sure"', 'text-warn'], wrong: ['wrong service', 'text-bad'], false_alarm: ['false alarm', 'text-bad'], risk_flagged: ['flagged as risk', 'text-info'],
 }
 
 // Every blind round side by side: measure, add checks for the gaps, freeze again, measure on NEW faults.

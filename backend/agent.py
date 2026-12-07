@@ -13,6 +13,7 @@ from checks import CHECKS
 from checks.base import CONFIRMED
 from diagnose import PRIORITY, diagnose
 from grouping import group
+from impact import kind, user_impact
 from narrow import brief, narrow
 from topology import SERVICES, topology
 
@@ -77,8 +78,9 @@ def validate_claims(claims: list[dict], known_ids: set[str]):
     return ok, dropped
 
 
-def investigate(src, use_ai: bool = True, probe_failures: int = 0):
+def investigate(src, use_ai: bool = True, probe_failures: int = 0, probe: dict | None = None):
     n = narrow(src)
+    imp = user_impact(src, probe)
     ctx = {"first_error": n["first_error"]}
     yield {"type": "stage", "ts": _ts(), "name": "collect", "text": f"Read {len(n['services'])} services"}
     yield topology(n, None, _ts())
@@ -181,7 +183,8 @@ def investigate(src, use_ai: bool = True, probe_failures: int = 0):
         if not claims:  # Gemini cited nothing valid: fall back to the check's own summary
             r = results[cause_id]
             claims = [{"text": r.summary, "evidence": [e["id"] for e in r.evidence]}]
-    yield {"type": "verdict", "ts": _ts(), "cause": cause_id, "service": cause_svc, "summary": summary, "claims": claims}
+    yield {"type": "verdict", "ts": _ts(), "cause": cause_id, "service": cause_svc, "summary": summary, "claims": claims,
+           "kind": kind(imp) if cause_id else None, "impact": imp}
     yield {**group(n, cause_svc, probe_failures), "ts": _ts()}
     # Incident clock marks: when the cause changed, and when customers first saw errors (UTC, ISO).
     first = n["first_error"]
