@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-07T07:35:56+00:00",
+  "at": "2026-12-07T09:34:54+00:00",
   "round": 1,
   "frozen_tag": "blind-freeze-1",
   "frozen_commit": null,
@@ -7,10 +7,10 @@
   "summary": {
     "traceproof_checks": {
       "faults": 24,
-      "correct": 20,
+      "correct": 19,
       "abstained": 4,
       "wrong": 0,
-      "false_alarm": 0,
+      "false_alarm": 1,
       "decoys": 2,
       "decoy_fooled": 0,
       "by_category": {
@@ -32,7 +32,7 @@
         },
         "networking": {
           "faults": 4,
-          "correct": 4
+          "correct": 3
         },
         "no_effect": {
           "faults": 2,
@@ -306,9 +306,9 @@
       "what": "cartservice Service targetPort changed 7070 -> 7071 (no rollout of clients)",
       "truth": null,
       "effect": "no_effect",
-      "named": null,
-      "check": null,
-      "outcome": "correct"
+      "named": "cartservice",
+      "check": "port_mismatch",
+      "outcome": "false_alarm"
     },
     {
       "fault": "B10",

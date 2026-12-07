@@ -58,6 +58,7 @@ def collect(kube: Kube, meta: dict | None = None, jaeger: dict | None = None) ->
 
     for res in ("deploy", "pods", "svc", "endpoints", "rs"):
         go("get", res, "-o", "json")
+    go("get", "networkpolicy", "-o", "json")
     go("get", "events", "--field-selector=type=Warning", "-o", "json")  # Warnings only: all events grow to MBs
     go("top", "pods")
     deploys = json.loads(cmds["kubectl get deploy -o json"]["stdout"]).get("items", [])

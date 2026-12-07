@@ -30,6 +30,8 @@ DESCRIBE = {
     "cannot_schedule": "is a pod Pending because no node can take it (requests too big, nodeSelector/affinity)",
     "cannot_create": "does Kubernetes refuse to create its pods (quota, LimitRange, admission)",
     "config_error": "is a container stuck on a config error (missing Secret/ConfigMap, bad command)",
+    "port_mismatch": "do the Service ports fail to line up (targetPort not a pod port, or callers dial a port the Service does not expose)",
+    "policy_blocks": "does a NetworkPolicy block a known caller from reaching the service's pods",
     "change_before_errors": "did this service change BEFORE the first error (rules out later, unrelated changes)",
 }
 SYSTEM = (

@@ -7,7 +7,7 @@ from checks.base import CONFIRMED
 from narrow import narrow
 
 # More specific explanations first.
-PRIORITY = ["replicas_zero", "image_pull", "config_error", "cannot_schedule", "cannot_create", "oom_killed", "env_diff", "no_endpoints", "rollout_stuck", "crash_loop", "resource_limits"]
+PRIORITY = ["replicas_zero", "image_pull", "config_error", "cannot_schedule", "cannot_create", "oom_killed", "env_diff", "no_endpoints", "port_mismatch", "policy_blocks", "rollout_stuck", "crash_loop", "resource_limits"]
 
 
 def diagnose(src) -> dict:

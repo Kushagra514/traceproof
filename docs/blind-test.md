@@ -105,6 +105,12 @@ A currencyservice rollout asked for a node label no node has. The new pod sat Pe
 
 If asked "why not 100%?": "Every miss is a 'not sure', never a wrong answer. The misses are clear kinds: port and traffic rules, slowness without errors, settings inside Redis. Each is a new check, and the same freeze-and-test loop will measure it honestly."
 
+## After round 2: two more general checks (NOT blind yet)
+- `port_mismatch`: the Service's targetPort isn't a port its pods declare, or **every** caller dials a port the Service doesn't expose. If callers disagree among themselves, the odd caller's own setting is wrong, so the Service is not blamed.
+- `policy_blocks`: a NetworkPolicy on the service's pods lets in only some pods, and a known caller isn't one of them. Snapshots now also save NetworkPolicies; older snapshots (including R10) don't have them, so this check says "not checked" there.
+
+Re-scored with this code (greyed out on the Scoreboard, never quoted as blind): round 2 is 18/24 (R09, R11 now found), round 1 is 19/24. Round 1's B10 is now a **false alarm**: the cart Service's targetPort really was wrong, but existing connections kept working so users saw nothing. As with R17, TraceProof reports a real but not-yet-hurting misconfiguration as the cause. We count it against us rather than tune the check. The proper fix is to show "latent risk" apart from "cause of this outage". A round 3 blind set is needed to measure these checks honestly.
+
 ## Round 2 not yet done
 - With Gemini on (`--ai`): not run yet, pending quota.
 - `faults/reset.sh` does not undo R11 (the Service port change): re-applying the manifest fails with a duplicate port name. Restore it by hand first: `kubectl patch svc checkoutservice --type=json -p '[{"op":"replace","path":"/spec/ports/0/port","value":5050}]'`.
