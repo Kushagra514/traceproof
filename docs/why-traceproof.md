@@ -13,6 +13,7 @@
 | Alert storms | **Many signals → one cause**: every error signal sorted into cause, symptoms (services that call it) and unrelated |
 | No alert fired | **Auto-detect**: a probe loads the shop like a customer and starts the investigation by itself |
 | AI that guesses | 0 false alarms on 3 shops where nothing was broken; says "no cause" instead |
+| "Does it work on faults you didn't build for?" | **Blind test** (docs/blind-test.md): 24 faults written by someone who never saw the code, after it was frozen. Found 9/18 real faults, said "not sure" on 9, **0 wrong, 0 false alarms**. An error-rate rule: 2 right, 16 wrong, 6 false alarms |
 
 ## "Why not just use Google's Gemini Cloud Assist investigations?"
 Cloud Assist is Google's own root-cause helper for GKE and gives a *probable* cause from Google's telemetry and knowledge. Say:
@@ -23,4 +24,4 @@ Cloud Assist is Google's own root-cause helper for GKE and gives a *probable* ca
 Do not claim we are more accurate than Cloud Assist: we have not measured it.
 
 ## Limits to say out loud
-9 checks cover common faults, not everything. Our test shop is a demo app. Only 7 of 11 services send traces. The numbers come from our own fault set (plus 10 unseen faults); Kaushik's sealed set is the outside test.
+9 checks cover common faults, not everything. Our test shop is a demo app. Only 7 of 11 services send traces. On our own 12 faults it is 12/12; on 24 blind faults it found 9 of 18 real ones (the rest "not sure", none wrong). Known gaps from the blind test: pods that can't be scheduled or created, missing Secrets, slowness without errors, and settings inside Redis. Kaushik's sealed set is still to run.

@@ -289,7 +289,10 @@ def bench_latest():
     f = ROOT / "bench" / "results" / "latest.json"
     if not f.exists():
         raise HTTPException(404, "run bench/run.py first")
-    return json.loads(f.read_text())
+    out = json.loads(f.read_text())
+    b = f.parent / "blind.json"
+    out["blind"] = json.loads(b.read_text()) if b.exists() else None
+    return out
 
 
 @app.get("/runs")

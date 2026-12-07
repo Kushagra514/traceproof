@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { API } from '../useRun'
+import BlindTest from './BlindTest'
 
 const NAMES: Record<string, string> = { traceproof: 'TraceProof (Gemini + checks)', traceproof_no_ai: 'TraceProof checks only', b1_one_prompt: 'B1 one Gemini prompt', b2_error_rate: 'B2 highest error rate' }
 
@@ -17,6 +18,7 @@ export default function Scoreboard() {
   const cell = (f: string, sys: string) => { const r = d.rows.find((x: any) => x.fault === f && x.system === sys); return r ? (r.ac1 ? '✓' : '✗') : '–' }
   return (
     <div className="space-y-5 overflow-y-auto p-2">
+      <BlindTest b={d.blind} />
       <div className="text-sm text-mute">Every number comes from <code>bench/results/latest.json</code> (run {d.at}, model {d.model}). {d.note}</div>
       <div className="h-72 rounded-2xl border border-line bg-panel p-4">
         <ResponsiveContainer><BarChart data={chart}><CartesianGrid stroke="#1e2a3d" /><XAxis dataKey="name" stroke="#8394ad" fontSize={12} /><YAxis stroke="#8394ad" allowDecimals={false} /><Tooltip contentStyle={{ background: '#111826', border: '1px solid #1e2a3d' }} /><Legend />

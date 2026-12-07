@@ -28,9 +28,10 @@ Show the proposed fix and its dry-run output. "Nothing has changed yet." Click *
 
 ## Minute 6-7: the proof it works
 Scoreboard tab: "12 faults. Checks alone name the right service 12/12; a simple error-rate rule gets 3/12; one Gemini prompt over raw logs gets X/12." (Only read numbers that are on screen.) Say what Gemini adds: it chooses what to check and writes the summary; it cannot set a label.
+Then point at the **BLIND TEST** box at the top: "That was our own homework. So we froze the code and had someone who never saw it write 24 new failures. It found 9 of the 18 real ones, said 'not sure' on the rest, and **never blamed the wrong service**: 0 wrong, 0 false alarms. The error-rate rule blamed the wrong service 16 times." (Script: docs/blind-test.md.)
 
 ## Minute 7-8: the postmortem and limits
-Postmortem tab: draft built only from recorded evidence. Limits to say out loud: 12 known faults plus 10 unseen ones; only 7 of 11 services send traces so some evidence comes from logs and change history; cost numbers are tokens only until pricing is verified.
+Postmortem tab: draft built only from recorded evidence. Limits to say out loud: 12/12 on our faults but 9/18 on blind ones (misses are "not sure", never wrong; gaps: pods that can't start, missing Secrets, slowness, Redis settings); only 7 of 11 services send traces so some evidence comes from logs and change history; cost numbers are tokens only until pricing is verified.
 
 ## If something breaks
 - Gemini slow or quota exceeded: untick the Gemini box. The checks still name the cause (say so: "this is our fallback").
