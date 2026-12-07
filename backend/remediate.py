@@ -25,7 +25,7 @@ def plan(check: str, service: str) -> dict | None:
         return {"title": f"Scale {service} back to 1 replica", "args": ["scale", d, "--replicas=1"]}
     if check == "no_endpoints":
         return {"title": f"Point the {service} Service back at its pods", "args": ["patch", f"svc/{service}", "-p", json.dumps({"spec": {"selector": {"app": service}}})]}
-    if check in ("env_diff", "oom_killed", "crash_loop", "image_pull", "rollout_stuck", "resource_limits"):
+    if check in ("env_diff", "oom_killed", "crash_loop", "image_pull", "rollout_stuck", "resource_limits", "cannot_schedule", "config_error"):
         return {"title": f"Roll {service} back to its previous revision", "args": ["rollout", "undo", d]}
     return None
 

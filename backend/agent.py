@@ -27,6 +27,9 @@ DESCRIBE = {
     "replicas_zero": "is the deployment scaled to zero replicas",
     "resource_limits": "is the container using its whole CPU limit (throttled)",
     "no_endpoints": "does the Service have no endpoints although pods run (selector mismatch)",
+    "cannot_schedule": "is a pod Pending because no node can take it (requests too big, nodeSelector/affinity)",
+    "cannot_create": "does Kubernetes refuse to create its pods (quota, LimitRange, admission)",
+    "config_error": "is a container stuck on a config error (missing Secret/ConfigMap, bad command)",
     "change_before_errors": "did this service change BEFORE the first error (rules out later, unrelated changes)",
 }
 SYSTEM = (

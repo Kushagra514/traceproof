@@ -108,8 +108,16 @@ def main():
            "note": "Faults written and injected by an independent author who did not read the detection code, after the code was frozen at the tag above. Ground truth (faults/blind.yaml) was written before scoring.",
            "summary": summary, "rows": rows}
     d = ROOT / "bench" / "results"
-    for f in (d / f"blind-r{rnd}.json", d / "blind.json"):
-        f.write_text(json.dumps(out, indent=2))
+    first = d / f"blind-r{rnd}.json"
+    if first.exists() and "--force" not in sys.argv:
+        # A round is scored once, with the frozen code. Later re-runs (after fixes) are NOT blind: keep them apart.
+        out["note"] = "RE-SCORE with later code, NOT a blind result. " + out["note"]
+        out["frozen_commit"] = None
+        (d / f"blind-r{rnd}-rescore.json").write_text(json.dumps(out, indent=2))
+        print(f"round {rnd} already scored; wrote blind-r{rnd}-rescore.json (not blind)")
+    else:
+        for f in (first, d / "blind.json"):
+            f.write_text(json.dumps(out, indent=2))
     print(json.dumps(summary, indent=2))
 
 
