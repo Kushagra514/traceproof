@@ -35,6 +35,7 @@ Read `DEPENDENCIES.md` for what we install versus write, and `CLAUDE.md` for the
 ```bash
 cd backend && DEMO_MODE=1 ../.venv/bin/uvicorn app:app --port 8000   # API
 cd web && npm run dev                                                 # screen at http://localhost:5173
+./scripts/preflight.sh                                                # before any demo: cluster, login, forwards, journey, API, web, Gemini
 cd backend && ../.venv/bin/python -m pytest -q                        # tests (no cluster, no Gemini needed)
 cd backend && ../.venv/bin/python ../bench/run.py                     # benchmark (needs Gemini quota for the AI rows)
 ```

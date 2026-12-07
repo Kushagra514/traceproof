@@ -4,7 +4,8 @@ Before you start (5 min earlier):
 1. `kubectl get pods` shows everything Running. If not: `./faults/reset.sh`.
 2. Port forwards: `./scripts/port-forwards.sh` (own terminal). API: `cd backend && AUTO_PROBE=1 DEMO_MODE=1 ../.venv/bin/uvicorn app:app --port 8000`
 3. Web: `cd web && npm run dev`, open http://localhost:5173 on the big screen. Port-forward Jaeger and the frontend if you want to show them.
-4. Open this file's "If something breaks" at the bottom in another tab.
+4. Run `./scripts/preflight.sh`. Every line must say ok (a Gemini warning is fine: the checks still decide). It renews the read-only login if it is old.
+5. Open this file's "If something breaks" at the bottom in another tab.
 
 ## Minute 0-1: the problem (no screen needed)
 "When an app on Kubernetes breaks, the on-call engineer sees a red alert and has to dig through logs, traces and changes. We built TraceProof: it says which service broke and shows the proof. Gemini suggests, our code decides, a human approves."
