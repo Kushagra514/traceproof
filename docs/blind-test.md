@@ -1,17 +1,18 @@
 # Blind test: faults we had never seen
 
-Two rounds. Round 1 measured us; we added general checks for the gaps it found; then we froze the code again and round 2 measured us on 24 **new** faults from a different independent author. Round 2 is at the end.
+Three rounds. Each time: freeze the code, have an independent author who can't see it write 24 **new** faults, score once, then add general checks for the gaps. Rounds 2 and 3 are at the end.
 
 ## Both rounds at a glance
-| | Round 1 (frozen `blind-freeze-1`) | Round 2 (frozen `blind-freeze-2`) |
-|---|---|---|
-| Right overall | 15 / 24 | **16 / 24** |
-| Real faults found | 9 / 18 (50%) | **12 / 19 (63%)** |
-| Said "not sure" | 9 | 7 |
-| Named the wrong service | **0** | **0** |
-| False alarms | 0 / 6 | 1 / 5 |
-| Fooled by a decoy | 0 / 2 | 0 / 2 |
-| B2 (highest error rate) right | 2 / 24 | 1 / 24 |
+| | Round 1 (`blind-freeze-1`) | Round 2 (`blind-freeze-2`) | Round 3 (`blind-freeze-3`) |
+|---|---|---|---|
+| Right overall | 15 / 24 | 16 / 24 | **17 / 24** |
+| Real faults found | 9 / 18 (50%) | 12 / 19 (63%) | **13 / 18 (72%)** |
+| Said "not sure" | 9 | 7 | 5 |
+| Named the wrong service | **0** | **0** | **0** |
+| False alarms | 0 / 6 | 1 / 5 | **0 / 5** (2 flagged as risk, correctly) |
+| Real outages labelled "risk" | n/a | n/a | **8** (service still right) |
+| Fooled by a decoy | 0 / 2 | 0 / 2 | 0 / 2 |
+| B2 (highest error rate) right | 2 / 24 | 1 / 24 | 5 / 24 |
 
 Round 1 re-scored with the round 2 code gives 20/24, but that is **not** a blind number (we wrote the checks after seeing those faults), so it is shown greyed out and never quoted as a result.
 
@@ -125,3 +126,39 @@ Limit: the probe only loads `/` and `/cart`, so a broken page section (R09's rec
 - With Gemini on (`--ai`): not run yet, pending quota.
 - `faults/reset.sh` does not undo R11 (the Service port change): re-applying the manifest fails with a duplicate port name. Restore it by hand first: `kubectl patch svc checkoutservice --type=json -p '[{"op":"replace","path":"/spec/ports/0/port","value":5050}]'`.
 - Kaushik's sealed set is still to run.
+
+# Round 3
+
+Every number here comes from `bench/results/blind-r3.json`. Re-run with:
+`cd backend && ../.venv/bin/python ../bench/blind.py --round 3 --tag blind-freeze-3`
+
+Code frozen at `blind-freeze-3` (commit 9d6d4ca), after adding `port_mismatch`, `policy_blocks` and the outage-vs-risk split. A third independent author wrote T01–T24 (`faults/blind3/`, truth in `faults/blind3.yaml`). `git diff blind-freeze-3 -- backend/` was empty when scored. Snapshots in this round record the customer page check, so the outage-vs-risk split is measured for the first time.
+
+## Results
+| | TraceProof (checks only) | B2: highest error rate |
+|---|---|---|
+| Right overall | **17 / 24** | 5 / 24 |
+| Real faults found | **13 / 18** | 5 / 18 |
+| Said "not sure" | 5 | 0 |
+| **Named the wrong service** | **0** | 13 |
+| **False alarms** (6 changes customers didn't notice) | **0** (2 named as risks) | 6 |
+| Fooled by a decoy | 0 / 2 | 0 / 2 |
+
+Wins from checks added after round 2, on faults they never saw: T08 (Service targetPort, `port_mismatch`), and the startup checks again on T01 (LimitRange), T05 (missing Secret), T11 (runAsNonRoot), T15 (nodeSelector).
+
+## What to say in the pitch now (30 seconds)
+"We didn't want a score on our own homework. Three times we froze the code and had a new author, who never saw it, write 24 failures we'd never seen. Real faults found went 50%, 63%, 72% as we added general checks for each round's gaps. Across all 72 blind faults, TraceProof **never named the wrong service**; when it doesn't know, it says 'not sure'. An error-rate dashboard got 8 of 72 right and blamed the wrong service 47 times."
+
+## Outage vs risk: half right, and the misses are one-sided
+- **Right on both latent faults:** T04 (new emailservice pod crash-looping while the old one serves) and T17 (frontend rollout stuck on anti-affinity) were named as **risks**, not alarms. Under round 2's rules both would have been false alarms.
+- **Wrong on 8 real outages:** T03, T05, T06, T08, T14, T15, T23, T24 were labelled "risk · no outage seen", though the service named was right in every one. The page check only loads `/` and `/cart`. Checkout failures (T05, T06, T08, T15, T24), a missing ad block (T03, T14) and slow pages (T23) all pass it.
+- So right now, "risk" means "the home and cart pages work", not "nobody is hurt". Fix (round 4): the page check must also load a product page, add to cart and check out, and a service with **zero available pods** should never be called a risk, whatever the page check says.
+
+## What we missed (all 5 "not sure", none wrong)
+- **DNS and host overrides (2):** T07 (stale hostAliases in frontend), T09 (cartservice with a broken DNS server). New kind.
+- **Wrong image that runs fine (1):** T10, same gap as R13.
+- **Inside Redis (2):** T18 (requirepass), T19 (read-only snapshot dir). Same gap as rounds 1 and 2.
+
+## Notes from the fault author
+- The laptop suspended twice. T11 was re-run from clean after the first suspend; the second fell between two faults.
+- This author found kindnet does **not** enforce NetworkPolicy, so there is no NetworkPolicy fault this round (round 2's author reported the opposite; unresolved).

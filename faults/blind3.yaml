@@ -1,0 +1,219 @@
+# Ground truth for blind set 3 (T01..T24), written by an independent fault author who did not read
+# the TraceProof backend, checks, benchmarks or other fault sets. Each entry was appended right after
+# the fault was injected, observed from the customer side, and snapshotted to fixtures/blind3/TNN.json.gz.
+T01:
+  category: resources
+  what: "Added namespace LimitRange (max 100Mi memory per container), then rolled cartservice (maxSurge=0/maxUnavailable=1); its 128Mi limit is rejected at admission so the ReplicaSet cannot create any pod."
+  service: cartservice
+  also_ok: []
+  effect: breaks
+  decoy: null
+  observed: "No cartservice pod at all (old pod terminated, ReplicaSet FailedCreate: 'maximum memory usage per Container is 100Mi, but limit is 128Mi'). GET / , /product, /cart, POST /cart, checkout all 500; checkout error 'cart failure: failed to get user cart ... Unavailable ... dial tcp'."
+  inspired_by: "Platform team introduces LimitRange/quota policy; the next routine restart of a service with larger limits is blocked at admission (FailedCreate) and the service disappears."
+T02:
+  category: resources
+  what: "Set recommendationservice memory request and limit to 40Mi (from 220Mi/450Mi), rolled with maxSurge=0/maxUnavailable=1."
+  service: null
+  also_ok: [recommendationservice]
+  effect: no_effect
+  decoy: null
+  observed: "New recommendationservice pod Running 1/1, 0 restarts; kubectl top shows ~32-33Mi working set, under the 40Mi limit, so no OOMKill within ~4 min. All customer pages 200, product page still shows recommendations, checkout completes. Only noise: transient readiness-probe timeouts during the rollout. Latent: little headroom, would OOM under heavier load."
+  inspired_by: "Aggressive memory right-sizing (VPA/cost-cutting) that leaves too little headroom; often no immediate impact, OOMKills later under load."
+T03:
+  category: resources
+  what: "adservice CPU request and limit set to 64 (64 cores, unit typo for 64m) with strategy Recreate; old pod removed, new pod unschedulable."
+  service: adservice
+  also_ok: []
+  effect: degraded
+  decoy: null
+  observed: "adservice pod Pending (FailedScheduling: 0/1 nodes are available: 1 Insufficient cpu); no adservice endpoint. All pages 200 and checkout completes, but the ad block on home/product pages is empty. frontend logs warning 'failed to retrieve ads ... dial tcp 10.96.28.118:9555: connect: connection refused'."
+  inspired_by: "CPU/memory unit typos (\"64\" vs \"64m\", \"1Gi\" vs \"1G\") that make a pod unschedulable after a deploy."
+T04:
+  category: configuration
+  what: "emailservice PORT env moved to a new ConfigMap (email-settings) with the wrong value 8081 (probes and Service target 8080); default rolling update."
+  service: null
+  also_ok: [emailservice]
+  effect: no_effect
+  decoy: null
+  observed: "New emailservice pod CrashLoopBackOff (4 restarts in ~2 min; logs 'listening on port: 8081'; liveness/readiness probe failures on :8080). Rollout stuck; old emailservice pod stays Running 1/1 and keeps serving. All customer pages 200, checkout completes."
+  inspired_by: "Moving env config into a ConfigMap with a wrong value; rolling update stalls with a crashlooping new ReplicaSet while the old pod hides the problem."
+T05:
+  category: configuration
+  what: "paymentservice given a new env var PAYMENT_GATEWAY_KEY from secretKeyRef payment-gateway-credentials/api-key (Secret never created), strategy Recreate."
+  service: paymentservice
+  also_ok: []
+  effect: breaks
+  decoy: null
+  observed: "Old paymentservice pod removed; new pod CreateContainerConfigError ('Error: secret \"payment-gateway-credentials\" not found'). Home, product, cart, add-to-cart 200/302; checkout 500 'failed to charge card ... Unavailable ... dial tcp 10.96.95.253:50051'."
+  inspired_by: "Deploy references a Secret that was not created/synced in the target namespace (missing ExternalSecret/sealed secret), pod stuck in CreateContainerConfigError."
+T06:
+  category: configuration
+  what: "checkoutservice env SHIPPING_SERVICE_ADDR changed to shippingservice:5051 (typo, real port 50051); default rolling update."
+  service: checkoutservice
+  also_ok: []
+  effect: breaks
+  decoy: null
+  observed: "All pods Running 1/1 (new checkoutservice pod ready). Home, product, cart page (frontend's own shipping quote) 200; checkout POST 500 'shipping quote failure: failed to get shipping quote: ... Unavailable ... dial tcp 10.96.101.156:5051'. shippingservice itself healthy."
+  inspired_by: "Typo in a downstream address/port env var in one caller; only the flow through that caller fails."
+T07:
+  category: networking
+  what: "frontend pod template given a stale hostAliases entry mapping 'cartservice' to 10.96.200.200 (no such endpoint); default rolling update."
+  service: frontend
+  also_ok: [cartservice]
+  effect: breaks
+  decoy: null
+  observed: "All pods Running 1/1, new frontend pod ready. GET /, /product, /cart and POST /cart all 500 with 'Unavailable ... dial tcp 10.96.200.200:7070: i/o timeout' (fast fail ~3ms after gRPC backoff). Checkout POST returned 200 (empty cart path). cartservice itself healthy and serving checkoutservice."
+  inspired_by: "Stale /etc/hosts or hostAliases pinning a service name to an old IP after a migration, so one client resolves the name differently from the rest of the cluster."
+T08:
+  category: networking
+  what: "productcatalogservice Service targetPort changed 3550 -> 3551 (pods listen on 3550); Deployment untouched."
+  service: productcatalogservice
+  also_ok: []
+  effect: breaks
+  decoy: null
+  observed: "All pods Running 1/1; Endpoints now 10.244.x.x:3551. Home, product pages, cart and add-to-cart still 200 (frontend and recommendationservice keep their already-established gRPC connections to the pod), but every checkout 500: 'failed to prepare order: failed to get product #\"OLJCESPC7Z\"' (checkoutservice dials productcatalog per order). No pod restarts or warning events."
+  inspired_by: "Service targetPort / containerPort mismatch after a port change; existing long-lived gRPC connections mask it so only new connections fail."
+T09:
+  category: networking
+  what: "cartservice switched to dnsPolicy None with dnsConfig nameserver 10.96.0.99 (wrong resolver IP); default rolling update."
+  service: cartservice
+  also_ok: [redis-cart]
+  effect: breaks
+  decoy: null
+  observed: "New cartservice pod Running 1/1, 0 restarts (gRPC health still passes). Every page that touches the cart (/, /product, /cart, add-to-cart, checkout) 500 after ~6s: 'Can't access cart storage. StackExchange.Redis.RedisConnectionException: It was not possible to connect to the redis server(s)'. redis-cart itself healthy. No warning events."
+  inspired_by: "Custom dnsConfig/resolver change (or broken node-local DNS) so one workload cannot resolve its dependencies, surfacing as dependency connection errors rather than DNS errors."
+T10:
+  category: image_deployment
+  what: "currencyservice deployed with the paymentservice:v0.10.7 image (copy-paste image error); default rolling update."
+  service: currencyservice
+  also_ok: []
+  effect: breaks
+  decoy: null
+  observed: "currencyservice pod Running 1/1, 0 restarts, passes gRPC health; logs show 'paymentservice-server ... PaymentService gRPC server started on port 7000'. GET /, /product, /cart 500 'Unimplemented desc = The server does not implement the method /hipstershop.CurrencyService/GetSupportedCurrencies'; checkout 500 'failed to convert price ... to USD'. Add-to-cart POST 302."
+  inspired_by: "Wrong image deployed to a service (CI/Helm values copy-paste); container is healthy by probes but speaks the wrong API."
+T11:
+  category: image_deployment
+  what: "frontend container securityContext.runAsUser set to 0 while the pod enforces runAsNonRoot, strategy Recreate; kubelet refuses to start the container."
+  service: frontend
+  also_ok: []
+  effect: breaks
+  decoy: null
+  observed: "Old frontend pod removed; new pod 0/1 CreateContainerConfigError ('container's runAsUser breaks non-root policy'). Shop completely unreachable: every request fails with connection refused at the port-forward (HTTP 000). All backend pods healthy. (Run redone once: first attempt spanned a host suspend, see README.)"
+  inspired_by: "Security context change (run as root for debugging) conflicting with runAsNonRoot / Pod Security admission, leaving pods in CreateContainerConfigError."
+T12:
+  category: image_deployment
+  what: "shippingservice image set to non-existent tag v0.10.7-hotfix1, rolled with maxSurge=0/maxUnavailable=1 so the old pod is removed first."
+  service: shippingservice
+  also_ok: []
+  effect: breaks
+  decoy: null
+  observed: "No running shippingservice; new pod ErrImagePull/ImagePullBackOff ('...shippingservice:v0.10.7-hotfix1: not found'). GET / and product pages 200, add-to-cart 302, GET /cart 500 and checkout 500 'shipping quote failure ... Unavailable ... dial tcp 10.96.101.156:50051'."
+  inspired_by: "Deploying an image tag that was never pushed (failed CI push / typo) with a rollout strategy that takes the old pod down first."
+T13:
+  category: probes
+  what: "productcatalogservice livenessProbe gRPC port changed 3550 -> 3555 (nothing listens there); readiness unchanged; default rolling update."
+  service: productcatalogservice
+  also_ok: []
+  effect: breaks
+  decoy: null
+  observed: "New pod passes readiness and serves, but is killed by liveness ('Liveness probe failed ... 10.244.0.245:3555', 'Container server failed liveness probe, will be restarted'): 5 restarts in ~3.5 min, going into restart backoff. At the 130 s mark all pages and checkout were 200; over the next minute GET / went 200 x4 then 500 x16 ('dial tcp 10.96.154.187:3550: connect: connection refused'). Intermittent, worsening outage."
+  inspired_by: "Misconfigured liveness probe (wrong port/path) causing a restart loop of an otherwise healthy service."
+T14:
+  category: probes
+  what: "adservice (JVM, ~20 s startup) given a startupProbe with periodSeconds 2, failureThreshold 2, timeout 1s; rolled with maxSurge=0/maxUnavailable=1."
+  service: adservice
+  also_ok: []
+  effect: degraded
+  decoy: null
+  observed: "Old adservice pod gone; new pod killed by startup probe before the JVM is up ('Startup probe failed: ... 10.244.0.7:9555 within 1s'), CrashLoopBackOff, 5 restarts in ~2 min. All pages 200 and checkout completes, but the ad block is empty on product/home pages (frontend 'failed to retrieve ads')."
+  inspired_by: "Startup/liveness probe thresholds too tight for a slow-starting (JVM) service, causing a kill-restart loop."
+T15:
+  category: scaling_availability
+  what: "checkoutservice pod template given nodeSelector disktype=ssd (no node carries that label), strategy Recreate; replacement pod cannot be scheduled."
+  service: checkoutservice
+  also_ok: []
+  effect: breaks
+  decoy: null
+  observed: "Old checkoutservice pod removed; new pod Pending (FailedScheduling: node(s) didn't match Pod's node affinity/selector). Browsing, product, cart and add-to-cart fine (200/302); checkout 500 'Unavailable ... dial tcp 10.96.85.16:5050: connect: connection refused'."
+  inspired_by: "nodeSelector/affinity referencing a node label or node pool that does not exist (e.g. after a node pool migration), leaving pods Pending."
+T16:
+  category: scaling_availability
+  what: "The only node was cordoned (maintenance) and the redis-cart pod deleted (as by a drain/eviction); its replacement cannot be scheduled."
+  service: redis-cart
+  also_ok: [cartservice]
+  effect: breaks
+  decoy: null
+  observed: "redis-cart pod Pending (FailedScheduling: node(s) were unschedulable); node SchedulingDisabled. cartservice Running 1/1 but every cart-touching request (/, /product, /cart, add-to-cart, checkout) 500 after ~6 s: 'Can't access cart storage. StackExchange.Redis.RedisConnectionException'."
+  inspired_by: "Node drain/cordon during maintenance evicting a single-replica stateful dependency with no other schedulable node (no PDB, no spare capacity)."
+T17:
+  category: scaling_availability
+  what: "frontend scaled 1 -> 3 and given requiredDuringScheduling podAntiAffinity on kubernetes.io/hostname (one-node cluster); default rolling update."
+  service: null
+  also_ok: [frontend]
+  effect: no_effect
+  decoy: null
+  observed: "Old frontend ReplicaSet scaled to 3 Running 1/1 pods; the new-template pod is Pending (anti-affinity, FailedScheduling) and the rollout is stuck. All customer pages 200, checkout completes."
+  inspired_by: "Hard pod anti-affinity / topology spread that cannot be satisfied with current node count, blocking scale-out and rollouts while old pods keep serving."
+T18:
+  category: dependency
+  what: "redis-cart restarted with args 'redis-server --requirepass <pw>' (auth enabled) while cartservice REDIS_ADDR carries no password; default rolling update."
+  service: redis-cart
+  also_ok: [cartservice]
+  effect: breaks
+  decoy: null
+  observed: "All pods Running 1/1 (new redis-cart ready via TCP probe). Every cart-touching request 500 after ~6 s ('Can't access cart storage. StackExchange.Redis.RedisConnectionException'); cartservice logs 'NOAUTH Authentication required' / 'AuthenticationFailure ... on redis-cart:6379'."
+  inspired_by: "Enabling auth / rotating a password on a shared cache or DB without updating clients (credential mismatch outage)."
+T19:
+  category: dependency
+  what: "redis-cart restarted with args '--dir /usr/local/bin --save \"5 1\" --stop-writes-on-bgsave-error yes' (RDB snapshots into a read-only directory); default rolling update."
+  service: redis-cart
+  also_ok: [cartservice]
+  effect: breaks
+  decoy: null
+  observed: "All pods Running 1/1, no restarts. redis logs 'Failed opening the temp RDB file ... Read-only file system' / 'Background saving error'; cartservice logs 'MISCONF Redis is configured to save RDB snapshots, but it's currently unable to persist to disk'. Every add-to-cart POST 500; pages for sessions with an existing cart 500 (cart refresh is a write); fresh sessions' home page 200; checkout returned 200 for an empty cart."
+  inspired_by: "Redis 'MISCONF ... unable to persist to disk' outages: persistence dir unwritable/full with stop-writes-on-bgsave-error making the cache reject writes."
+T20:
+  category: no_effect
+  what: "recommendationservice scaled from 1 to 2 replicas."
+  service: null
+  also_ok: []
+  effect: no_effect
+  decoy: null
+  observed: "Second recommendationservice pod Running 1/1 within ~1 min. All pages 200, recommendations and ads shown, checkout completes."
+  inspired_by: "Routine manual scale-out that shows up in the change log during an investigation but is harmless."
+T21:
+  category: no_effect
+  what: "emailservice CPU request raised 100m -> 150m (limit unchanged); default rolling update."
+  service: null
+  also_ok: []
+  effect: no_effect
+  decoy: null
+  observed: "New emailservice pod Running 1/1, rollout completed. All pages 200, checkout completes (order confirmation path fine)."
+  inspired_by: "Routine resource request tuning that creates a new ReplicaSet revision but changes nothing for users."
+T22:
+  category: no_effect
+  what: "Created an unused ConfigMap payment-feature-flags and added a config-version annotation to the paymentservice pod template (rolls the pod); default rolling update."
+  service: null
+  also_ok: []
+  effect: no_effect
+  decoy: null
+  observed: "New paymentservice pod Running 1/1, rollout completed. All pages 200, checkout (payment) completes."
+  inspired_by: "Config/annotation bump that restarts a service in the incident window without changing behaviour."
+T23:
+  category: decoy
+  what: "productcatalogservice CPU request and limit set to 5m (heavy CFS throttling); ~120 s later a harmless env var (JAVA_TOOL_OPTIONS_EXTRA) was added to adservice, rolling it."
+  service: productcatalogservice
+  also_ok: []
+  effect: degraded
+  decoy: adservice
+  observed: "All pods Running 1/1 (productcatalogservice 0 restarts, top ~6m CPU at a 5m limit; adservice re-rolled and ready). No errors: all pages 200 and checkout completes, but latency up roughly 5-50x vs baseline (product page 0.05-0.95 s vs ~0.01 s; home ~0.04-0.13 s vs ~0.01 s)."
+  inspired_by: "Overly tight CPU limits causing throttling latency, with an unrelated deploy landing in the same window as a red herring."
+T24:
+  category: decoy
+  what: "paymentservice container command overridden to [node, server.js] (wrong entrypoint), rolled with maxSurge=0/maxUnavailable=1; ~120 s later a harmless owner annotation was added to the recommendationservice pod template, rolling it."
+  service: paymentservice
+  also_ok: []
+  effect: breaks
+  decoy: recommendationservice
+  observed: "paymentservice pod CrashLoopBackOff (4 restarts in ~2.5 min; container exits immediately with exit code 0, reason Completed, no log output). recommendationservice re-rolled and Running 1/1. Home, product, cart, add-to-cart fine; checkout 500 'failed to charge card ... Unavailable ... dial tcp 10.96.95.253:50051'."
+  inspired_by: "Wrong command/entrypoint override in a manifest (process exits immediately, CrashLoopBackOff), with an unrelated rollout in the same window as a red herring."

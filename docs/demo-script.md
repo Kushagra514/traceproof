@@ -28,10 +28,10 @@ Show the proposed fix and its dry-run output. "Nothing has changed yet." Click *
 
 ## Minute 6-7: the proof it works
 Scoreboard tab: "12 faults. Checks alone name the right service 12/12; a simple error-rate rule gets 3/12; one Gemini prompt over raw logs gets X/12." (Only read numbers that are on screen.) Say what Gemini adds: it chooses what to check and writes the summary; it cannot set a label.
-Then point at the **BLIND TEST** box at the top: "That was our own homework. So we froze the code and had someone who never saw it write 24 new failures. It found half the real ones and said 'not sure' on the rest. We added general checks for the gaps, froze again, and a different author wrote 24 more: 63% found. Across all 48, it **never blamed the wrong service**. The error-rate rule blamed the wrong service 34 times." (Script: docs/blind-test.md.)
+Then point at the **BLIND TEST** box at the top: "That was our own homework. So we froze the code and had someone who never saw it write 24 new failures. It found half the real ones and said 'not sure' on the rest. We added general checks for the gaps and froze again, twice, each time with a new author: 50%, then 63%, then 72%. Across all 72, it **never blamed the wrong service**. The error-rate rule blamed the wrong service 47 times." (Script: docs/blind-test.md.)
 
 ## Minute 7-8: the postmortem and limits
-Postmortem tab: draft built only from recorded evidence. Limits to say out loud: 12/12 on our faults; blind: 9/18 then 12/19 (misses are "not sure", never wrong; gaps: port/NetworkPolicy mistakes on healthy pods, slowness, Redis settings); only 7 of 11 services send traces so some evidence comes from logs and change history; cost numbers are tokens only until pricing is verified.
+Postmortem tab: draft built only from recorded evidence. Limits to say out loud: 12/12 on our faults; blind: 9/18, 12/19, 13/18; the "risk" label is too eager (8 real outages called risk in round 3, because the page check skips checkout) (misses are "not sure", never wrong; gaps: port/NetworkPolicy mistakes on healthy pods, slowness, Redis settings); only 7 of 11 services send traces so some evidence comes from logs and change history; cost numbers are tokens only until pricing is verified.
 
 ## If something breaks
 - Gemini slow or quota exceeded: untick the Gemini box. The checks still name the cause (say so: "this is our fallback").
