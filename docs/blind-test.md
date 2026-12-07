@@ -1,18 +1,21 @@
 # Blind test: faults we had never seen
 
-Three rounds. Each time: freeze the code, have an independent author who can't see it write 24 **new** faults, score once, then add general checks for the gaps. Rounds 2 and 3 are at the end.
+Four rounds. Each time: freeze the code, have an independent author who can't see it write 24 **new** faults, score once, then add general checks for the gaps. Rounds 2 and 3 are at the end.
 
 ## Both rounds at a glance
-| | Round 1 (`blind-freeze-1`) | Round 2 (`blind-freeze-2`) | Round 3 (`blind-freeze-3`) |
-|---|---|---|---|
-| Right overall | 15 / 24 | 16 / 24 | **17 / 24** |
-| Real faults found | 9 / 18 (50%) | 12 / 19 (63%) | **13 / 18 (72%)** |
-| Said "not sure" | 9 | 7 | 5 |
-| Named the wrong service | **0** | **0** | **0** |
-| False alarms | 0 / 6 | 1 / 5 | **0 / 5** (2 flagged as risk, correctly) |
-| Real outages labelled "risk" | n/a | n/a | **8** (service still right) |
-| Fooled by a decoy | 0 / 2 | 0 / 2 | 0 / 2 |
-| B2 (highest error rate) right | 2 / 24 | 1 / 24 | 5 / 24 |
+| | Round 1 | Round 2 | Round 3 | Round 4 |
+|---|---|---|---|---|
+| Right overall | 15 / 24 | 16 / 24 | 17 / 24 | 15 / 24 |
+| Real faults found | 9 / 18 (50%) | 12 / 19 (63%) | 13 / 18 (72%) | 10 / 17 (59%) |
+| Said "not sure" | 9 | 7 | 5 | 7 |
+| Named the wrong service | **0** | **0** | **0** | **0** |
+| False alarms | 0 / 6 | 1 / 5 | 0 / 6 | **0 / 7** |
+| Latent faults correctly named as risks | n/a | n/a | 2 | 2 |
+| Real outages labelled "risk" | n/a | n/a | 8 | **1** |
+| Fooled by a decoy | 0 / 2 | 0 / 2 | 0 / 2 | 0 / 2 |
+| B2 (highest error rate) right | 2 / 24 | 1 / 24 | 5 / 24 | 4 / 24 |
+
+Across all 96 blind faults: **0 wrong services**, 1 false alarm, 0 decoys followed. The real-faults-found rate is not a straight line up: round 4's author deliberately avoided textbook mechanisms, and 6 of its 7 misses are in gap kinds we already knew about (below).
 
 Round 1 re-scored with the round 2 code gives 20/24, but that is **not** a blind number (we wrote the checks after seeing those faults), so it is shown greyed out and never quoted as a result.
 
@@ -160,7 +163,7 @@ Code frozen at `blind-freeze-3` (commit 9d6d4ca), after adding `port_mismatch`, 
 Wins from checks added after round 2, on faults they never saw: T08 (Service targetPort, `port_mismatch`), and the startup checks again on T01 (LimitRange), T05 (missing Secret), T11 (runAsNonRoot), T15 (nodeSelector).
 
 ## What to say in the pitch now (30 seconds)
-"We didn't want a score on our own homework. Three times we froze the code and had a new author, who never saw it, write 24 failures we'd never seen. Real faults found went 50%, 63%, 72% as we added general checks for each round's gaps. Across all 72 blind faults, TraceProof **never named the wrong service**; when it doesn't know, it says 'not sure'. An error-rate dashboard got 8 of 72 right and blamed the wrong service 47 times."
+"We didn't want a score on our own homework. Four times we froze the code and had a new author, who never saw it, write 24 failures we'd never seen: 96 in all. TraceProof found 44 of the 72 real ones and, across all 96, **never named the wrong service**; when it doesn't know, it says 'not sure'. An error-rate dashboard got 12 of 96 right and blamed the wrong service 60 times. The misses are known kinds we can list: settings inside Redis, slowness without errors, DNS and host overrides, and a wrong image that still runs."
 
 ## Outage vs risk: half right, and the misses are one-sided
 - **Right on both latent faults:** T04 (new emailservice pod crash-looping while the old one serves) and T17 (frontend rollout stuck on anti-affinity) were named as **risks**, not alarms. Under round 2's rules both would have been false alarms.
@@ -183,3 +186,39 @@ Found while testing: the read-only access token (24 h) had expired, and env_diff
 ## Notes from the fault author
 - The laptop suspended twice. T11 was re-run from clean after the first suspend; the second fell between two faults.
 - This author found kindnet does **not** enforce NetworkPolicy, so there is no NetworkPolicy fault this round (round 2's author reported the opposite; unresolved).
+
+# Round 4
+
+Every number here comes from `bench/results/blind-r4.json`. Re-run with:
+`cd backend && ../.venv/bin/python ../bench/blind.py --round 4 --tag blind-freeze-4`
+
+Code frozen at `blind-freeze-4` (commit 12cc939), after the risk-label fix (no serving pods = outage; probe walks the full customer journey). A fourth independent author wrote U01–U24 (`faults/blind4/`, truth in `faults/blind4.yaml`), choosing less textbook mechanisms and about 3 latent faults on purpose. When scored, the only change under `backend/` since the tag was one line adding Gemini results to the Scoreboard API (display only; no check, narrowing or diagnosis code changed). The author checked the system log before each snapshot: no laptop suspend fell inside any fault.
+
+## Results
+| | TraceProof (checks only) | B2: highest error rate |
+|---|---|---|
+| Right overall | **15 / 24** | 4 / 24 |
+| Real faults found | **10 / 17** | 4 / 17 |
+| Said "not sure" | 7 | 0 |
+| **Named the wrong service** | **0** | 13 |
+| **False alarms** (7 changes customers didn't notice) | **0** (2 named as risks) | 7 |
+| Fooled by a decoy | 0 / 2 | 0 / 2 |
+
+## The risk-label fix, measured blind
+- Both latent faults that were caught are named as **risks**, not alarms: U07 (checkout's email address wrong: orders work, confirmation emails fail) and U14 (recommendation rollout stuck on a missing ConfigMap, old pod serving). The third latent fault (U23, a PodDisruptionBudget that blocks node drains) was correctly left alone.
+- Real outages labelled "risk": **1** (round 3 had 8). U22: frontend's liveness probe on the wrong port, so the pod flaps and is down about half the time. The journey probe goes through a port-forward that hits the pod directly, so it saw every page load. A probe through the Service (what customers use) would have caught it.
+
+## What we missed (all 7 "not sure", none wrong)
+- **Inside Redis (2):** U04 (password on, cart not given it), U17 (maxmemory with noeviction). Known since round 1.
+- **DNS and host overrides (2):** U03 (stale hostAliases in frontend), U15 (recommendationservice with only 8.8.8.8 as DNS). Known since round 3.
+- **Slowness without errors (1):** U05 (3 s latency flag). Known since round 1.
+- **Wrong image that runs fine (1):** U18 (payment pod running the shipping image). Known since round 2.
+- **Bad address in a ConfigMap (1):** U20 (checkout's currency address moved into a ConfigMap, pointing at a host that doesn't exist). New: `env_diff` compares literal env values between revisions and doesn't resolve values that come from a ConfigMap.
+- Both decoys (U05, U18) were in gap kinds, so TraceProof said "not sure" rather than following the decoy.
+
+## With Gemini on
+Not measured yet: the `flash-lite` free-tier daily limit ran out after 4 of 24 faults, and the script refuses to save a run where Gemini mostly didn't answer. Re-run when quota resets: `GEMINI_MODEL=gemini-3.5-flash-lite .venv/bin/python bench/blind_ai.py --round 4 --code <checkout of blind-freeze-4>`.
+
+## Notes from the fault author
+- U05 was re-run once (a wait overshot); no snapshot from the first attempt was used. U06 was meant to OOM but didn't, and was recorded as no_effect.
+- The author's session automatically included the project brief (CLAUDE.md), which lists our 12 original faults (F1–F12). The author says they used it only to avoid those mechanisms. The brief does not contain any detection code. The same brief was very likely visible to the round 1–3 authors too.
