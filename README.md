@@ -4,7 +4,7 @@
 engineer which service broke and shows the trace, log line, event or config change that proves it.
 Gemini proposes causes; plain code checks them; a human approves any fix.
 
-Built for CODERED'26 (Track 01, Niveus, PS 02) by Kushagra Tewari and Bharath M (build), with
+Hackathon build by Kushagra Tewari and Bharath M (build), with
 Kaushik Sathyanaryana (incident research).
 
 <p align="center"><img src="docs/incident-room.jpg" alt="Incident Room: TraceProof names cartservice as the root cause, with evidence, the config diff and an approved rollback" width="92%"></p>
