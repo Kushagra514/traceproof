@@ -1,6 +1,6 @@
 # Blind fault set, round 2 (R01-R24)
 
-Written by an independent fault-author agent (Claude), 2026-12-07, at the request of the TraceProof team.
+Written by an independent fault-author AI agent, 2026-12-07, at the request of the TraceProof team.
 
 Rules followed:
 - Did not read the TraceProof backend, bench, docs, fixtures (other than writing fixtures/blind2/), round-1 fault scripts,

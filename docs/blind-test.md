@@ -221,4 +221,4 @@ Not measured yet: the `flash-lite` free-tier daily limit ran out after 4 of 24 f
 
 ## Notes from the fault author
 - U05 was re-run once (a wait overshot); no snapshot from the first attempt was used. U06 was meant to OOM but didn't, and was recorded as no_effect.
-- The author's session automatically included the project brief (CLAUDE.md), which lists our 12 original faults (F1–F12). The author says they used it only to avoid those mechanisms. The brief does not contain any detection code. The same brief was very likely visible to the round 1–3 authors too.
+- The author's session automatically included the project brief, which lists our 12 original faults (F1–F12). The author says they used it only to avoid those mechanisms. The brief does not contain any detection code. The same brief was very likely visible to the round 1–3 authors too.

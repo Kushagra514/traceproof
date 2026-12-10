@@ -7,7 +7,7 @@ Written, injected, observed and snapshotted by an independent fault author. Grou
 - Read only `cluster/online-boutique.yaml`, `faults/reset.sh` and live `kubectl` output. Did not read
   `backend/` source (only ran `python -m collect.bundle`), `bench/`, `docs/`, `web/`, other fixtures,
   `faults/*.yaml` (other than writing `blind3.yaml`), `faults/F*.sh`, `faults/blind/`, `faults/blind2/`,
-  `faults/variants*`, README.md, CLAUDE.md content beyond what was auto-loaded, or `faults/sealed/`
+  `faults/variants*`, README.md, the project brief beyond what was auto-loaded, or `faults/sealed/`
   (never opened). Did not run TraceProof or any scoring.
 - Faults chosen for realism (common production Kubernetes failure patterns), not to be easy or hard
   for any tool. Every object created is labelled `traceproof-blind=1`.

@@ -1,9 +1,9 @@
 # Blind fault set B01–B24 (B25–B26 written, not run)
 
-Written on 2026-12-07 by an independent fault author (a Claude agent run separately from the TraceProof developers), for a blind test of TraceProof.
+Written on 2026-12-07 by an independent fault author (an AI agent run separately from the TraceProof developers), for a blind test of TraceProof.
 
 ## Blindness rules followed
-- Did not read anything under `backend/`, `bench/`, `docs/`, `fixtures/` (other than writing `fixtures/blind/`), `faults/F*.sh`, `faults/faults.yaml`, `faults/variants*`, `README.md`, `CLAUDE.md` or `contract.md`. Never opened `faults/sealed/`.
+- Did not read anything under `backend/`, `bench/`, `docs/`, `fixtures/` (other than writing `fixtures/blind/`), `faults/F*.sh`, `faults/faults.yaml`, `faults/variants*`, `README.md`, the project brief or `contract.md`. Never opened `faults/sealed/`.
 - Read only `cluster/online-boutique.yaml`, `faults/reset.sh`, and the live cluster through kubectl.
 - Ran the snapshot command (`python -m collect.bundle`) without reading its code or output.
 - Picked faults for realism (common Kubernetes incident causes), not for how easy or hard they would be for any tool.
