@@ -9,6 +9,8 @@ Kaushik Sathyanaryana (incident research).
 
 <p align="center"><img src="docs/incident-room.jpg" alt="Incident Room: TraceProof names cartservice as the root cause, with evidence, the config diff and an approved rollback" width="92%"></p>
 
+**Live demo:** [TraceProof](https://traceproof-demo.garaj-car-care.workers.dev) replaying recorded investigations: the live recording, every saved fault, fix approval, postmortem, Change guard and the blind-test results. The live cluster is not part of the hosted demo ([how](deploy/cloudflare/README.md)).
+
 ## How it works
 1. **Collect** (`backend/collect/`): read the cluster with `kubectl`, read-only; every command is saved so it can be re-run.
 2. **Narrow** (`narrow.py`): shrink thousands of log lines to a brief: which services error, when it began, what changed.
