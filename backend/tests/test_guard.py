@@ -54,3 +54,18 @@ def test_manifest_blocks_bad_change_allows_good_and_ignores_unchanged_values(src
     assert guard_manifest(src, good)["verdict"] == "allow"
     # The shop's own manifest re-applied unchanged must not be blocked, even though it carries an unused address.
     assert guard_manifest(src, open(os.path.join(ROOT, "cluster", "online-boutique.yaml")).read())["verdict"] != "block"
+
+
+def test_unreadable_cluster_is_not_checked_not_blocked():
+    """An expired reader token must not turn into 'Blocked' (no Services seen) or 'Allowed'."""
+    from types import SimpleNamespace
+    from guard import guard, guard_manifest
+
+    class Dead:
+        def run(self, *args):
+            return SimpleNamespace(id="e1", cmd="kubectl " + " ".join(args), stdout="", stderr="error: You must be logged in to the server (Unauthorized)", rc=1)
+
+    r = guard(Dead(), ["kubectl", "set", "env", "deploy/cartservice", "REDIS_ADDR=redis-cartt:6379"])
+    assert r["verdict"] == "warn" and "cannot read the cluster" in r["summary"]
+    m = guard_manifest(Dead(), "kind: Deployment\nmetadata: {name: cartservice}\n")
+    assert m["verdict"] == "warn"

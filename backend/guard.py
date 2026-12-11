@@ -62,12 +62,23 @@ def _usage(src, name):
     return top, None, None
 
 
+def _unreadable(src):
+    """Guard on an unreadable cluster would compare against nothing (e.g. an expired reader token) and block or allow at random."""
+    e = src.run("get", "svc", "-o", "json")
+    if e.rc != 0:
+        return _result("warn", "Not checked: cannot read the cluster (" + ((e.stderr or e.stdout or "no output").strip().splitlines() or ["no output"])[-1][:120] + "). Renew the read-only login and try again.",
+                       [{"id": e.id, "cmd": e.cmd, "excerpt": (e.stderr or e.stdout or "")[:300], "highlight": ""}])
+    return None
+
+
 def guard(src, argv: list[str]) -> dict:
     a = list(argv)
     if a and a[0] == "kubectl":
         a = a[1:]
     if not a:
         return _result("allow", "Empty command.")
+    if (r := _unreadable(src)):
+        return r
     verb = a[0]
     if verb == "set" and len(a) > 1 and a[1] == "env":
         es, services = _services(src)
@@ -124,6 +135,8 @@ RANK = {"allow": 0, "warn": 1, "block": 2}
 def guard_manifest(src, text: str) -> dict:
     """Judge a YAML manifest (what a pull request or `kubectl apply -f` would ship) object by object."""
     import yaml
+    if (r := _unreadable(src)):
+        return {**r, "findings": []}
     findings = []
     _, live = get_json(src, "get", "deploy", "-o", "json")
     current_env = {}

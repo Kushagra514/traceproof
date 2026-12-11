@@ -4,7 +4,7 @@ import type { Edge, Ev, Node } from './types'
 
 // The shop's health right now (every ~5 s), independent of any investigation.
 export function useLiveTopology() {
-  const [t, setT] = useState<{ nodes: Node[]; edges: Edge[]; ts?: string } | null>(null)
+  const [t, setT] = useState<{ nodes: Node[]; edges: Edge[]; ts?: string; error?: string } | null>(null)
   useEffect(() => {
     const s = new EventSource(`${API}/topology/stream`)
     s.onmessage = m => setT(JSON.parse(m.data))

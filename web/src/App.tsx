@@ -98,7 +98,7 @@ export default function App() {
               <ServiceMap nodes={mapNodes} edges={mapEdges} />
               <div className="absolute left-4 top-3 flex items-center gap-2">
                 <h2 className="h-section">Service map</h2>
-                {showLive ? <Pill tone="ok"><Dot tone="ok" pulse />Live, updated {live?.ts}</Pill> : mapNodes.length ? <Pill tone="info">As seen by this investigation</Pill> : null}
+                {showLive && live?.error ? <Pill tone="bad">{live.error}</Pill> : showLive ? <Pill tone="ok"><Dot tone="ok" pulse />Live, updated {live?.ts}</Pill> : mapNodes.length ? <Pill tone="info">As seen by this investigation</Pill> : null}
                 {!showLive && run.status !== 'running' && mapNodes.length > 0 && <button onClick={run.clear} className={btn.quiet}>Back to live map</button>}
               </div>
               <div className="absolute bottom-3 left-4 flex gap-4 text-xs text-mute">

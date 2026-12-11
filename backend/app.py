@@ -276,7 +276,11 @@ async def topo_stream():
     async def gen():
         k = Kube(kubeconfig=READER)
         while True:
-            yield {"data": json.dumps(await asyncio.to_thread(lambda: topology(narrow(k, since="1m"), None, _hhmmss())))}
+            pre = await asyncio.to_thread(k.run, "get", "pods", "-o", "json")
+            if pre.rc != 0:  # don't paint an unreadable cluster green
+                yield {"data": json.dumps({"nodes": [], "edges": [], "ts": _hhmmss(), "error": "Cannot read the cluster. Renew the read-only login (cluster/reader-kubeconfig.sh)."})}
+            else:
+                yield {"data": json.dumps(await asyncio.to_thread(lambda: topology(narrow(k, since="1m"), None, _hhmmss())))}
             await asyncio.sleep(5)
 
     return EventSourceResponse(gen())
